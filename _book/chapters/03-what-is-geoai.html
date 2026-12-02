@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>4&nbsp; What is GeoAI – Geospatial Artificial Intelligence with Python</title>
+<title>1.3 What is GeoAI – Geospatial Artificial Intelligence with Python</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -55,7 +55,7 @@ div.csl-indent {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../references.html" rel="next">
+<link href="../chapters/2.1-k-means.html" rel="next">
 <link href="../chapters/02-ai-and-machine-learning.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -68,9 +68,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1db9448bce04ad4a05f0a9edc4a645a2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-49f6677da9a0bf211a4a6abd7e17085f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-1db9448bce04ad4a05f0a9edc4a645a2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-27b091c1dd278fa8cdfbdc33744fd943.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fe4fdaa4451c8bf699069b43e5009e48.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-27b091c1dd278fa8cdfbdc33744fd943.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -273,7 +273,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-gis-and-spatial-analysis.html">Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-what-is-geoai.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">What is GeoAI</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-gis-and-spatial-analysis.html">1 Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-what-is-geoai.html"><span class="chapter-title">1.3 What is GeoAI</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -303,14 +303,13 @@ div.csl-indent {
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Preface</span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Foundations</span></a>
+ <span class="menu-text">1 Foundations</span></a>
           <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
@@ -318,28 +317,66 @@ div.csl-indent {
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../chapters/01-gis-and-spatial-analysis.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What is GIS and spatial analysis</span></span></a>
+  <a href="../chapters/01-gis-and-spatial-analysis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 What is GIS and spatial analysis</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../chapters/02-ai-and-machine-learning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What are AI and ML</span></span></a>
+  <a href="../chapters/02-ai-and-machine-learning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 What are AI and ML</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../chapters/03-what-is-geoai.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">What is GeoAI</span></span></a>
+  <a href="../chapters/03-what-is-geoai.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">1.3 What is GeoAI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2 Unsupervised learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.1-k-means.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 K-means clustering</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">3 Supervised learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2-decision-trees.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 Decision trees</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3-random-forests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Random forests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.6-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 Neural networks</span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../references.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  <a href="../references.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">References</span></a>
   </div>
 </li>
     </ul>
@@ -352,11 +389,11 @@ div.csl-indent {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#three-ways-to-define-geoai" id="toc-three-ways-to-define-geoai" class="nav-link active" data-scroll-target="#three-ways-to-define-geoai"><span class="header-section-number">4.1</span> Three ways to define GeoAI</a></li>
-  <li><a href="#why-the-distinction-matters" id="toc-why-the-distinction-matters" class="nav-link" data-scroll-target="#why-the-distinction-matters"><span class="header-section-number">4.2</span> Why the distinction matters</a></li>
-  <li><a href="#a-short-test" id="toc-a-short-test" class="nav-link" data-scroll-target="#a-short-test"><span class="header-section-number">4.3</span> A short test</a></li>
-  <li><a href="#where-geoai-sits" id="toc-where-geoai-sits" class="nav-link" data-scroll-target="#where-geoai-sits"><span class="header-section-number">4.4</span> Where GeoAI sits</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.5</span> Summary</a></li>
+  <li><a href="#three-ways-to-define-geoai" id="toc-three-ways-to-define-geoai" class="nav-link active" data-scroll-target="#three-ways-to-define-geoai"><span class="header-section-number">1.3.1</span> Three ways to define GeoAI</a></li>
+  <li><a href="#why-the-distinction-matters" id="toc-why-the-distinction-matters" class="nav-link" data-scroll-target="#why-the-distinction-matters"><span class="header-section-number">1.3.2</span> Why the distinction matters</a></li>
+  <li><a href="#a-short-test" id="toc-a-short-test" class="nav-link" data-scroll-target="#a-short-test"><span class="header-section-number">1.3.3</span> A short test</a></li>
+  <li><a href="#where-geoai-sits" id="toc-where-geoai-sits" class="nav-link" data-scroll-target="#where-geoai-sits"><span class="header-section-number">1.3.4</span> Where GeoAI sits</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">1.3.5</span> Summary</a></li>
   </ul>
 </nav>
     </div>
@@ -364,9 +401,9 @@ div.csl-indent {
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-gis-and-spatial-analysis.html">Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-what-is-geoai.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">What is GeoAI</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-gis-and-spatial-analysis.html">1 Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-what-is-geoai.html"><span class="chapter-title">1.3 What is GeoAI</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">What is GeoAI</span></h1>
+<h1 class="title"><span class="chapter-title">1.3 What is GeoAI</span></h1>
 </div>
 
 
@@ -403,16 +440,16 @@ div.csl-indent {
 </ul>
 </div>
 </div>
-<section id="three-ways-to-define-geoai" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="three-ways-to-define-geoai"><span class="header-section-number">4.1</span> Three ways to define GeoAI</h2>
+<section id="three-ways-to-define-geoai" class="level2">
+<h2 class="anchored" data-anchor-id="three-ways-to-define-geoai"><span class="header-section-number">1.3.1</span> Three ways to define GeoAI</h2>
 <p>People use the word GeoAI in at least three ways, and keeping them apart clears up many arguments.</p>
 <p>The first is the data view, in which GeoAI is AI applied to geospatial data such as satellite imagery, GPS traces, or maps. This definition is easy to apply, and it is too broad. A convolutional network that classifies photographs does not become GeoAI because the photographs were taken from orbit. If the method treats every image as an isolated picture and the evaluation ignores where the images came from, nothing about the approach is geographic.</p>
 <p>The second is the problem view, in which GeoAI is the use of AI to solve problems about places, patterns, and processes in space. What makes a project geospatial is the question, the labels, or the decision the result supports. This is the view that guides this book.</p>
 <p>The third is the method view, in which GeoAI refers to spatially explicit AI, meaning methods that build spatial structure into the model itself <span class="citation" data-cites="janowicz2020">(<a href="../references.html#ref-janowicz2020" role="doc-biblioref">Janowicz et al. 2020</a>)</span>. Examples include models that learn how relationships change across space or that encode location directly. The method view describes where the field wants to go, and the problem view describes what it is for.</p>
 <p>These views nest instead of competing. A good GeoAI project starts from a geospatial problem, uses geospatial data, and increasingly uses methods that take space seriously.</p>
 </section>
-<section id="why-the-distinction-matters" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="why-the-distinction-matters"><span class="header-section-number">4.2</span> Why the distinction matters</h2>
+<section id="why-the-distinction-matters" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-distinction-matters"><span class="header-section-number">1.3.2</span> Why the distinction matters</h2>
 <p>Consider four projects, each of which uses AI and geospatial data.</p>
 <div id="tbl-geoai-examples" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -467,8 +504,8 @@ Table&nbsp;4.1: Four projects and what space contributes to each
 </div>
 <p>The last two rows of <a href="#tbl-geoai-examples" class="quarto-xref">Table&nbsp;<span>4.1</span></a> have the same data type and the same kind of question, yet they differ in whether the project accounts for space. Spatial autocorrelation can make a randomly split test set look nearly identical to the training set, so a model can score well and still fail in a new region. A project that ignores this can pass every standard check and still mislead.</p>
 </section>
-<section id="a-short-test" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="a-short-test"><span class="header-section-number">4.3</span> A short test</h2>
+<section id="a-short-test" class="level2">
+<h2 class="anchored" data-anchor-id="a-short-test"><span class="header-section-number">1.3.3</span> A short test</h2>
 <p>When you read a paper or plan your own project, four questions help you judge how seriously it treats space.</p>
 <ol type="1">
 <li>Does the question concern places, such as where something is, how it varies across space, or what is happening in a particular area?</li>
@@ -478,8 +515,8 @@ Table&nbsp;4.1: Four projects and what space contributes to each
 </ol>
 <p>If the answers suggest that space matters and the project does not address it, the project is applying AI to geospatial data without doing GeoAI. If you can answer these questions clearly, you have already done much of the hardest conceptual work.</p>
 </section>
-<section id="where-geoai-sits" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="where-geoai-sits"><span class="header-section-number">4.4</span> Where GeoAI sits</h2>
+<section id="where-geoai-sits" class="level2">
+<h2 class="anchored" data-anchor-id="where-geoai-sits"><span class="header-section-number">1.3.4</span> Where GeoAI sits</h2>
 <p>GeoAI draws on three traditions. Geographic information science supplies the data models, the coordinate systems, and the long habit of asking how location shapes a result. Spatial statistics supplies tools for measuring and modeling dependence and variation across space. Artificial intelligence supplies flexible learning methods that can find patterns in large and complex data. None of these ideas is new. Researchers were already exploring neural networks and related methods for geographic problems in the 1990s <span class="citation" data-cites="openshaw1997">(<a href="../references.html#ref-openshaw1997" role="doc-biblioref">Openshaw and Openshaw 1997</a>)</span>, and the next chapter traces that history. What is new is the scale of the data, the power of the models, and the ease with which anyone can run them, which is exactly why the habits in this chapter matter.</p>
 <div class="callout callout-style-default callout-tip callout-titled" title="Try it">
 <div class="callout-header d-flex align-content-center">
@@ -521,8 +558,8 @@ Table&nbsp;4.1: Four projects and what space contributes to each
 </div>
 </div>
 </section>
-<section id="summary" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="summary"><span class="header-section-number">4.5</span> Summary</h2>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary"><span class="header-section-number">1.3.5</span> Summary</h2>
 <ul>
 <li>GeoAI can be defined by its data, its problems, or its methods, and this book emphasizes the problem view while working toward the method view.</li>
 <li>Applying AI to geospatial data is not enough, because a project can ignore spatial structure and still look successful.</li>
@@ -542,6 +579,28 @@ Openshaw, Stan, and Christine Openshaw. 1997. <em>Artificial Intelligence in Geo
 </section>
 
 </main> <!-- /main -->
+<style>
+  iframe.explorer-frame { display: block; width: 100%; height: 720px; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 8px; margin: 1.5rem 0 0.25rem; }
+  p.explorer-note { font-size: 0.85rem; margin: 0 0 1.5rem; text-align: right; }
+</style>
+<script>
+/* Sizes embedded explorers to their content and keeps their theme in step with the book's light/dark toggle. */
+(function () {
+  function frames() { return document.querySelectorAll('iframe.explorer-frame'); }
+  function isDark() { return document.body.classList.contains('quarto-dark'); }
+  function pushTheme(win) { try { win.postMessage({ type: 'explorer-theme', dark: isDark() }, '*'); } catch (e) {} }
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.type) return;
+    frames().forEach(function (f) {
+      if (f.contentWindow !== e.source) return;
+      if (e.data.type === 'explorer-height') f.style.height = e.data.height + 'px';
+      if (e.data.type === 'explorer-ready') pushTheme(f.contentWindow);
+    });
+  });
+  new MutationObserver(function () { frames().forEach(function (f) { pushTheme(f.contentWindow); }); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -957,13 +1016,13 @@ Openshaw, Stan, and Christine Openshaw. 1997. <em>Artificial Intelligence in Geo
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="../chapters/02-ai-and-machine-learning.html" class="pagination-link" aria-label="What are AI and ML">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What are AI and ML</span></span>
+      <a href="../chapters/02-ai-and-machine-learning.html" class="pagination-link" aria-label="1.2 What are AI and ML">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">1.2 What are AI and ML</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../references.html" class="pagination-link" aria-label="References">
-        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">References</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../chapters/2.1-k-means.html" class="pagination-link" aria-label="2.1 K-means clustering">
+        <span class="nav-page-text"><span class="chapter-title">2.1 K-means clustering</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
