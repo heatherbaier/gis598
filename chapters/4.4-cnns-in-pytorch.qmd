@@ -1,0 +1,9 @@
+---
+title: "4.4 Building, training and evaluating CNNs in PyTorch"
+---
+
+<!--
+  STUB drafted from the course outline, Part 4. Replace this page when the chapter is written.
+-->
+
+This chapter is the hands-on core of the part, covering convolutions, architectures and training loops. This chapter has not been written yet.

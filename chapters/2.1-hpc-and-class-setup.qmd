@@ -1,0 +1,9 @@
+---
+title: "2.1 Introduction to the HPC and class setup"
+---
+
+<!--
+  STUB drafted from the course outline, Part 2. Replace this page when the chapter is written.
+-->
+
+This chapter covers logging in to ASU's HPC, setting up environments, using storage, submitting jobs and running notebooks on the cluster. This chapter has not been written yet.

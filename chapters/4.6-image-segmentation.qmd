@@ -1,0 +1,9 @@
+---
+title: "4.6 Image segmentation"
+---
+
+<!--
+  STUB drafted from the course outline, Part 4. Replace this page when the chapter is written.
+-->
+
+This chapter applies CNNs to a pixel-level task such as land cover classification, with a short note on object detection. This chapter has not been written yet.

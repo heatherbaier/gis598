@@ -1,0 +1,9 @@
+---
+title: "2.3 Coordinate systems, vectors, rasters and resolution"
+---
+
+<!--
+  STUB drafted from the course outline, Part 2. Replace this page when the chapter is written.
+-->
+
+This chapter keeps the GIS concepts that matter most for modeling, including projections, pixel size and extent. This chapter has not been written yet.

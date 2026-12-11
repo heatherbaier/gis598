@@ -1,0 +1,9 @@
+---
+title: "2.4 Engineering spatial datasets"
+---
+
+<!--
+  STUB drafted from the course outline, Part 2. Replace this page when the chapter is written.
+-->
+
+This chapter covers joins, aggregation, labels, missing data and documenting where a dataset came from. This chapter has not been written yet.

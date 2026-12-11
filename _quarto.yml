@@ -19,15 +19,19 @@ book:
     style: docked
   chapters:
     - index.qmd
-    - chapters/sorting-activity.qmd
     - part: "1 Foundations"
       chapters:
         - chapters/01-gis-and-spatial-analysis.qmd
         - chapters/02-ai-and-machine-learning.qmd
+        - chapters/sorting-activity.qmd
         - chapters/03-what-is-geoai.qmd
-    - part: "2 Unsupervised learning"
+    - part: "2 Environments and spatial data"
       chapters:
-        - chapters/2.1-k-means.qmd
+        - chapters/2.1-hpc-and-class-setup.qmd
+        - chapters/2.2-python-for-spatial-data.qmd
+        - chapters/2.3-coordinate-systems-and-rasters.qmd
+        - chapters/2.4-engineering-spatial-datasets.qmd
+        - chapters/2.5-spatially-aware-splits.qmd
     - part: "3 Supervised learning"
       chapters:
         - chapters/3.1-supervised-learning-basics.qmd
@@ -36,6 +40,18 @@ book:
         - chapters/3.4-spatial-cross-validation.qmd
         - chapters/3.5-explainable-ai.qmd
         - chapters/3.6-neural-networks.qmd
+    - part: "4 Deep learning"
+      chapters:
+        - chapters/4.1-computer-vision-basics.qmd
+        - chapters/4.2-cv-research-question.qmd
+        - chapters/4.3-imagery-datasets.qmd
+        - chapters/4.4-cnns-in-pytorch.qmd
+        - chapters/4.5-image-classification.qmd
+        - chapters/4.6-image-segmentation.qmd
+        - chapters/4.7-transfer-learning.qmd
+    - part: "5 Unsupervised learning"
+      chapters:
+        - chapters/5.1-k-means.qmd
     - references.qmd
 
 bibliography: references.bib

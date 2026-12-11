@@ -1,0 +1,9 @@
+---
+title: "2.5 Sampling and spatially aware splits"
+---
+
+<!--
+  STUB drafted from the course outline, Part 2. Replace this page when the chapter is written.
+-->
+
+This chapter shows why a random train and test split can leak spatial information, and introduces spatial block splits. This chapter has not been written yet.
