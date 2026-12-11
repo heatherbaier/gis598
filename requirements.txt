@@ -1,0 +1,9 @@
+# Packages needed to render the chapters that run Python (2.2 and later), and to run their notebooks.
+geopandas
+matplotlib
+pandas
+shapely
+jupyter
+nbformat
+nbclient
+pyyaml

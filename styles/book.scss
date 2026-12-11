@@ -134,3 +134,36 @@ blockquote { border-left: 4px solid var(--accent); padding: 0.2rem 0 0.2rem 1rem
 .wf text.small { font-size: 12px; opacity: 0.75; }
 .wf text.left { text-anchor: start; }
 .wf text.end { text-anchor: end; }
+
+// ---- Notebook-style pages (chapters with code): In [n] and Out [n] labels, like Jupyter ----
+.nb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; margin: 1.2rem 0 1.6rem; border: 1px solid var(--nb-border); border-left: 5px solid #f37726; border-radius: 8px; background: var(--nb-input-bg); }
+.nb-bar strong { display: block; font-size: 0.95rem; }
+.nb-bar span { font-size: 0.85rem; color: var(--bs-secondary-color, #6c757d); }
+.nb-bar .nb-btn { white-space: nowrap; background: var(--accent); color: #fff !important; padding: 0.45rem 0.95rem; border-radius: 6px; font-size: 0.88rem; font-weight: 600; text-decoration: none !important; }
+.nb-bar .nb-btn:hover { opacity: 0.9; }
+
+main.content { counter-reset: nbcell; }
+.cell { counter-increment: nbcell; position: relative; margin: 0.9rem 0 1.1rem; padding-left: 74px; }
+.cell > .code-copy-outer-scaffold, .yourturn > .code-copy-outer-scaffold { position: relative; margin: 0; }
+.cell > .code-copy-outer-scaffold::before { content: "In [" counter(nbcell) "]:"; }
+.yourturn > .code-copy-outer-scaffold::before { content: "In [ ]:"; }
+.cell > .code-copy-outer-scaffold::before, .yourturn > .code-copy-outer-scaffold::before { position: absolute; left: -74px; top: 0.5rem; width: 66px; text-align: right; font: 0.74rem/1.4 var(--bs-font-monospace, monospace); color: var(--nb-in); }
+.cell div.sourceCode, .yourturn div.sourceCode { margin: 0; background: var(--nb-input-bg); border: 1px solid var(--nb-border); border-radius: 3px; }
+.cell pre.sourceCode, .yourturn pre.sourceCode { overflow-x: auto; margin: 0; padding: 0.5rem 0.7rem; background: transparent; border: none; font-size: 0.8rem; line-height: 1.5; }
+.cell .code-copy-button, .yourturn .code-copy-button { top: 4px; right: 4px; }
+
+.cell-output { position: relative; margin: 0.35rem 0 0; padding: 0; overflow-x: auto; }
+.cell > .code-copy-outer-scaffold + .cell-output::before { content: "Out[" counter(nbcell) "]:"; position: absolute; left: -74px; top: 0.1rem; width: 66px; text-align: right; font: 0.74rem/1.4 var(--bs-font-monospace, monospace); color: var(--nb-out); }
+.cell-output pre { margin: 0; padding: 0.1rem 0; border: none; background: transparent; font-size: 0.8rem; line-height: 1.45; }
+.cell-output img { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 2px; }
+.cell-output table.dataframe { font-size: 0.8rem; border-collapse: collapse; border: none; margin: 0; width: auto; }
+.cell-output table.dataframe th, .cell-output table.dataframe td { padding: 0.25rem 0.7rem; text-align: right; border: none; border-bottom: 1px solid var(--nb-border); }
+.cell-output table.dataframe thead th { font-weight: 700; border-bottom: 1px solid var(--bs-body-color, #333); text-align: right; }
+.cell-output table.dataframe td, .cell-output table.dataframe th { white-space: nowrap; background: transparent !important; box-shadow: none; }
+.cell-output table.dataframe tbody tr:nth-child(even) > * { background: rgba(127, 127, 127, 0.08) !important; }
+.cell-output table.dataframe tbody th { font-weight: 700; }
+.cell-output .cell-output-stderr pre, .cell-output-stderr { color: var(--nb-out); }
+
+.yourturn { margin: 1.3rem 0 1.4rem; padding: 0.7rem 1rem 0.9rem 74px; background: var(--nb-turn-bg); border-left: 5px solid var(--nb-turn-bd); border-radius: 4px; }
+.yourturn > p { margin: 0 0 0.6rem -58px; font-size: 0.97rem; }
+.yourturn > .code-copy-outer-scaffold::before { left: -66px; }

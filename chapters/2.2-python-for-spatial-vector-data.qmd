@@ -1,0 +1,366 @@
+---
+title: "2.2 Python for spatial vector data"
+jupyter: python3
+---
+
+<!--
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/2.2-python-for-spatial-vector-data.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
+-->
+
+```{=html}
+<div class="nb-bar">
+  <div><strong>Jupyter notebook</strong><span>Every code cell on this page is also in a notebook you can run yourself.</span></div>
+  <a class="nb-btn" href="../notebooks/2.2-python-for-spatial-vector-data.ipynb" download>Download the notebook</a>
+</div>
+```
+
+Vector data stores places as points, lines and polygons, and every shape comes with a row of attributes in a table. This chapter is a walkthrough. You will read in two vector layers for California, map them, change their coordinate system, calculate a few statistics and answer a question with spatial analysis. Each step is a small piece of code. Run it, look at what comes out, and then try the short exercise that follows.
+
+Run the cells in order, from the top. The cells marked **Your turn** are empty on purpose, and you write the code.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this chapter you should be able to
+
+- read vector data into a GeoDataFrame, from a file and from a table of coordinates
+- explain what a coordinate system is and change the coordinate system of a layer
+- map points and polygons together and describe what the map shows
+- calculate distances and areas in a coordinate system that is measured in meters
+- join points to the polygons that contain them and summarize the points by polygon
+- save a layer to a file
+:::
+
+## Read in vector data
+
+Geopandas is the Python library for vector data. It adds a geometry column to a pandas table (pandas is the library for tables of data), so everything you know about tables still works. The first layer is the 58 counties of California, from the U.S. Census Bureau's cartographic boundary files.
+
+Start by loading the libraries.
+
+```{python}
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+```
+
+The data live in the course repository. The next cell uses the data folder next to this notebook if it is there and otherwise reads the files from the repository online.
+
+```{python}
+from pathlib import Path
+
+LOCAL = Path("../data")
+URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
+BASE = LOCAL if LOCAL.exists() else URL
+```
+
+Now read the counties and look at the first five rows.
+
+```{python}
+counties = gpd.read_file(f"{BASE}/ca_counties.geojson")
+counties.head()
+```
+
+Each row is one county. The columns `NAME` and `CENSUSAREA` (land area in square miles) are attributes, and `geometry` holds the shape of the county. Check how many rows and columns there are.
+
+```{python}
+counties.shape
+```
+
+Then check what kind of shape each row holds.
+
+```{python}
+counties.geom_type.value_counts()
+```
+
+::: {.yourturn}
+**Your turn.** Print the names of the columns of `counties`. Then find the county with the largest land area (`CENSUSAREA`).
+
+```python
+# your code here
+```
+:::
+
+## Read in points and make a map
+
+The second layer is the block groups from the California housing data used in the supervised learning chapters. A block group is a census unit that holds a few hundred to a few thousand people. This layer starts as an ordinary table, with the latitude and longitude of the center of each block group in two columns.
+
+```{python}
+housing = pd.read_csv(f"{BASE}/california_housing.csv")
+housing.head()
+```
+
+A table of coordinates is not spatial data yet. To turn it into points, pass the longitude (the x value) and then the latitude (the y value) to `points_from_xy`, and say which coordinate system the numbers use. `EPSG:4326` means ordinary latitude and longitude, and the next section explains what that means.
+
+```{python}
+points = gpd.GeoDataFrame(
+    housing,
+    geometry=gpd.points_from_xy(housing["Longitude"], housing["Latitude"]),
+    crs="EPSG:4326",
+)
+points.head()
+```
+
+Now map both layers. Draw the counties first, and then draw the points on top by passing in the same axes.
+
+```{python}
+ax = counties.plot(color="white", edgecolor="gray", figsize=(6, 7))
+points.plot(ax=ax, markersize=1, color="tab:blue", alpha=0.3)
+ax.set_axis_off()
+```
+
+Points can also be colored by an attribute. This map colors each block group by its median home value, in hundreds of thousands of dollars.
+
+```{python}
+ax = points.plot(
+    column="MedHouseVal", cmap="viridis", markersize=2,
+    legend=True, figsize=(6, 7),
+)
+```
+
+::: {.yourturn}
+**Your turn.** Make the same map for median income (`MedInc`, in tens of thousands of dollars). Does the pattern look like the map of home values?
+
+```python
+# your code here
+```
+:::
+
+## Coordinate systems
+
+A coordinate system (also called a coordinate reference system, or CRS) tells the computer what the numbers in a geometry mean. Every layer carries one in its `crs` attribute.
+
+```{python}
+counties.crs
+```
+
+```{python}
+points.crs
+```
+
+Both layers use latitude and longitude, which are measured in degrees on a globe. Degrees are a poor unit for measuring. A degree of longitude covers less ground the farther you are from the equator, so distances and areas calculated in degrees are not meaningful. A projected coordinate system flattens part of the globe onto a plane and measures in meters. California Albers (`EPSG:3310`) is designed for the state and keeps areas accurate. Change both layers to it with `to_crs`.
+
+```{python}
+counties_ca = counties.to_crs("EPSG:3310")
+points_ca = points.to_crs("EPSG:3310")
+counties_ca.crs
+```
+
+The geometry now holds coordinates in meters. Compare the first three points with the ones you made earlier.
+
+```{python}
+points_ca.geometry.head(3)
+```
+
+Now that the layer is in meters, geopandas can calculate the area of each county. Divide by 1,000,000 to go from square meters to square kilometers.
+
+```{python}
+counties_ca["area_km2"] = counties_ca.area / 1_000_000
+counties_ca[["NAME", "area_km2"]].head()
+```
+
+As a check, compare these areas with the land area the Census Bureau reports (`CENSUSAREA`, in square miles; 1 square mile is 2.59 square kilometers). A ratio near 1 means the two agree.
+
+```{python}
+ratio = counties_ca["area_km2"] / (counties_ca["CENSUSAREA"] * 2.59)
+ratio.describe().round(3)
+```
+
+The ratios are close to 1. A few counties are a little above 1, such as Napa and San Francisco, because their boundary polygons include lakes and bay water that the land area leaves out.
+
+Finally, look at the two coordinate systems side by side. The shape of California changes, because each one flattens the globe in a different way.
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(9, 5))
+counties.plot(ax=axes[0], color="white", edgecolor="gray")
+axes[0].set_title("EPSG:4326 (degrees)")
+counties_ca.plot(ax=axes[1], color="white", edgecolor="gray")
+axes[1].set_title("EPSG:3310 (meters)")
+for ax in axes:
+    ax.set_axis_off()
+```
+
+::: {.yourturn}
+**Your turn.** Use the new `area_km2` column to find the county with the largest area. Does it match the county you found with `CENSUSAREA` in the first section?
+
+```python
+# your code here
+```
+:::
+
+## Do some statistics
+
+The attributes of a GeoDataFrame are an ordinary pandas table, so the usual tools work. Start with summary statistics for two columns. Remember the units. `MedInc` is in tens of thousands of dollars and `MedHouseVal` is in hundreds of thousands of dollars.
+
+```{python}
+points_ca[["MedInc", "MedHouseVal"]].describe().round(2)
+```
+
+A histogram shows the shape of the home values.
+
+```{python}
+ax = points_ca["MedHouseVal"].hist(bins=40, figsize=(6, 3.5))
+ax.set_xlabel("Median home value (hundreds of thousands of dollars)")
+ax.set_ylabel("Number of block groups")
+plt.show()
+```
+
+Notice the tall bar at the far right. The census recorded home values only up to $500,000, so every block group worth more than that shows up at exactly 5.0. Those values are a floor and not the true value.
+
+The correlation matrix shows how strongly pairs of columns move together.
+
+```{python}
+cols = ["MedInc", "HouseAge", "AveRooms", "Population", "MedHouseVal"]
+points_ca[cols].corr().round(2)
+```
+
+A scatter plot of the strongest pair makes the relationship easier to see.
+
+```{python}
+ax = points_ca.plot.scatter(
+    x="MedInc", y="MedHouseVal", s=2, alpha=0.2, figsize=(6, 4)
+)
+```
+
+::: {.yourturn}
+**Your turn.** Find the five block groups with the highest home values (try `nlargest`) and print their incomes. Why do so many of them have the same home value?
+
+```python
+# your code here
+```
+:::
+
+## Do some spatial analysis
+
+Spatial analysis asks questions that need location. Here is one. Do home values fall as you move away from the center of Los Angeles? To answer it, you need the distance from every block group to downtown Los Angeles, in a coordinate system measured in meters.
+
+First make a point for downtown Los Angeles. Longitude comes first, then latitude, and then you change it to the same coordinate system as the block groups.
+
+```{python}
+from shapely.geometry import Point
+
+la = gpd.GeoSeries([Point(-118.2437, 34.0522)], crs="EPSG:4326")
+la = la.to_crs("EPSG:3310").iloc[0]
+la
+```
+
+Now measure the distance from every block group to that point and divide by 1,000 to get kilometers.
+
+```{python}
+points_ca["km_to_la"] = points_ca.distance(la) / 1000
+points_ca["km_to_la"].describe().round(1)
+```
+
+Group the block groups into bands of distance and compare the average home value in each band.
+
+```{python}
+edges = [0, 10, 25, 50, 100, 200, 2000]
+points_ca["la_band"] = pd.cut(points_ca["km_to_la"], bins=edges, right=False)
+bands = points_ca.groupby("la_band", observed=True)["MedHouseVal"]
+bands.agg(["count", "mean"]).round(2)
+```
+
+Values do not simply fall with distance from Los Angeles. The block groups within 10 kilometers of downtown are cheaper than those 10 to 25 kilometers out, and the last band is higher than the one before it because it reaches the San Francisco Bay Area, which has high home values of its own. A single distance does not describe a whole state.
+
+A buffer is the area within a set distance of a shape. Make a 25 kilometer buffer around downtown Los Angeles (in meters, 25,000) and select the block groups inside it.
+
+```{python}
+la_buffer = la.buffer(25_000)
+near_la = points_ca[points_ca.within(la_buffer)]
+len(near_la), near_la["MedHouseVal"].mean().round(2)
+```
+
+Check the buffer on a map before you trust the numbers.
+
+```{python}
+ax = counties_ca.plot(color="white", edgecolor="gray", figsize=(6, 7))
+buffer_layer = gpd.GeoSeries([la_buffer], crs="EPSG:3310")
+buffer_layer.plot(ax=ax, color="red", alpha=0.3)
+near_la.plot(ax=ax, markersize=1, color="tab:blue")
+ax.set_axis_off()
+```
+
+::: {.yourturn}
+**Your turn.** Do the same for San Francisco (longitude -122.4194, latitude 37.7749). Add a `km_to_sf` column, then compare the average home value within 25 kilometers of each city.
+
+```python
+# your code here
+```
+:::
+
+## Join points to polygons
+
+Often you want to know which polygon each point falls in. A spatial join does this. Here every block group gets the name of the county that contains it. Both layers must be in the same coordinate system, and they are.
+
+```{python}
+county_shapes = counties_ca[["NAME", "geometry"]]
+joined = gpd.sjoin(points_ca, county_shapes, how="left", predicate="within")
+joined[["MedHouseVal", "NAME"]].head()
+```
+
+Some block groups may not have landed in any county. Count the rows where `NAME` is empty.
+
+```{python}
+joined["NAME"].isna().sum()
+```
+
+These points fall just outside the county outlines, usually within a few kilometers. The block group coordinates are rounded and the outlines are simplified, so a point near a coast or a bay can land outside every county. They are a small share of the data, and you would want to look at them before using the join for anything important.
+
+Now summarize the home values by county.
+
+```{python}
+by_county = joined.groupby("NAME")["MedHouseVal"].agg(["count", "mean"])
+by_county = by_county.round(2)
+by_county.sort_values("mean", ascending=False).head()
+```
+
+Attach those numbers to the county layer and map them.
+
+```{python}
+counties_ca = counties_ca.merge(
+    by_county, left_on="NAME", right_index=True, how="left"
+)
+ax = counties_ca.plot(
+    column="mean", cmap="viridis", legend=True,
+    edgecolor="white", linewidth=0.3, figsize=(6, 7),
+)
+```
+
+::: {.yourturn}
+**Your turn.** Make the same kind of map for median income (`MedInc`). Which county has the highest average income, and is it the same county as the one with the highest home values?
+
+```python
+# your code here
+```
+:::
+
+## Save your work
+
+A GeoDataFrame can be written to a file with `to_file`. A GeoPackage (`.gpkg`) is a good default because it is a single file that keeps long column names, unlike a shapefile, which needs several files and cuts column names to 10 characters. GeoJSON (`.geojson`) is common for the web.
+
+```{python}
+#| eval: false
+counties_ca.to_file("ca_counties_with_values.gpkg", driver="GPKG")
+```
+
+Read it back to check that it worked.
+
+```{python}
+#| eval: false
+gpd.read_file("ca_counties_with_values.gpkg").head()
+```
+
+::: {.callout-warning title="What could go wrong"}
+Spatial code can run without an error and still give a wrong answer. If you swap latitude and longitude, the points land in the wrong place and nothing complains. If you measure a distance or an area in degrees, you get a number that means nothing. If two layers use different coordinate systems, they can plot together and still be misaligned, and a spatial join between them will only raise a warning. Coordinates are also often rounded, as they are in this dataset, so many different places can share the same point. Make a habit of checking the coordinate system of every layer and mapping the result before you trust it.
+:::
+
+::: {.callout-note title="Frontier"}
+To be written.
+:::
+
+## Summary
+
+- A GeoDataFrame is a pandas table with a geometry column, so the tools you know for tables still work.
+- A table of coordinates becomes spatial data when you build geometry from it and say which coordinate system it uses.
+- Distances and areas need a projected coordinate system measured in meters. Convert with `to_crs` before you measure.
+- A buffer and a `within` test select the points near a place, and a spatial join gives each point the attributes of the polygon that contains it.
+- Map your results as you go, because spatial mistakes often show up first on a map.

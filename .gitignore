@@ -1,2 +1,6 @@
 /.quarto/
 **/*.quarto_ipynb
+
+*.gpkg
+__pycache__/
+.ipynb_checkpoints/
