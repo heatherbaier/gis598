@@ -37,7 +37,7 @@
   body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.55; }
   button { font-family: inherit; }
 
-  .app { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
+  .app { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
   /* tabs */
   .tabs { display: flex; flex-direction: column; gap: 6px; }
   .tabs .label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin: 2px 4px 4px; }
@@ -76,7 +76,7 @@
   .drop.over { border-color: var(--purple); background: var(--purple-bg); }
   .drop.empty::after { content: attr(data-empty); font-size: 12px; color: var(--text3); margin: auto; text-align: center; padding: 8px; }
   .tray .drop { min-height: 140px; }
-  .bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+  .bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
   .bin { border-top: 4px solid var(--c0); border-radius: var(--radius); }
   .bin .drop { border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
   .bin .zone-title { background: var(--surface2); margin: 0; padding: 7px 10px 5px; border-radius: 0; font-size: 13px; color: var(--text); }
@@ -84,7 +84,7 @@
   .bin .zone-title .rm { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 12px; text-decoration: underline; }
   .add-pile { margin-top: 14px; }
 
-  .card { width: 108px; background: var(--surface); border: 2px solid var(--border2); border-radius: 8px; padding: 4px; cursor: grab; user-select: none; position: relative; }
+  .card { width: 100px; background: var(--surface); border: 2px solid var(--border2); border-radius: 8px; padding: 4px; cursor: grab; user-select: none; position: relative; }
   .card:hover { border-color: var(--purple-bd); }
   .card.sel { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple-bd); }
   .card.dragging { opacity: .4; }
@@ -100,10 +100,30 @@
   .card.wrong .mark { background: var(--bad); }
   .card .truth { font-size: 10.5px; color: var(--bad); text-align: center; font-weight: 600; }
 
-  .preview { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; background: var(--purple-bg); border: 1px solid var(--purple-bd); border-radius: var(--radius); padding: 10px; margin-top: 14px; color: var(--purple-txt); }
-  .preview img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
-  .preview .pt { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-  .preview .pb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; grid-template-areas: "tray detail" "bins detail"; align-items: start; }
+  .work > .tray { grid-area: tray; }
+  .work > .bins { grid-area: bins; margin-top: 0; }
+  .work > .detail { grid-area: detail; }
+  .detail { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 10px; }
+  .detail.empty { border-style: dashed; text-align: center; color: var(--text3); padding: 2.2rem 1rem; font-size: 13px; background: transparent; }
+  .detail .big { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; background: var(--surface); }
+  .detail svg.graph { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .detail .dt { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .detail .dc { font-size: 12.5px; color: var(--text2); margin-top: 6px; }
+  .detail table.kv { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .detail table.kv td { padding: 3px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .detail table.kv td:first-child { color: var(--text2); padding-right: 10px; width: 46%; }
+  .detail .pb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--text2); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .nodeinfo { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12.5px; min-height: 44px; }
+  .nodeinfo .nh { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; }
+  .nodeinfo .chip { font-size: 10.5px; font-weight: 600; color: #fff; padding: 1px 8px; border-radius: 9px; }
+  .nodeinfo .none { color: var(--text3); }
+  .nodeinfo .note { color: var(--text2); margin-top: 4px; }
+  svg.graph [data-node] { cursor: pointer; outline: none; }
+  svg.graph [data-node]:focus-visible circle.n { stroke: var(--purple); stroke-width: 1.6; }
+  .card .thumb svg { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--surface2); border-radius: 4px; pointer-events: none; }
   .hint { font-size: 12.5px; color: var(--text3); margin-top: 12px; }
 
   .btn { padding: 7px 14px; font-size: 13px; border-radius: 7px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); }
@@ -131,13 +151,15 @@
   .copybox { width: 100%; min-height: 90px; margin-top: 8px; font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 8px; padding: 8px; }
   .toast { font-size: 12.5px; color: var(--good); }
 
-  @media (max-width: 760px) {
+  @media (max-width: 939px) {
     .app { grid-template-columns: 1fr; }
     .tabs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
     .tabs .label { display: none; }
-    .tab { min-width: 160px; }
-    .preview { grid-template-columns: 1fr; }
-    .preview img { max-width: 240px; }
+    .tab { min-width: 170px; }
+  }
+  @media (max-width: 720px) {
+    .work { grid-template-columns: 1fr; grid-template-areas: "tray" "detail" "bins"; }
+    .detail.empty { padding: 1rem; }
   }
 </style>
 </head>
@@ -161,7 +183,7 @@ let INDEX = [];                 // activities listed in sorting/index.json
 const DECKS = {};               // loaded activity files, by id
 let curId = null;               // activity on screen
 let S = null;                   // saved progress for the activity on screen
-const UI = { selected: null, dragging: null, copyText: null, toast: '' };
+const UI = { selected: null, node: null, dragging: null, copyText: null, toast: '' };
 
 /* ---------- saved progress (kept in this browser only) ---------- */
 const key = id => 'geoai-sorter-v1:' + id;
@@ -194,9 +216,9 @@ const PAL = {
   b: { dense: '#cdbb94', sparse: '#a8b78a', roofs: ['#7b6a55', '#8c8c8c', '#9a8f7a', '#6f6a60'], big: ['#efe9dc', '#d9c7a4', '#e4e0d6'], road: '#b3aea2' }
 };
 const phCache = {};
-function placeholder(spec) {
-  const k = JSON.stringify(spec); if (phCache[k]) return phCache[k];
-  const W = 240, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d');
+function placeholder(spec, size) {
+  size = size || 240; const k = JSON.stringify(spec) + size; if (phCache[k]) return phCache[k];
+  const W = 240, c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.scale(size / W, size / W);
   const R = rng(spec.seed || 1), P = PAL[spec.palette || 'a'];
   const dense = (x0, y0, w, h) => {
     x.fillStyle = P.dense; x.fillRect(x0, y0, w, h);
@@ -220,7 +242,7 @@ function placeholder(spec) {
   x.fillStyle = 'rgba(0,0,0,0.45)'; x.font = 'bold 11px sans-serif'; x.fillText('PLACEHOLDER', 8, W - 8);
   return (phCache[k] = c.toDataURL('image/png'));
 }
-const imgSrc = card => card.image ? card.image : (card.placeholder ? placeholder(card.placeholder) : '');
+const imgSrc = (card, size) => card.image ? ((size || 0) > 300 && card.imageLarge ? card.imageLarge : card.image) : (card.placeholder ? placeholder(card.placeholder, size || 240) : '');
 
 /* ---------- helpers on the current activity ---------- */
 const deck = () => DECKS[curId];
@@ -238,6 +260,90 @@ function score(r) {
   return { right, total: list.length, pct: list.length ? Math.round(100 * right / list.length) : 0 };
 }
 
+
+/* ---------- graph cards ---------- */
+const GRAPH_COLORS = ['#534ab7', '#0f6e56', '#ba7517', '#185fa5', '#a3306b', '#7a8a1f', '#c2410c', '#4a5568'];
+function nodeType(type) {
+  const types = deck().nodeTypes || {}, keys = Object.keys(types);
+  const t = types[type] || {}; const i = Math.max(0, keys.indexOf(type));
+  return { label: t.label || type, color: t.color || GRAPH_COLORS[i % GRAPH_COLORS.length] };
+}
+function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const layoutCache = {};
+function layout(card) {
+  const ck = curId + ':' + card.id; if (layoutCache[ck]) return layoutCache[ck];
+  const g = card.graph, n = g.nodes.length, pos = {};
+  if (g.nodes.every(nd => typeof nd.x === 'number' && typeof nd.y === 'number')) {
+    g.nodes.forEach(nd => pos[nd.id] = [nd.x, nd.y]);
+  } else {
+    const R = rng(hashStr(card.id)), center = g.center || g.nodes[0].id, k = 0.85 * Math.sqrt(1 / n);
+    g.nodes.forEach((nd, i) => { const a = 2 * Math.PI * i / n + R() * 0.4; pos[nd.id] = nd.id === center ? [0.5, 0.5] : [0.5 + 0.34 * Math.cos(a), 0.5 + 0.34 * Math.sin(a)]; });
+    let temp = 0.12;
+    for (let it = 0; it < 160; it++) {
+      const disp = {}; g.nodes.forEach(nd => disp[nd.id] = [0, 0]);
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = g.nodes[i].id, b = g.nodes[j].id, dx = pos[a][0] - pos[b][0], dy = pos[a][1] - pos[b][1];
+        const d = Math.max(0.001, Math.hypot(dx, dy)), f = k * k / d;
+        disp[a][0] += dx / d * f; disp[a][1] += dy / d * f; disp[b][0] -= dx / d * f; disp[b][1] -= dy / d * f;
+      }
+      g.edges.forEach(([a, b]) => {
+        const dx = pos[a][0] - pos[b][0], dy = pos[a][1] - pos[b][1], d = Math.max(0.001, Math.hypot(dx, dy)), f = d * d / k;
+        disp[a][0] -= dx / d * f; disp[a][1] -= dy / d * f; disp[b][0] += dx / d * f; disp[b][1] += dy / d * f;
+      });
+      g.nodes.forEach(nd => {
+        if (nd.id === center) return;
+        const dd = disp[nd.id], len = Math.max(0.0001, Math.hypot(dd[0], dd[1])), step = Math.min(len, temp);
+        pos[nd.id][0] = Math.min(0.9, Math.max(0.1, pos[nd.id][0] + dd[0] / len * step));
+        pos[nd.id][1] = Math.min(0.9, Math.max(0.1, pos[nd.id][1] + dd[1] / len * step));
+      });
+      temp *= 0.97;
+    }
+  }
+  return (layoutCache[ck] = pos);
+}
+function graphSVG(card, big) {
+  const g = card.graph, pos = layout(card), center = g.center || g.nodes[0].id;
+  let s = '<svg class="graph" viewBox="0 0 100 100" role="img" aria-label="' + esc((card.title || card.id) + ', a graph with ' + g.nodes.length + ' dots') + '">';
+  s += '<g stroke="currentColor" stroke-opacity="0.3" stroke-width="' + (big ? 0.7 : 1) + '">';
+  g.edges.forEach(([a, b]) => { if (pos[a] && pos[b]) s += '<line x1="' + (pos[a][0] * 100).toFixed(1) + '" y1="' + (pos[a][1] * 100).toFixed(1) + '" x2="' + (pos[b][0] * 100).toFixed(1) + '" y2="' + (pos[b][1] * 100).toFixed(1) + '"/>'; });
+  s += '</g>';
+  g.nodes.forEach(nd => {
+    const x = (pos[nd.id][0] * 100).toFixed(1), y = (pos[nd.id][1] * 100).toFixed(1), c = nodeType(nd.type).color, isC = nd.id === center;
+    const r = isC ? (big ? 5.6 : 8) : (big ? 4 : 5.6), on = big && UI.node === nd.id;
+    s += big ? '<g data-node="' + esc(nd.id) + '" tabindex="0" role="button" aria-label="' + esc(nodeType(nd.type).label + ', ' + (nd.label || nd.id)) + '">' : '<g>';
+    if (on) s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 2.4) + '" fill="none" stroke="var(--text)" stroke-width="0.9"/>';
+    s += '<circle class="n" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" stroke="var(--surface)" stroke-width="' + (big ? 0.8 : 1) + '"><title>' + esc(nd.label || nd.id) + '</title></circle>';
+    if (big && (on || isC)) s += '<text x="' + x + '" y="' + (+y + r + 4.4) + '" text-anchor="middle" font-size="3.6" fill="currentColor" stroke="var(--surface)" stroke-width="1.1" paint-order="stroke">' + esc(nd.label || nd.id) + '</text>';
+    s += '</g>';
+  });
+  return s + '</svg>';
+}
+function kvTable(obj) {
+  const keys = obj ? Object.keys(obj) : [];
+  return keys.length ? '<table class="kv">' + keys.map(k => '<tr><td>' + esc(k) + '</td><td>' + esc(obj[k]) + '</td></tr>').join('') + '</table>' : '';
+}
+function legendHTML(card) {
+  const seen = []; card.graph.nodes.forEach(nd => { if (seen.indexOf(nd.type) < 0) seen.push(nd.type); });
+  return '<div class="legend">' + seen.map(t => '<span><i style="background:' + nodeType(t).color + '"></i>' + esc(nodeType(t).label) + '</span>').join('') + '</div>';
+}
+function nodeInfoHTML(card) {
+  const nd = UI.node && card.graph.nodes.find(n => n.id === UI.node);
+  if (!nd) return '<div class="nodeinfo"><span class="none">Click a dot to see what it is.</span></div>';
+  const t = nodeType(nd.type);
+  return '<div class="nodeinfo"><div class="nh"><span class="chip" style="background:' + t.color + '">' + esc(t.label) + '</span>' + esc(nd.label || nd.id) + '</div>' + kvTable(nd.values) + (nd.note ? '<div class="note">' + esc(nd.note) + '</div>' : '') + '</div>';
+}
+function detailHTML() {
+  const sel = UI.selected && cardById(UI.selected), locked = isLocked();
+  if (!sel) return '<div class="detail empty">Select a card to see it in detail here.</div>';
+  let h = '<div class="detail"><div class="dt">' + esc(sel.title || sel.id) + '</div>';
+  if (sel.graph) h += graphSVG(sel, true) + legendHTML(sel) + nodeInfoHTML(sel);
+  else { const src = imgSrc(sel, 480); if (src) h += '<img class="big" src="' + src + '" alt="' + esc(sel.alt || sel.title || sel.id) + '">'; }
+  if (sel.caption) h += '<div class="dc">' + esc(sel.caption) + '</div>';
+  h += kvTable(Object.assign({}, sel.values || {}, sel.details || {}));
+  if (!locked) h += '<div class="pb">' + bins().map(b => '<button class="btn small" data-place="' + esc(b.id) + '">Put in ' + esc(b.label || b.name) + '</button>').join('') + (placeOf(sel.id) ? '<button class="btn small" data-place="">Back to the pile</button>' : '') + '</div>';
+  return h + '</div>';
+}
+
 /* ---------- tabs ---------- */
 function renderTabs() {
   const el = $('#tabs');
@@ -250,7 +356,7 @@ function renderTabs() {
 }
 
 async function openDeck(id) {
-  curId = id; UI.selected = null; UI.copyText = null; UI.toast = '';
+  curId = id; UI.selected = null; UI.node = null; UI.copyText = null; UI.toast = '';
   const entry = INDEX.find(e => e.id === id);
   renderTabs();
   if (!entry.file) {
@@ -277,14 +383,14 @@ function cardHTML(c) {
   const vals = c.values ? '<div class="vals">' + Object.keys(c.values).map(k => esc(k) + ' <b>' + esc(c.values[k]) + '</b>').join('<br>') + '</div>' : '';
   const src = imgSrc(c);
   return '<div class="' + cls + '" role="button" tabindex="0" draggable="' + (!locked) + '" data-id="' + esc(c.id) + '" aria-pressed="' + (UI.selected === c.id) + '" aria-label="' + esc((c.title || c.id) + (c.alt ? '. ' + c.alt : '')) + '">'
-    + mark + (src ? '<img src="' + src + '" alt="' + esc(c.alt || c.title || c.id) + '">' : '')
+    + mark + (c.graph ? '<div class="thumb">' + graphSVG(c, false) + '</div>' : (src ? '<img src="' + src + '" alt="' + esc(c.alt || c.title || c.id) + '">' : ''))
     + vals + '<div class="cap">' + esc(c.title || c.id) + '</div>' + truth + '</div>';
 }
 
 function renderMain() {
   const d = deck(), r = round(), locked = isLocked(), cl = d.mode === 'cluster';
   const list = cards(), unsorted = list.filter(c => !placeOf(c.id));
-  let h = (d.placeholder ? '<div class="sample">Sample activity with placeholder tiles</div>' : '')
+  let h = (d.placeholder ? '<div class="sample">' + esc(d.placeholderNote || 'Sample activity with placeholder tiles') + '</div>' : '')
     + '<h2>' + esc(d.title) + '</h2><div class="prompt">' + paras(d.prompt) + '</div>';
 
   if (d.rounds.length > 1) {
@@ -295,24 +401,10 @@ function renderMain() {
   }
   h += '<div class="rinfo"><div class="rt">' + esc(r.title || '') + '</div><div class="ri">' + esc(r.instructions || '') + '</div></div>';
 
-  // pile of unsorted cards
-  h += '<div class="tray"><div class="zone-title">Cards to sort<span class="n">' + unsorted.length + ' of ' + list.length + ' left</span></div>'
+  // the work area is a pile of cards, a detail pane, and the groups
+  const tray = '<div class="tray"><div class="zone-title">Cards to sort<span class="n">' + unsorted.length + ' of ' + list.length + ' left</span></div>'
     + '<div class="drop' + (unsorted.length ? '' : ' empty') + '" data-bin="" data-empty="' + (locked ? 'All sorted' : 'Every card is sorted. Check your answers below.') + '">' + unsorted.map(cardHTML).join('') + '</div></div>';
-
-  // preview of the selected card, with buttons to place it
-  const sel = UI.selected && cardById(UI.selected);
-  if (sel) {
-    const src = imgSrc(sel);
-    h += '<div class="preview">' + (src ? '<img src="' + src + '" alt="' + esc(sel.alt || sel.title || sel.id) + '">' : '<div></div>')
-      + '<div><div class="pt">' + esc(sel.title || sel.id) + '</div>' + (sel.caption ? '<div>' + esc(sel.caption) + '</div>' : '')
-      + (locked ? '' : '<div class="pb">' + bins().map(b => '<button class="btn small" data-place="' + esc(b.id) + '">Put in ' + esc(b.label || b.name) + '</button>').join('') + (placeOf(sel.id) ? '<button class="btn small" data-place="">Back to the pile</button>' : '') + '</div>')
-      + '</div></div>';
-  } else if (!locked) {
-    h += '<div class="hint">Select a card to see it larger, or drag it into a group. On a phone, select a card and use the buttons.</div>';
-  }
-
-  // groups
-  h += '<div class="bins">' + bins().map((b, i) => {
+  const groups = '<div class="bins">' + bins().map((b, i) => {
     const inBin = list.filter(c => placeOf(c.id) === b.id);
     const title = cl && !locked
       ? '<input class="bin-name" data-pile="' + esc(b.id) + '" value="' + esc(b.name) + '" aria-label="Name of this pile" maxlength="40">' + (inBin.length ? '' : '<button class="rm" data-rm="' + esc(b.id) + '">Remove</button>')
@@ -320,11 +412,12 @@ function renderMain() {
     return '<div class="bin" style="border-top-color:var(--c' + (i % 5) + ')"><div class="zone-title">' + title + '<span class="n">' + inBin.length + '</span></div>'
       + '<div class="drop' + (inBin.length ? '' : ' empty') + '" data-bin="' + esc(b.id) + '" data-empty="Drop cards here">' + inBin.map(cardHTML).join('') + '</div></div>';
   }).join('') + '</div>';
+  h += '<div class="work">' + tray + detailHTML() + groups + '</div>';
   if (cl && !locked) h += '<button class="btn add-pile" id="addPile">Add a pile</button>';
 
   // rule box
   if (d.askRule !== false) {
-    h += '<div class="rule"><label for="rule">In your own words, what rule did you use?</label><textarea id="rule" ' + (locked ? 'readonly' : '') + ' placeholder="For example, what did you look for in each image?">' + esc(S.rules[S.round] || '') + '</textarea></div>';
+    h += '<div class="rule"><label for="rule">In your own words, what rule did you use?</label><textarea id="rule" ' + (locked ? 'readonly' : '') + ' placeholder="For example, what did you look for in each card?">' + esc(S.rules[S.round] || '') + '</textarea></div>';
   }
 
   // actions
@@ -390,8 +483,8 @@ function wire() {
   main.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { S.round = +b.dataset.r; UI.selected = null; UI.copyText = null; save(); renderMain(); }));
   main.querySelectorAll('.card').forEach(el => {
     const id = el.dataset.id;
-    el.addEventListener('click', e => { e.stopPropagation(); UI.selected = UI.selected === id ? null : id; renderMain(); });
-    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); UI.selected = UI.selected === id ? null : id; renderMain(); } });
+    el.addEventListener('click', e => { e.stopPropagation(); UI.selected = UI.selected === id ? null : id; UI.node = null; renderMain(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); UI.selected = UI.selected === id ? null : id; UI.node = null; renderMain(); } });
     el.addEventListener('dragstart', e => { UI.dragging = id; el.classList.add('dragging'); e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; });
     el.addEventListener('dragend', () => { UI.dragging = null; el.classList.remove('dragging'); });
   });
@@ -401,6 +494,7 @@ function wire() {
     z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); const id = e.dataTransfer.getData('text/plain') || UI.dragging; if (id) move(id, z.dataset.bin); });
     z.addEventListener('click', () => { if (UI.selected && !isLocked()) move(UI.selected, z.dataset.bin); });
   });
+  main.querySelectorAll('[data-node]').forEach(g => { const pick = () => { UI.node = UI.node === g.dataset.node ? null : g.dataset.node; renderMain(); }; g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); });
   main.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => move(UI.selected, b.dataset.place)));
   const rule = $('#rule'); if (rule) rule.addEventListener('input', () => { S.rules[S.round] = rule.value; save(); });
   main.querySelectorAll('[data-pile]').forEach(i => i.addEventListener('input', () => { const p = S.piles.find(p => p.id === i.dataset.pile); if (p) { p.name = i.value; save(); } }));
