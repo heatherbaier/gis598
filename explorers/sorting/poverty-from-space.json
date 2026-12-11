@@ -286,5 +286,10 @@
       ]
     }
   ],
-  "debrief": "Placeholder debrief text. Compare your accuracy across the three rounds. Accuracy usually drops when the tiles come from a place the rule was not built on, and a machine learning model has the same problem."
+  "debrief": "Placeholder debrief text. Compare your accuracy across the three rounds. Accuracy usually drops when the tiles come from a place the rule was not built on, and a machine learning model has the same problem.",
+  "discussion": [
+    "What are the limits of using satellite imagery to estimate poverty? Which kinds of poverty patterns can an image show, and which can it not show?",
+    "Which tiles were the hardest to sort, and why?",
+    "Which features or patterns in the images were your biggest clues that a place was wealthier or poorer?"
+  ]
 }

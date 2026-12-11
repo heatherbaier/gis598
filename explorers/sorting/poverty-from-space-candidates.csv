@@ -1,0 +1,35 @@
+round,group,place,state,lat,lon,setting,rough_poverty_pct,along_the_line,notes
+1,poor urban,"Garfield district, central Phoenix",AZ,33.452,-112.047,dense older urban,35-45,no,"Small older homes, apartments and industrial lots close together."
+1,poor urban,"Maryvale, west Phoenix",AZ,33.495,-112.17,suburban grid,25-30,no,Regular street grid of small 1950s-60s houses.
+1,poor rural,Chinle (Navajo Nation),AZ,36.154,-109.553,rural reservation town,30-40,no,"Scattered homes, few paved roads. Handle with care, see note in chat."
+1,poor rural,Eloy,AZ,32.756,-111.555,farm town,25-30,no,Small town edge next to irrigated fields.
+1,wealthy urban,Paradise Valley,AZ,33.531,-111.943,large-lot suburb,3-4,no,"Big houses, pools, curving streets."
+1,wealthy urban,"DC Ranch, north Scottsdale",AZ,33.68,-111.89,golf community,2-4,no,"Large homes, golf course, desert landscaping."
+1,wealthy urban,"Ahwatukee Foothills, Phoenix",AZ,33.32,-112.0,planned suburb,4-6,no,"Newer subdivisions, green belts."
+1,wealthy rural,Carefree / Cave Creek,AZ,33.83,-111.92,desert foothills,3-6,no,Widely spaced large homes on desert lots.
+1,mixed,"Mesa, central",AZ,33.415,-111.83,older suburb,12-18,yes,Mix of older and newer housing. Check the tract and avoid areas near campuses.
+1,mixed,Midtown Tucson (Sam Hughes area),AZ,32.22,-110.94,older neighborhoods,12-20,yes,"Mature trees and small bungalows. Near the university, so check the tract rate."
+2,poor urban,South Tucson,AZ,32.196,-110.968,dense small city,30-40,no,"Very small lots, few trees."
+2,poor rural,San Luis (border),AZ,32.487,-114.782,farm and border town,25-30,no,Small blocks next to large irrigated fields.
+2,wealthy urban,"Arcadia, Phoenix",AZ,33.5,-111.98,older upscale,5-8,no,Large lots with citrus trees and pools.
+2,wealthy rural,Park City (Deer Valley),UT,40.63,-111.49,mountain resort town,3-6,no,Large houses on forested slopes. The mountain town you asked about.
+2,mixed,"Glendale, central",AZ,33.54,-112.19,older suburb,14-20,yes,Mix of small older homes and newer infill.
+2,mixed,Prescott Valley,AZ,34.61,-112.32,small growing town,9-12,yes,Newer small houses on bigger lots.
+3,poor urban,"Englewood, Chicago",IL,41.779,-87.645,dense city blocks,35-45,no,Many vacant lots among older two-flats.
+3,poor rural,Beattyville (Lee County),KY,37.57,-83.71,Appalachian town,28-35,no,Small houses in narrow valleys.
+3,wealthy urban,Bethesda,MD,38.98,-77.1,established suburb,2-4,no,Mature tree cover over large houses.
+3,wealthy rural,Middleburg (horse country),VA,38.97,-77.74,rural estates,3-6,no,"Large estates, fenced pastures, long drives."
+3,mixed,Kettering (Dayton area),OH,39.69,-84.17,older inner suburb,8-12,yes,Plain mid-century houses on regular lots.
+3,mixed,Greenville (east side),SC,34.85,-82.4,mid-sized city,12-18,yes,Mix of older neighborhoods and newer apartments.
+spare,poor urban,"Brightmoor, Detroit",MI,42.397,-83.234,vacant-heavy neighborhood,40-50,no,Many vacant lots and gaps in the street grid.
+spare,poor urban,"Sandtown-Winchester, Baltimore",MD,39.3,-76.65,dense rowhouses,35-40,no,Continuous rowhouse blocks.
+spare,poor urban,East St. Louis,IL,38.624,-90.15,small city,35-40,no,Scattered housing among open land.
+spare,poor rural,Clarksdale (Mississippi Delta),MS,34.2,-90.57,Delta town,30-40,no,Flat farmland with small houses.
+spare,poor rural,Rio Grande City area (colonias),TX,26.38,-98.82,border colonias,25-35,no,Unplanned lots with mixed building types.
+spare,poor rural,Pine Ridge (Oglala Lakota),SD,43.02,-102.55,reservation,40-55,no,Very sparse housing. Handle with care.
+spare,wealthy urban,"Highland Park, Dallas",TX,32.834,-96.8,older upscale,2-3,no,Large homes under dense tree cover.
+spare,wealthy urban,Atherton,CA,37.46,-122.2,estate suburb,2-4,no,Large estates with heavy tree cover.
+spare,wealthy urban,Wellesley,MA,42.3,-71.27,older suburb,3-4,no,"Large houses, tree-lined streets."
+spare,wealthy rural,Aspen,CO,39.19,-106.82,mountain resort town,5-8,no,Large houses on slopes above a small grid.
+spare,wealthy rural,Montecito,CA,34.44,-119.63,estate area,4-8,no,Large estates on hillsides.
+spare,mixed,"Northeast Heights, Albuquerque",NM,35.11,-106.54,older suburb,12-17,yes,Regular streets of mid-century houses.
