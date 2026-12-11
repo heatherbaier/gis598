@@ -103,9 +103,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-909bf53862ceafaf0335e2fd736b8edb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-0b73a5b47393f5f240800ff0c5feec2f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-909bf53862ceafaf0335e2fd736b8edb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-6656c3e1e2ee09d05545e07bbcf51b90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-d9499f51a39ba98e40bd55296c63e457.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-6656c3e1e2ee09d05545e07bbcf51b90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -134,6 +134,35 @@ div.csl-indent {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -494,7 +523,6 @@ div.csl-indent {
 <ul>
 <li>identify the observations, features, and target in a supervised learning problem, and explain why the unit of observation is a choice</li>
 <li>distinguish regression from classification and explain what is gained and lost by turning one into the other</li>
-<li>explain why every model should be compared against a baseline model, including a spatial one</li>
 <li>describe what it means to fit a model, and why the choice of loss function matters</li>
 <li>choose and interpret evaluation metrics for regression and classification</li>
 <li>recognize overfitting and underfitting and explain the role of training, validation, and test sets</li>
@@ -502,16 +530,63 @@ div.csl-indent {
 </ul>
 </div>
 </div>
+<p>Before the details, here is the whole process in one picture. Some of the terms in it will be new, and the sections that follow define each one. Come back to this figure whenever you lose track of where a piece fits.</p>
+<div class="wf">
+<svg viewbox="0 0 780 355" role="img" aria-label="Diagram of the supervised learning process. The dataset, which has features and a target, is split into a training set, a validation set, and a test set. The training set feeds the model. The model makes predictions, the loss function compares them with the target, and the loss sends back adjustments to the model's parameters. The model's predictions on the validation set are judged with evaluation metrics, which lead to changes in the model or its hyperparameters and another round of fitting. When that loop ends, the model is evaluated once on the test set and the result is reported.">
+  <defs>
+    <marker id="wf-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#wf-head)" d="M110,175 C130,175 130,43 150,43"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M110,175 C130,175 130,173 150,173"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M110,175 C130,175 130,308 150,308"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M270,43 L330,43"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M460,32 L600,32"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M600,56 L460,56"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M270,173 L330,173"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M375,66 L375,150"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M430,150 L430,66"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M405,196 L405,282"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M270,308 L330,308"></path>
+  <path class="arr" marker-end="url(#wf-head)" d="M480,308 L600,308"></path>
+  <rect x="10" y="150" width="100" height="50" rx="8"></rect>
+  <rect class="set" x="150" y="20" width="120" height="46" rx="8"></rect>
+  <rect class="set" x="150" y="150" width="120" height="46" rx="8"></rect>
+  <rect class="set touch" x="150" y="282" width="120" height="52" rx="8"></rect>
+  <rect x="330" y="20" width="130" height="46" rx="8"></rect>
+  <rect x="600" y="20" width="150" height="46" rx="8"></rect>
+  <rect x="330" y="150" width="150" height="46" rx="8"></rect>
+  <rect class="touch" x="330" y="282" width="150" height="52" rx="8"></rect>
+  <rect x="600" y="286" width="100" height="44" rx="8"></rect>
+  <text x="60" y="173">Dataset</text><text class="small" x="60" y="190">features + target</text>
+  <text x="210" y="48">Training set</text>
+  <text x="210" y="178">Validation set</text>
+  <text x="210" y="305">Test set</text><text class="small" x="210" y="323">(touch once)</text>
+  <text x="395" y="40">Model</text><text class="small" x="395" y="57">has parameters</text>
+  <text x="675" y="40">Loss function</text><text class="small" x="675" y="57">compares with the target</text>
+  <text x="405" y="170">Evaluation metrics</text><text class="small" x="405" y="187">on validation data</text>
+  <text x="405" y="305">Evaluate once on</text><text x="405" y="322">the test set</text>
+  <text x="650" y="313">Report</text>
+  <text class="small" x="300" y="35">features</text>
+  <text class="small" x="530" y="25">predictions</text>
+  <text class="small" x="530" y="74">adjust the parameters</text>
+  <text class="small end" x="366" y="104">predictions on</text>
+  <text class="small end" x="366" y="120">validation data</text>
+  <text class="small left" x="441" y="104">adjust the model or</text>
+  <text class="small left" x="441" y="120">its hyperparameters,</text>
+  <text class="small left" x="441" y="136">then fit again</text>
+  <text class="small left" x="416" y="244">when the loop ends</text>
+</svg>
+</div>
+<div class="figcap">
+<p>The whole process. The model learns from the training set by making predictions, measuring its error with the loss function, and adjusting its parameters. Evaluation metrics on the validation set judge the result and guide changes to the model. The test set is used once, at the end.</p>
+</div>
 <section id="features-targets-and-observations" class="level2">
 <h2 class="anchored" data-anchor-id="features-targets-and-observations"><span class="header-section-number">3.1.1</span> Features, targets, and observations</h2>
 <p>The dataset we’ll be using for the supervised learning chapters describes housing values for California block groups, assembled from the 1990 census <span class="citation" data-cites="pace1997">(<a href="../references.html#ref-pace1997" role="doc-biblioref">Pace and Barry 1997</a>)</span>. Each of its 20,640 rows describes one block group, a census unit that usually holds somewhere between several hundred and a few thousand people. Each row records the median income of the block group’s households, the median age of its housing, the average number of rooms and bedrooms per household, its population, the average number of people per household, and the latitude and longitude of its center. The last column holds the median value of owner-occupied homes, which is the quantity we want to predict.</p>
-<div id="tbl-housing-columns" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-housing-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;6.1: Columns of the California housing dataset
-</figcaption>
-<div aria-describedby="tbl-housing-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
+<caption>Columns of the California housing dataset</caption>
 <colgroup>
 <col style="width: 50%">
 <col style="width: 50%">
@@ -557,21 +632,18 @@ Table&nbsp;6.1: Columns of the California housing dataset
 </tr>
 </tbody>
 </table>
-</div>
-</figure>
-</div>
-<p>Each row is an <strong>observation</strong>, the unit about which a model makes a prediction. The columns used as inputs are <strong>features</strong>, and the column we want to predict is the <strong>target</strong>. Different feilds have slightly differentt terminology for these things. Statisticians often say predictors or independent variables for features, and response or dependent variable for the target. In classification problems the target is usually called the <strong>label</strong>. These words mean the same thing across fields and can be used interchangeably.</p>
+<p>Each row is an <strong>observation</strong>, the unit about which a model makes a prediction. The columns used as inputs are <strong>features</strong>, and the column we want to predict is the <strong>target</strong>. Different fields have slightly different terminology for these things. Statisticians often say predictors or independent variables for features, and response or dependent variable for the target. In classification problems the target is usually called the <strong>label</strong>. These words mean the same thing across fields and can be used interchangeably.</p>
 <div class="figblock">
 <p><img src="../figures/housing-excerpt-light.png" class="light-content img-fluid" alt="A table of six block groups from the California housing dataset, with the input columns grouped under the label features and the home value column labeled target, next to a map of California showing where each block group is."></p>
 <p><img src="../figures/housing-excerpt-dark.png" class="dark-content img-fluid" alt="A table of six block groups from the California housing dataset, with the input columns grouped under the label features and the home value column labeled target, next to a map of California showing where each block group is."></p>
 <p>Six block groups from the dataset. Each row of the table is a place, and the same place is shown as a dot on the map. The numbers beside the dots match the first column of the table.</p>
 </div>
-<p>Notice what the observation in this dataset actually is. It is not a house and it is not a household. It is a block group, a container drawn by the Census Bureau, and every value in the row is a summary of the people and homes inside it. A model trained on these rows predicts the median value of a block group. It says nothing direct about any individual home. The choice of unit shapes the data in non-obvious ways, and is sometimes refered to as the Modified Areal Unit Problem, or MAUP. Block groups are drawn to hold similar numbers of people, so they are tiny in dense parts of Los Angeles and enormous in the desert, and a single row in the Mojave summarizes far more land than a row in Santa Monica. Diffferent ways of aggreagting people, and and households into units can produce difefent analytical result, and the decision about how to aggregate should be made carefully and communicated clearly.</p>
+<p>Notice what the observation in this dataset actually is. It is not a house and it is not a household. It is a block group, a container drawn by the Census Bureau, and every value in the row is a summary of the people and homes inside it. A model trained on these rows predicts the median value of a block group. It says nothing direct about any individual home. The choice of unit shapes the data in non-obvious ways, and is sometimes referred to as the Modifiable Areal Unit Problem, or MAUP. Block groups are drawn to hold similar numbers of people, so they are tiny in dense parts of Los Angeles and enormous in the desert, and a single row in the Mojave summarizes far more land than a row in Santa Monica. Different ways of aggregating people and households into units can produce different analytical results, and the decision about how to aggregate should be made carefully and communicated clearly.</p>
 </section>
 <section id="regression-and-classification" class="level2">
 <h2 class="anchored" data-anchor-id="regression-and-classification"><span class="header-section-number">3.1.2</span> Regression and classification</h2>
 <p>Supervised learning problems come in two main types. When the target is a continuous number such as home value or a temperature, the task is <strong>regression</strong>. When the target is a category, such as a land cover class or whether a neighborhood floods, the task is <strong>classification</strong>. A classification problem with two categories (such as True or False) is <strong>binary classification</strong>, and one with more is <strong>multiclass classification</strong>.</p>
-<p>The same data can often be framed either way. The housing values can be predicted directly in dollars, or each block group can be labeled as above or below the statewide median and predicted as a binary category, which is what the sorting activity in the first class session did. Turning a regression problem into a classification problem reduces the compolexity, but the results can be less insightful. A block group worth $490,000 and one worth $210,000 both become “below the median” if the median sits above them both, but can represent very different living conditions. The binary version is less complex, both for a model and for the people using it, and sometimes the decision you actually face is binary, such as whether a parcel should receive a flood inspection. The right framing depends on what the model’s predictions will be used for and the scenario in which it will be applied.</p>
+<p>The same data can often be framed either way. The housing values can be predicted directly in dollars, or each block group can be labeled as above or below the statewide median and predicted as a binary category, which is what the sorting activity in the first class session did. Turning a regression problem into a classification problem reduces the complexity, but the results can be less insightful. A block group worth $490,000 and one worth $210,000 both become “below the median” if the median sits above them both, but can represent very different living conditions. The binary version is less complex, both for a model and for the people using it, and sometimes the decision you actually face is binary, such as whether a parcel should receive a flood inspection. The right framing depends on what the model’s predictions will be used for and the scenario in which it will be applied.</p>
 </section>
 <section id="modeling" class="level2">
 <h2 class="anchored" data-anchor-id="modeling"><span class="header-section-number">3.1.3</span> Modeling</h2>
@@ -605,12 +677,70 @@ Table&nbsp;6.1: Columns of the California housing dataset
 </section>
 <section id="loss-functions" class="level2">
 <h2 class="anchored" data-anchor-id="loss-functions"><span class="header-section-number">3.1.5</span> Loss functions</h2>
-<p>The quantity that fitting tries to make small is called the <strong>loss function</strong>, or simply the loss. Least squares uses one particular loss, but it is not the only reasonable choice, and the choice changes the model you get.</p>
-<p>The two most common losses for regression are <strong>mean squared error</strong>, the average of the squared residuals, and <strong>mean absolute error</strong>, the average of the residuals with their signs dropped. They disagree about how much a large miss matters. Consider one prediction that misses by $100,000 and two predictions that each miss by $50,000. Under absolute error the two situations are equally bad, since both add up to $100,000 of error. Under squared error the single large miss counts twice as much as the two smaller ones combined, because squaring grows quickly. A model trained with squared error therefore works hard to avoid large misses, even at the cost of many small ones, and a few unusual observations can pull it a long way. A model trained with absolute error shrugs off those observations more easily.</p>
-<p>The California data contains a set of observations that makes this difference concrete. The census recorded home values only up to $500,000, so every block group worth more than that appears in the data at exactly $500,000. There are 992 of these block groups, mostly along the coast. Their true values are unknown, only that they are at least $500,000, which statisticians call <strong>censored</strong> data. Under squared error, the stack of capped points at the top of the scatter plot pulls the fitted line toward them, while absolute error is pulled less. Neither loss fixes the underlying problem, which is that the target itself is wrong for some of the most expensive places in the state.</p>
+<p>The <strong>loss function</strong>, or simply the loss, is a formula that turns the model’s errors on the training data into a single number. Fitting a model means finding the parameter values that make that number as small as possible. Least squares is one particular choice of loss, but it is not the only reasonable one, and a different loss produces a different fitted model.</p>
+<p>The two most common losses for regression are <strong>mean squared error</strong> (MSE), the average of the squared residuals, and <strong>mean absolute error</strong> (MAE), the average of the residuals with their signs dropped:</p>
+<p><span class="math display">\[
+\text{MSE} = \frac{1}{n}\sum_{i=1}^{n}\left(y_i - \hat{y}_i\right)^2
+\qquad\qquad
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}\left|y_i - \hat{y}_i\right|
+\]</span></p>
+<p>Here <span class="math inline">\(n\)</span> is the number of observations, <span class="math inline">\(y_i\)</span> is the actual value for observation <span class="math inline">\(i\)</span>, and <span class="math inline">\(\hat{y}_i\)</span> (read “y hat”) is the model’s prediction for it. The difference <span class="math inline">\(y_i - \hat{y}_i\)</span> is the residual.</p>
+<p>The two losses disagree about how much a large miss matters. To see this, suppose two models each predict the value of the same two block groups. Model A misses both by $50,000. Model B gets one exactly right and misses the other by $100,000. Both models are off by $100,000 in total. The tables below work out both losses for each model, with the errors in thousands of dollars.</p>
+<table class="caption-top table">
+<caption>Absolute misses, in thousands of dollars</caption>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">Block group 1</th>
+<th style="text-align: right;">Block group 2</th>
+<th style="text-align: right;">Mean absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model A</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td>Model B</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">50</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Squared misses, in thousands of dollars squared</caption>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">Block group 1</th>
+<th style="text-align: right;">Block group 2</th>
+<th style="text-align: right;">Mean squared error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model A</td>
+<td style="text-align: right;">2,500</td>
+<td style="text-align: right;">2,500</td>
+<td style="text-align: right;">2,500</td>
+</tr>
+<tr class="even">
+<td>Model B</td>
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5,000</td>
+</tr>
+</tbody>
+</table>
+<p>Under absolute error the two models are equally good, because both are off by $50,000 on average. Under squared error Model B is twice as bad, because squaring makes one $100,000 miss count four times as much as one $50,000 miss. A model trained with squared error therefore works hard to avoid large misses, even at the cost of many small ones, and a few unusual observations can pull it a long way. A model trained with absolute error shrugs off those observations more easily.</p>
 <p>Try the loss toggle in the interactive above and watch where the best line goes.</p>
-<p>Classification needs a different kind of loss. It might seem natural to train a classifier by maximizing its accuracy, the share of observations it gets right, but accuracy makes a poor loss. Nudging a model’s parameters a little rarely flips any prediction from wrong to right, so accuracy usually does not change at all, and the search has no signal telling it which direction to move. Classifiers are instead trained with <strong>log loss</strong>, also called <strong>cross-entropy loss</strong>, which looks at the probability the model assigned to the correct category. A confident correct prediction costs almost nothing, a hesitant one costs a little, and a confident wrong prediction costs a great deal. Because probabilities change smoothly as parameters change, log loss always gives the search a direction to move in. You will meet it again when training neural networks.</p>
-<p>Every loss described so far treats overprediction and underprediction as equally bad, and that is a decision, even when nobody makes it on purpose. In many geographic applications the two kinds of error carry very different costs. A flood model that underestimates risk leaves people unprepared, while one that overestimates it costs some unnecessary inspections. Losses exist that penalize errors in one direction more heavily than the other, and choosing among them is a judgment about whose errors matter more.</p>
+<p>Classification needs a different kind of loss. It might seem natural to train a classifier by maximizing its accuracy, the share of observations it gets right, but accuracy works poorly as a loss. Training adjusts the model’s parameters in small steps and checks after each step whether the loss improved. Accuracy can only change when a step flips at least one prediction, from wrong to right or from right to wrong. Most small steps flip none, so the accuracy stays exactly the same, and the search gets no information about which direction to move.</p>
+<p>Classifiers are instead trained with <strong>log loss</strong>, also called <strong>cross-entropy loss</strong>, which looks at the probability the model assigned to the correct category. A confident correct prediction costs almost nothing, a hesitant one costs a little, and a confident wrong prediction costs a great deal. Unlike accuracy, the probability changes a little with every step, even when the predicted category does not, so log loss shows the search which direction improves the model. For example, suppose a step raises the probability assigned to the correct category from 0.60 to 0.62. The prediction is correct both before and after, so accuracy does not change, but the log loss falls from about 0.51 to about 0.48. You will meet log loss again when training neural networks.</p>
+<p>Every loss described so far treats overprediction and underprediction as equally bad, and that is a decision, even when nobody makes it on purpose. In many geographic applications the two kinds of error carry very different costs. A flood model that underestimates risk leaves people unprepared, while one that overestimates it costs some unnecessary inspections. Losses exist that penalize errors in one direction more heavily than the other. A common example is the <strong>quantile loss</strong>, which charges more for underpredicting than for overpredicting, or the reverse, according to a weight that you choose. Choosing among losses like these is a judgment about whose errors matter more. This chapter only introduces the idea, and later in the book loss functions get a fuller treatment, with the equation for each and its advantages and drawbacks.</p>
 <div class="callout callout-style-default callout-tip callout-titled" title="Discuss">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -631,7 +761,7 @@ Table&nbsp;6.1: Columns of the California housing dataset
 <section id="metrics-for-regression" class="level3">
 <h3 class="anchored" data-anchor-id="metrics-for-regression"><span class="header-section-number">3.1.6.1</span> Metrics for regression</h3>
 <p><strong>Mean absolute error</strong> and <strong>root mean squared error</strong>, the square root of mean squared error, both report error in the units of the target, which makes them easy to interpret. A mean absolute error of $40,000 means the model’s predictions are off by $40,000 on average. Root mean squared error is always at least as large as mean absolute error, and a big gap between the two tells you that a few large errors are inflating it.</p>
-<p>The <strong>coefficient of determination</strong>, written <strong>R²</strong>, measures something different. It compares the model’s squared error to the squared error of the mean baseline from earlier in the chapter, and reports how much of the baseline’s error the model eliminates. An R² of 1 means perfect predictions. An R² of 0 means the model does no better than predicting the average every time. R² can also be negative, which means the model is worse than that baseline. That sounds impossible but happens regularly in GeoAI, usually when a model trained in one place or time is applied to another. R² has no units, so it is convenient for comparing models across datasets, but it hides how large the errors actually are. Report it alongside an error in real units.</p>
+<p>The <strong>coefficient of determination</strong>, written <strong>R²</strong>, measures something different. It compares the model’s squared error to the squared error of the simplest possible model, one that predicts the average value for every observation, and reports how much of that error the model eliminates. An R² of 1 means perfect predictions. An R² of 0 means the model does no better than predicting the average every time. R² can also be negative, which means the model is worse than simply predicting the average. That sounds impossible but happens regularly in GeoAI, usually when a model trained in one place or time is applied to another. R² has no units, so it is convenient for comparing models across datasets, but it hides how large the errors actually are. Report it alongside an error in real units.</p>
 </section>
 <section id="metrics-for-classification" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="metrics-for-classification"><span class="header-section-number">3.1.6.2</span> Metrics for classification</h3>
@@ -664,9 +794,9 @@ Table&nbsp;6.1: Columns of the California housing dataset
 <section id="overfitting-and-underfitting" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="overfitting-and-underfitting"><span class="header-section-number">3.1.7</span> Overfitting and underfitting</h2>
 <p>A model is useful only if it works on data it has not seen. That ability is called <strong>generalization</strong>, and checking for it requires keeping some data away from the model during fitting. The standard practice, introduced in the chapter on building datasets, divides the data into three sets. The <strong>training set</strong> is used to fit the model. The <strong>validation set</strong> is used to compare models and tune their settings. The <strong>test set</strong> is set aside and used once, at the very end, to report how well the final model performs. The test set has to stay untouched for that final number to mean anything. Every time you look at test results and change something in response, the test set becomes a little more like a second validation set, and the number you report becomes a little more optimistic.</p>
-<p>To see why this matters, consider a model called <strong>k-nearest neighbors</strong>. To predict a block group’s value, it finds the k block groups in the training data that are most similar to it and averages their values. If similarity means distance on the map, this is the location-only baseline from earlier in the chapter, and k is the number of neighbors it averages. The value of k is not learned from the data. You choose it before fitting. Settings like this are called <strong>hyperparameters</strong>, to distinguish them from parameters, such as the slope of a line, which the fitting process finds on its own.</p>
+<p>To see why this matters, consider a model called <strong>k-nearest neighbors</strong>. To predict a block group’s value, it finds the k block groups in the training data that are most similar to it and averages their values. Here, similarity means distance on the map, so each prediction uses only a block group’s location, and k is the number of neighbors it averages. The value of k is not learned from the data. You choose it before fitting. Settings like this are called <strong>hyperparameters</strong>, to distinguish them from parameters, such as the slope of a line, which the fitting process finds on its own.</p>
 <p>Now consider what happens as k changes. With k equal to 1, the model predicts each training block group’s value by finding its single nearest neighbor in the training data. In principle that neighbor is the block group itself, so the training error would be zero and the model would have memorized the training data perfectly. In this dataset the training error comes out near $10,000 instead, because the coordinates are rounded and many block groups share exactly the same point, so a block group’s nearest neighbor is sometimes a different block group at the same spot. Either way, the model has nearly memorized the training data. On the validation set, though, each prediction depends on a single neighbor, along with all of that neighbor’s noise and quirks, and the error is much higher, about $40,000. This is <strong>overfitting</strong>, where a model fits the training data so closely that it captures noise along with the pattern, and generalizes poorly as a result.</p>
-<p>At the other extreme, with k equal to the size of the training set, every prediction averages every training block group, and the model predicts the statewide average everywhere. It has become the mean baseline. Its training error and validation error are both high, because it is too simple to capture the pattern at all. This is <strong>underfitting</strong>.</p>
+<p>At the other extreme, with k equal to the size of the training set, every prediction averages every training block group, and the model predicts the statewide average everywhere. It has become a model that predicts the same value everywhere. Its training error and validation error are both high, because it is too simple to capture the pattern at all. This is <strong>underfitting</strong>.</p>
 <p>Between these extremes, the validation error typically falls as k increases from 1, reaches a minimum, and then rises again as the model smooths away real differences between places. The training error, meanwhile, keeps rising the whole way. That U-shaped curve of validation error is one of the most important pictures in machine learning, and choosing a hyperparameter means finding the bottom of it.</p>
 <p>The two failures have names that you will see often. A model that underfits has high <strong>bias</strong>, meaning it makes systematic errors because it is too simple to represent the real pattern. A model that overfits has high <strong>variance</strong>, meaning its predictions depend heavily on the particular training data it happened to see, and would change a lot if it were trained on a different sample. Adjusting model complexity trades one against the other, a relationship known as the <strong>bias–variance trade-off</strong>. The same trade-off appears with every model in this book, whether the dial is k, the depth of a decision tree, or the number of layers in a neural network.</p>
 <div class="callout callout-style-default callout-tip callout-titled" title="Predict first">
@@ -723,48 +853,6 @@ Table&nbsp;6.1: Columns of the California housing dataset
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors<span class="op">=</span><span class="dv">10</span>))</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train)          <span class="co"># the scaler learns from training data only</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>predictions <span class="op">=</span> model.predict(X_val)   <span class="co"># validation data is scaled with those training values</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="wf">
-<svg viewbox="0 0 760 285" role="img" aria-label="Flowchart of the supervised learning workflow. The dataset is split into a training set, a validation set, and a test set. The training set is used to fit the model. The fitted model is evaluated on the validation set, and a loop arrow leads back to adjusting the model or its hyperparameters and fitting again. When the loop ends, the model is evaluated once on the test set, and the result is reported.">
-  <defs>
-    <marker id="wf-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
-    </marker>
-  </defs>
-  <path class="arr" marker-end="url(#wf-head)" d="M110,135 C130,135 130,42 150,42"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M110,135 C130,135 130,140 150,140"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M110,135 C130,135 130,238 150,238"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M270,42 L330,42"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M270,140 L330,140"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M270,238 L330,238"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M405,64 L405,115"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M480,140 C565,140 565,42 480,42"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M405,165 L405,213"></path>
-  <path class="arr" marker-end="url(#wf-head)" d="M480,238 L560,238"></path>
-  <rect x="10" y="113" width="100" height="44" rx="8"></rect>
-  <rect class="set" x="150" y="20" width="120" height="44" rx="8"></rect>
-  <rect class="set" x="150" y="118" width="120" height="44" rx="8"></rect>
-  <rect class="set touch" x="150" y="213" width="120" height="50" rx="8"></rect>
-  <rect x="330" y="20" width="150" height="44" rx="8"></rect>
-  <rect x="330" y="115" width="150" height="50" rx="8"></rect>
-  <rect class="touch" x="330" y="213" width="150" height="50" rx="8"></rect>
-  <rect x="560" y="216" width="100" height="44" rx="8"></rect>
-  <text x="60" y="140">Dataset</text>
-  <text x="210" y="47">Training set</text>
-  <text x="210" y="145">Validation set</text>
-  <text x="210" y="236">Test set</text><text class="small" x="210" y="253">(touch once)</text>
-  <text x="405" y="47">Fit the model</text>
-  <text x="405" y="137">Evaluate on the</text><text x="405" y="154">validation set</text>
-  <text x="405" y="235">Evaluate once on</text><text x="405" y="252">the test set</text>
-  <text x="610" y="243">Report</text>
-  <text class="small left" x="418" y="194">when the loop ends</text>
-  <text class="small left" x="574" y="78">Adjust the model or</text>
-  <text class="small left" x="574" y="95">its hyperparameters,</text>
-  <text class="small left" x="574" y="112">then fit again</text>
-</svg>
-</div>
-<div class="figcap">
-<p>The full workflow. The test set sits outside the loop and is used once, at the end.</p>
-</div>
 <div class="callout callout-style-default callout-tip callout-titled" title="Try it">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -810,7 +898,6 @@ Table&nbsp;6.1: Columns of the California housing dataset
 <ul>
 <li>A supervised learning problem consists of observations, features, and a target. In geographic data each observation is a place, and the choice of unit shapes everything the model can say.</li>
 <li>Regression predicts numbers and classification predicts categories. The same problem can often be framed either way, and the framing should follow how the predictions will be used.</li>
-<li>Every model should be compared against baselines, including a location-only baseline that shows how much can be predicted from position alone.</li>
 <li>Fitting a model means choosing parameter values that minimize a loss function on the training data, and the choice of loss shapes the model.</li>
 <li>Evaluation metrics are computed on held-out data. Report errors in real units alongside relative measures, and look beyond accuracy when classes are imbalanced.</li>
 <li>Overfitting and underfitting are two sides of the bias–variance trade-off, and hyperparameters such as k are chosen by finding the lowest validation error.</li>
