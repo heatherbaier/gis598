@@ -27,8 +27,8 @@
     {
       "id": "school-poverty",
       "title": "School Poverty",
-      "blurb": "",
-      "file": null
+      "blurb": "Sort schools by the graph of places around them.",
+      "file": "school-poverty.json"
     }
   ]
 }
