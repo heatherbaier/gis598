@@ -266,7 +266,7 @@ A buffer is the area within a set distance of a shape. Make a 25 kilometer buffe
 ```{python}
 la_buffer = la.buffer(25_000)
 near_la = points_ca[points_ca.within(la_buffer)]
-len(near_la), near_la["MedHouseVal"].mean().round(2)
+print(len(near_la), near_la["MedHouseVal"].mean().round(2))
 ```
 
 Check the buffer on a map before you trust the numbers.
@@ -300,7 +300,7 @@ joined[["MedHouseVal", "NAME"]].head()
 Some block groups may not have landed in any county. Count the rows where `NAME` is empty.
 
 ```{python}
-joined["NAME"].isna().sum()
+print(joined["NAME"].isna().sum())
 ```
 
 These points fall just outside the county outlines, usually within a few kilometers. The block group coordinates are rounded and the outlines are simplified, so a point near a coast or a bay can land outside every county. They are a small share of the data, and you would want to look at them before using the join for anything important.
