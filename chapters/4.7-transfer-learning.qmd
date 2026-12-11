@@ -1,0 +1,9 @@
+---
+title: "4.7 Transfer learning and existing models and tools"
+---
+
+<!--
+  STUB drafted from the course outline, Part 4. Replace this page when the chapter is written.
+-->
+
+This chapter shows how to start from pretrained models, fine-tune them and decide when that is worth it. This chapter has not been written yet.

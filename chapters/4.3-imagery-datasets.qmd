@@ -1,0 +1,9 @@
+---
+title: "4.3 Engineering imagery datasets"
+---
+
+<!--
+  STUB drafted from the course outline, Part 4. Replace this page when the chapter is written.
+-->
+
+This chapter covers tiling, normalization, aligning labels with pixels, label scarcity and augmentation. This chapter has not been written yet.

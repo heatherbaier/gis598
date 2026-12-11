@@ -1,0 +1,9 @@
+---
+title: "4.1 Computer vision basics"
+---
+
+<!--
+  STUB drafted from the course outline, Part 4. Replace this page when the chapter is written.
+-->
+
+This chapter explains what an image is to a model, including bands, resolution and tiles, and how remote sensing imagery differs from everyday photographs. This chapter has not been written yet.
