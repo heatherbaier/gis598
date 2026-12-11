@@ -1,0 +1,45 @@
+# Sorting activities
+
+`../card-sorter.html` shows one tab for each activity in `index.json`. Each activity is its own JSON file in this folder, so adding one means adding data and no code.
+
+## index.json
+
+```json
+{ "decks": [
+  { "id": "poverty-from-space", "title": "Poverty from Space", "blurb": "One line under the tab name.", "file": "poverty-from-space.json" },
+  { "id": "urban-heat", "title": "Urban Heat", "blurb": "", "file": null }
+] }
+```
+
+A tab with `"file": null` shows "Soon" and a short notice. Give it a file when the activity is ready.
+
+## An activity file
+
+| Field | What it does |
+|----|----|
+| `id`, `title` | Must match `index.json` for the id. The title is the heading. |
+| `prompt` | The task, shown under the title. A blank line starts a new paragraph. |
+| `mode` | `"classify"` (fixed groups, checked against the answer) or `"cluster"` (students make their own piles, no answer key). |
+| `bins` | For `classify`. A list of `{ "id", "label" }`. |
+| `rounds` | A list of rounds, each with `short` (the button text), `title`, `instructions` and `cards`. A single round is fine. Rounds unlock one at a time. |
+| `askRule` | `false` hides the "what rule did you use" box. It is on by default. |
+| `debrief` | Text shown after the last round. |
+| `placeholder` | `true` shows a "sample activity" tag. Remove it when the real tiles are in. |
+
+## A card
+
+```json
+{ "id": "t01", "title": "Tile 1", "image": "poverty-from-space/tile01.jpg",
+  "alt": "Describe the image for screen readers.",
+  "label": "poorer", "note": "Optional text shown if a student gets this card wrong.",
+  "values": { "Median income": "$32,000" } }
+```
+
+- `image` is a path relative to this folder. Use about 400 pixels across.
+- `values` is optional, for table-style cards, and can be used with or without an image.
+- `label` is the id of the correct bin. Leave it out in a `cluster` activity.
+- A card with `"placeholder": { "kind": "dense" | "sparse" | "mixed", "seed": 1 }` and no image is drawn in code. This is only for testing.
+
+## What is saved
+
+Each student's progress is saved in their own browser, so they can leave and come back. Nothing is sent anywhere. The "Copy my results" button gives them text to paste into Canvas or an email.

@@ -1,0 +1,34 @@
+{
+  "decks": [
+    {
+      "id": "poverty-from-space",
+      "title": "Poverty from Space",
+      "blurb": "Sort satellite tiles into poorer and wealthier areas.",
+      "file": "poverty-from-space.json"
+    },
+    {
+      "id": "urban-heat",
+      "title": "Urban Heat",
+      "blurb": "",
+      "file": null
+    },
+    {
+      "id": "california-housing-prices",
+      "title": "California Housing Prices",
+      "blurb": "",
+      "file": null
+    },
+    {
+      "id": "travel-mode",
+      "title": "Travel Mode",
+      "blurb": "",
+      "file": null
+    },
+    {
+      "id": "school-poverty",
+      "title": "School Poverty",
+      "blurb": "",
+      "file": null
+    }
+  ]
+}

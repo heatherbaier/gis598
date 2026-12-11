@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card sorting activity</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f8f6; --surface: #ffffff; --surface2: #f2f1ed;
+    --border: rgba(0,0,0,0.10); --border2: rgba(0,0,0,0.18);
+    --text: #1a1a1e; --text2: #5a5a62; --text3: #8a8a92;
+    --purple: #534ab7; --purple-bg: #eeedfe; --purple-bd: #afa9ec; --purple-txt: #26215c;
+    --good: #0f6e56; --good-bg: #e1f5ee; --bad: #a32d2d; --bad-bg: #fcebeb; --warn-bg: #faeeda; --warn: #854f0b;
+    --c0: #0f6e56; --c1: #ba7517; --c2: #185fa5; --c3: #a32d2d; --c4: #534ab7;
+    --radius: 10px; --radius-lg: 14px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #16161a; --surface: #1e1e24; --surface2: #26262e;
+    --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+    --text: #e8e8ec; --text2: #a0a0aa; --text3: #7a7a84;
+    --purple: #9a93f0; --purple-bg: #1a1840; --purple-bd: #534ab7; --purple-txt: #cecbf6;
+    --good: #4cc2a0; --good-bg: #04251c; --bad: #f08a8a; --bad-bg: #2a0a0a; --warn-bg: #2a1a04; --warn: #e3a44a;
+    --c0: #4cc2a0; --c1: #e3a44a; --c2: #6fb0ee; --c3: #f08a8a; --c4: #9a93f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16161a; --surface: #1e1e24; --surface2: #26262e;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+      --text: #e8e8ec; --text2: #a0a0aa; --text3: #7a7a84;
+      --purple: #9a93f0; --purple-bg: #1a1840; --purple-bd: #534ab7; --purple-txt: #cecbf6;
+      --good: #4cc2a0; --good-bg: #04251c; --bad: #f08a8a; --bad-bg: #2a0a0a; --warn-bg: #2a1a04; --warn: #e3a44a;
+      --c0: #4cc2a0; --c1: #e3a44a; --c2: #6fb0ee; --c3: #f08a8a; --c4: #9a93f0;
+    }
+  }
+  html { overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.55; }
+  button { font-family: inherit; }
+
+  .app { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
+  /* tabs */
+  .tabs { display: flex; flex-direction: column; gap: 6px; }
+  .tabs .label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin: 2px 4px 4px; }
+  .tab { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 11px; cursor: pointer; color: var(--text); }
+  .tab:hover { border-color: var(--border2); }
+  .tab.on { border-color: var(--purple); background: var(--purple-bg); }
+  .tab .t { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+  .tab .b { font-size: 11.5px; color: var(--text2); margin-top: 1px; }
+  .tab .st { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 8px; background: var(--surface2); color: var(--text3); white-space: nowrap; align-self: flex-start; }
+  .tab .st.done { background: var(--good-bg); color: var(--good); }
+  .tab .st.soon { background: var(--surface2); color: var(--text3); }
+
+  /* main panel */
+  .main { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.25rem 1.25rem; min-width: 0; }
+  .main h2 { font-size: 19px; font-weight: 650; margin-bottom: 4px; }
+  .prompt p { font-size: 13.5px; color: var(--text2); max-width: 720px; }
+  .prompt p + p { margin-top: 6px; }
+  .sample { display: inline-block; font-size: 11.5px; font-weight: 600; background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 2px 9px; margin-bottom: 8px; }
+  .soon-box { text-align: center; padding: 2.5rem 1rem; color: var(--text2); }
+  .soon-box b { display: block; font-size: 16px; color: var(--text); margin-bottom: 4px; }
+
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .step { font-size: 12.5px; padding: 5px 13px; border-radius: 16px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text2); cursor: pointer; }
+  .step.on { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 600; }
+  .step.done { border-color: var(--good); color: var(--good); }
+  .step.on.done { color: #fff; }
+  .step:disabled { opacity: .45; cursor: default; }
+  .rinfo { margin: 8px 0 12px; }
+  .rinfo .rt { font-size: 14px; font-weight: 600; }
+  .rinfo .ri { font-size: 13px; color: var(--text2); }
+
+  /* sorting area */
+  .zone-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
+  .zone-title span.n { font-weight: 500; color: var(--text3); }
+  .drop { min-height: 132px; border: 2px dashed var(--border2); border-radius: var(--radius); padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; background: var(--surface2); transition: border-color .12s, background .12s; }
+  .drop.over { border-color: var(--purple); background: var(--purple-bg); }
+  .drop.empty::after { content: attr(data-empty); font-size: 12px; color: var(--text3); margin: auto; text-align: center; padding: 8px; }
+  .tray .drop { min-height: 140px; }
+  .bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+  .bin { border-top: 4px solid var(--c0); border-radius: var(--radius); }
+  .bin .drop { border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
+  .bin .zone-title { background: var(--surface2); margin: 0; padding: 7px 10px 5px; border-radius: 0; font-size: 13px; color: var(--text); }
+  .bin-name { width: 100%; font: inherit; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border2); border-radius: 6px; padding: 3px 7px; }
+  .bin .zone-title .rm { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 12px; text-decoration: underline; }
+  .add-pile { margin-top: 14px; }
+
+  .card { width: 108px; background: var(--surface); border: 2px solid var(--border2); border-radius: 8px; padding: 4px; cursor: grab; user-select: none; position: relative; }
+  .card:hover { border-color: var(--purple-bd); }
+  .card.sel { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple-bd); }
+  .card.dragging { opacity: .4; }
+  .card.locked { cursor: default; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: var(--surface2); pointer-events: none; }
+  .card .cap { font-size: 11px; color: var(--text2); text-align: center; margin-top: 2px; line-height: 1.25; }
+  .card .vals { font-size: 10.5px; color: var(--text2); line-height: 1.3; padding: 2px 3px; }
+  .card .vals b { color: var(--text); font-weight: 600; }
+  .card.right { border-color: var(--good); background: var(--good-bg); }
+  .card.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .card .mark { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .card.right .mark { background: var(--good); }
+  .card.wrong .mark { background: var(--bad); }
+  .card .truth { font-size: 10.5px; color: var(--bad); text-align: center; font-weight: 600; }
+
+  .preview { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; background: var(--purple-bg); border: 1px solid var(--purple-bd); border-radius: var(--radius); padding: 10px; margin-top: 14px; color: var(--purple-txt); }
+  .preview img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
+  .preview .pt { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .preview .pb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .hint { font-size: 12.5px; color: var(--text3); margin-top: 12px; }
+
+  .btn { padding: 7px 14px; font-size: 13px; border-radius: 7px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); }
+  .btn:hover { background: var(--border); }
+  .btn.primary { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .btn.primary:hover { opacity: .9; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.small { padding: 4px 10px; font-size: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+  .actions .need { font-size: 12.5px; color: var(--text3); }
+
+  .rule { margin-top: 16px; }
+  .rule label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .rule textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 13px; color: var(--text); background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; }
+
+  .result { margin-top: 16px; border: 1px solid var(--border2); border-radius: var(--radius); padding: 12px 14px; background: var(--surface2); }
+  .result .score { font-size: 20px; font-weight: 700; }
+  .result .score span { font-size: 13px; font-weight: 500; color: var(--text2); margin-left: 6px; }
+  .result ul { margin: 8px 0 0 18px; font-size: 13px; color: var(--text2); }
+  .summary table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .summary th, .summary td { text-align: left; padding: 4px 18px 4px 0; border-bottom: 1px solid var(--border); }
+  .summary th { color: var(--text3); font-weight: 600; font-size: 11.5px; }
+  .debrief { margin-top: 10px; font-size: 13.5px; color: var(--text2); }
+  .debrief p + p { margin-top: 6px; }
+  .copybox { width: 100%; min-height: 90px; margin-top: 8px; font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 8px; padding: 8px; }
+  .toast { font-size: 12.5px; color: var(--good); }
+
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .tabs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .tabs .label { display: none; }
+    .tab { min-width: 160px; }
+    .preview { grid-template-columns: 1fr; }
+    .preview img { max-width: 240px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sorting activities"></nav>
+  <section class="main" id="main" aria-live="polite"></section>
+</div>
+
+<script>
+/* ============================================================
+   Card sorting activity.
+   The list of activities is sorting/index.json. Each activity is its own JSON file
+   (see sorting/README.md for the format), so adding one means adding data, not code.
+   ============================================================ */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const paras = t => String(t || '').split(/\n\n+/).map(p => '<p>' + esc(p) + '</p>').join('');
+
+let INDEX = [];                 // activities listed in sorting/index.json
+const DECKS = {};               // loaded activity files, by id
+let curId = null;               // activity on screen
+let S = null;                   // saved progress for the activity on screen
+const UI = { selected: null, dragging: null, copyText: null, toast: '' };
+
+/* ---------- saved progress (kept in this browser only) ---------- */
+const key = id => 'geoai-sorter-v1:' + id;
+function load(id) { try { return JSON.parse(localStorage.getItem(key(id))); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(key(curId), JSON.stringify(S)); } catch (e) {} }
+function fresh() { return { round: 0, place: {}, rules: {}, revealed: {}, piles: [{ id: 'p1', name: 'Pile 1' }, { id: 'p2', name: 'Pile 2' }] }; }
+function anyProgress(id) { const s = load(id); return !!(s && Object.keys(s.revealed || {}).length); }
+function allDone(id) { const d = DECKS[id], s = load(id); return !!(d && s && d.rounds.every((_, i) => s.revealed && s.revealed[i])); }
+
+/* ---------- loading ---------- */
+function normalize(d) {
+  if (!d.rounds) d.rounds = [{ title: d.title, cards: d.cards || [] }];
+  d.mode = d.mode || 'classify';
+  return d;
+}
+async function getDeck(entry) {
+  if (!entry.file) return null;
+  if (!DECKS[entry.id]) {
+    const r = await fetch('sorting/' + entry.file);
+    if (!r.ok) throw new Error('Could not load ' + entry.file);
+    DECKS[entry.id] = normalize(await r.json());
+  }
+  return DECKS[entry.id];
+}
+
+/* ---------- placeholder tiles, drawn in code so the tool works before real images exist ---------- */
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const PAL = {
+  a: { dense: '#b59a78', sparse: '#7ea35f', roofs: ['#8d5a44', '#a3a3a3', '#6e7480', '#b97f5a'], big: ['#e9e4da', '#c9b79c', '#d8d8d8'], road: '#9a9a9a' },
+  b: { dense: '#cdbb94', sparse: '#a8b78a', roofs: ['#7b6a55', '#8c8c8c', '#9a8f7a', '#6f6a60'], big: ['#efe9dc', '#d9c7a4', '#e4e0d6'], road: '#b3aea2' }
+};
+const phCache = {};
+function placeholder(spec) {
+  const k = JSON.stringify(spec); if (phCache[k]) return phCache[k];
+  const W = 240, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d');
+  const R = rng(spec.seed || 1), P = PAL[spec.palette || 'a'];
+  const dense = (x0, y0, w, h) => {
+    x.fillStyle = P.dense; x.fillRect(x0, y0, w, h);
+    for (let yy = y0 + 4; yy < y0 + h - 8; yy += 15) for (let xx = x0 + 4; xx < x0 + w - 8; xx += 15) {
+      if (R() < 0.12) continue;
+      x.fillStyle = P.roofs[Math.floor(R() * P.roofs.length)]; x.fillRect(xx + R() * 2, yy + R() * 2, 8 + R() * 5, 8 + R() * 4);
+    }
+  };
+  const sparse = (x0, y0, w, h) => {
+    x.fillStyle = P.sparse; x.fillRect(x0, y0, w, h);
+    for (let yy = y0 + 8; yy < y0 + h - 30; yy += 62) for (let xx = x0 + 8; xx < x0 + w - 30; xx += 62) {
+      x.fillStyle = 'rgba(40,90,40,0.35)'; x.beginPath(); x.arc(xx + 10 + R() * 40, yy + 12 + R() * 36, 8 + R() * 8, 0, 7); x.fill();
+      x.fillStyle = P.big[Math.floor(R() * P.big.length)]; x.fillRect(xx + 6, yy + 6, 28 + R() * 10, 22 + R() * 8);
+      if (R() < 0.45) { x.fillStyle = '#58a9d6'; x.fillRect(xx + 38, yy + 30, 14, 9); }
+    }
+  };
+  if (spec.kind === 'dense') dense(0, 0, W, W);
+  else if (spec.kind === 'sparse') sparse(0, 0, W, W);
+  else { dense(0, 0, W / 2, W); sparse(W / 2, 0, W / 2, W); }
+  x.strokeStyle = P.road; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 60 + R() * 120); x.bezierCurveTo(70, 40 + R() * 160, 150, 40 + R() * 160, W, 60 + R() * 120); x.stroke();
+  x.fillStyle = 'rgba(0,0,0,0.45)'; x.font = 'bold 11px sans-serif'; x.fillText('PLACEHOLDER', 8, W - 8);
+  return (phCache[k] = c.toDataURL('image/png'));
+}
+const imgSrc = card => card.image ? card.image : (card.placeholder ? placeholder(card.placeholder) : '');
+
+/* ---------- helpers on the current activity ---------- */
+const deck = () => DECKS[curId];
+const round = () => deck().rounds[S.round];
+const cards = r => deck().rounds[r == null ? S.round : r].cards;
+const bins = () => deck().mode === 'cluster' ? S.piles : deck().bins;
+const placeOf = id => ((S.place[S.round] || {})[id]) || '';
+const isLocked = () => !!(S.revealed && S.revealed[S.round]);
+function binName(id) { const b = bins().find(b => b.id === id); return b ? (b.label || b.name) : ''; }
+function setPlace(cardId, binId) { (S.place[S.round] = S.place[S.round] || {})[cardId] = binId; }
+function cardById(id) { return cards().find(c => c.id === id); }
+function score(r) {
+  const d = deck(), list = cards(r), pl = S.place[r] || {};
+  const right = list.filter(c => pl[c.id] === c.label).length;
+  return { right, total: list.length, pct: list.length ? Math.round(100 * right / list.length) : 0 };
+}
+
+/* ---------- tabs ---------- */
+function renderTabs() {
+  const el = $('#tabs');
+  el.innerHTML = '<div class="label">Choose an activity</div>' + INDEX.map(e => {
+    const done = e.file && allDone(e.id);
+    const st = !e.file ? '<span class="st soon">Soon</span>' : done ? '<span class="st done">Done</span>' : '';
+    return '<button class="tab' + (e.id === curId ? ' on' : '') + '" role="tab" aria-selected="' + (e.id === curId) + '" data-id="' + esc(e.id) + '"><div class="t"><span>' + esc(e.title) + '</span>' + st + '</div><div class="b">' + esc(e.blurb || '') + '</div></button>';
+  }).join('');
+  el.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => openDeck(b.dataset.id)));
+}
+
+async function openDeck(id) {
+  curId = id; UI.selected = null; UI.copyText = null; UI.toast = '';
+  const entry = INDEX.find(e => e.id === id);
+  renderTabs();
+  if (!entry.file) {
+    S = null;
+    $('#main').innerHTML = '<h2>' + esc(entry.title) + '</h2><div class="soon-box"><b>This activity is not ready yet.</b>Choose another one from the list for now.</div>';
+    return;
+  }
+  $('#main').innerHTML = '<p class="hint">Loading...</p>';
+  try { await getDeck(entry); } catch (e) { $('#main').innerHTML = '<p class="hint">Sorry, this activity could not be loaded. ' + esc(e.message) + '</p>'; return; }
+  S = Object.assign(fresh(), load(id) || {});
+  if (S.round >= deck().rounds.length) S.round = 0;
+  renderMain();
+}
+
+/* ---------- main view ---------- */
+function cardHTML(c) {
+  const locked = isLocked(), pid = placeOf(c.id);
+  let cls = 'card' + (UI.selected === c.id ? ' sel' : '') + (locked ? ' locked' : ''), mark = '', truth = '';
+  if (locked && deck().mode === 'classify') {
+    const ok = pid === c.label; cls += ok ? ' right' : ' wrong';
+    mark = '<div class="mark" aria-hidden="true">' + (ok ? '✓' : '✗') + '</div>';
+    if (!ok) truth = '<div class="truth">Data says ' + esc(binName(c.label)) + '</div>';
+  }
+  const vals = c.values ? '<div class="vals">' + Object.keys(c.values).map(k => esc(k) + ' <b>' + esc(c.values[k]) + '</b>').join('<br>') + '</div>' : '';
+  const src = imgSrc(c);
+  return '<div class="' + cls + '" role="button" tabindex="0" draggable="' + (!locked) + '" data-id="' + esc(c.id) + '" aria-pressed="' + (UI.selected === c.id) + '" aria-label="' + esc((c.title || c.id) + (c.alt ? '. ' + c.alt : '')) + '">'
+    + mark + (src ? '<img src="' + src + '" alt="' + esc(c.alt || c.title || c.id) + '">' : '')
+    + vals + '<div class="cap">' + esc(c.title || c.id) + '</div>' + truth + '</div>';
+}
+
+function renderMain() {
+  const d = deck(), r = round(), locked = isLocked(), cl = d.mode === 'cluster';
+  const list = cards(), unsorted = list.filter(c => !placeOf(c.id));
+  let h = (d.placeholder ? '<div class="sample">Sample activity with placeholder tiles</div>' : '')
+    + '<h2>' + esc(d.title) + '</h2><div class="prompt">' + paras(d.prompt) + '</div>';
+
+  if (d.rounds.length > 1) {
+    h += '<div class="steps" role="group" aria-label="Rounds">' + d.rounds.map((rd, i) => {
+      const disabled = i > 0 && !S.revealed[i - 1] && i > S.round;
+      return '<button class="step' + (i === S.round ? ' on' : '') + (S.revealed[i] ? ' done' : '') + '" data-r="' + i + '"' + (disabled ? ' disabled' : '') + '>' + esc(rd.short || ('Round ' + (i + 1))) + (S.revealed[i] ? ' ✓' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  h += '<div class="rinfo"><div class="rt">' + esc(r.title || '') + '</div><div class="ri">' + esc(r.instructions || '') + '</div></div>';
+
+  // pile of unsorted cards
+  h += '<div class="tray"><div class="zone-title">Cards to sort<span class="n">' + unsorted.length + ' of ' + list.length + ' left</span></div>'
+    + '<div class="drop' + (unsorted.length ? '' : ' empty') + '" data-bin="" data-empty="' + (locked ? 'All sorted' : 'Every card is sorted. Check your answers below.') + '">' + unsorted.map(cardHTML).join('') + '</div></div>';
+
+  // preview of the selected card, with buttons to place it
+  const sel = UI.selected && cardById(UI.selected);
+  if (sel) {
+    const src = imgSrc(sel);
+    h += '<div class="preview">' + (src ? '<img src="' + src + '" alt="' + esc(sel.alt || sel.title || sel.id) + '">' : '<div></div>')
+      + '<div><div class="pt">' + esc(sel.title || sel.id) + '</div>' + (sel.caption ? '<div>' + esc(sel.caption) + '</div>' : '')
+      + (locked ? '' : '<div class="pb">' + bins().map(b => '<button class="btn small" data-place="' + esc(b.id) + '">Put in ' + esc(b.label || b.name) + '</button>').join('') + (placeOf(sel.id) ? '<button class="btn small" data-place="">Back to the pile</button>' : '') + '</div>')
+      + '</div></div>';
+  } else if (!locked) {
+    h += '<div class="hint">Select a card to see it larger, or drag it into a group. On a phone, select a card and use the buttons.</div>';
+  }
+
+  // groups
+  h += '<div class="bins">' + bins().map((b, i) => {
+    const inBin = list.filter(c => placeOf(c.id) === b.id);
+    const title = cl && !locked
+      ? '<input class="bin-name" data-pile="' + esc(b.id) + '" value="' + esc(b.name) + '" aria-label="Name of this pile" maxlength="40">' + (inBin.length ? '' : '<button class="rm" data-rm="' + esc(b.id) + '">Remove</button>')
+      : '<span>' + esc(b.label || b.name) + '</span>';
+    return '<div class="bin" style="border-top-color:var(--c' + (i % 5) + ')"><div class="zone-title">' + title + '<span class="n">' + inBin.length + '</span></div>'
+      + '<div class="drop' + (inBin.length ? '' : ' empty') + '" data-bin="' + esc(b.id) + '" data-empty="Drop cards here">' + inBin.map(cardHTML).join('') + '</div></div>';
+  }).join('') + '</div>';
+  if (cl && !locked) h += '<button class="btn add-pile" id="addPile">Add a pile</button>';
+
+  // rule box
+  if (d.askRule !== false) {
+    h += '<div class="rule"><label for="rule">In your own words, what rule did you use?</label><textarea id="rule" ' + (locked ? 'readonly' : '') + ' placeholder="For example, what did you look for in each image?">' + esc(S.rules[S.round] || '') + '</textarea></div>';
+  }
+
+  // actions
+  const last = S.round === d.rounds.length - 1;
+  if (!locked) {
+    const ready = unsorted.length === 0;
+    h += '<div class="actions"><button class="btn primary" id="check"' + (ready ? '' : ' disabled') + '>' + (cl ? 'Finish this round' : 'Check my answers') + '</button><button class="btn" id="restart">Start this round over</button>' + (ready ? '' : '<span class="need">Sort every card first.</span>') + '</div>';
+  } else {
+    h += resultHTML(last);
+  }
+  $('#main').innerHTML = h;
+  wire();
+}
+
+function resultHTML(last) {
+  const d = deck(), cl = d.mode === 'cluster';
+  let h = '<div class="result">';
+  if (!cl) {
+    const sc = score(S.round), misses = cards().filter(c => placeOf(c.id) !== c.label);
+    h += '<div class="score">' + sc.right + ' of ' + sc.total + ' correct<span>' + sc.pct + '%</span></div>';
+    h += misses.length ? '<ul>' + misses.map(c => '<li>' + esc(c.title || c.id) + ' was placed in ' + esc(binName(placeOf(c.id))) + ' and the data says ' + esc(binName(c.label)) + '.' + (c.note ? ' ' + esc(c.note) : '') + '</li>').join('') + '</ul>' : '<p class="hint" style="margin-top:6px">Every card matched the data.</p>';
+  } else {
+    const used = S.piles.filter(p => cards().some(c => placeOf(c.id) === p.id));
+    h += '<div class="score">' + used.length + ' piles<span>' + esc(used.map(p => p.name).join(', ')) + '</span></div><p class="hint" style="margin-top:6px">There is no right answer for this activity. Compare your piles with a classmate’s.</p>';
+  }
+  h += '</div>';
+  h += '<div class="actions">' + (!last ? '<button class="btn primary" id="next">Go to the next round</button>' : '') + '<button class="btn" id="copy">Copy my results</button>' + (UI.toast ? '<span class="toast">' + esc(UI.toast) + '</span>' : '') + '</div>';
+  if (UI.copyText) h += '<textarea class="copybox" id="copybox" readonly>' + esc(UI.copyText) + '</textarea>';
+  if (last) {
+    h += '<div class="result summary" style="margin-top:14px"><div class="panel-title" style="font-size:12px;font-weight:600;color:var(--text3)">Your results</div>' + summaryHTML() + (d.debrief ? '<div class="debrief">' + paras(d.debrief) + '</div>' : '') + '</div>';
+  }
+  return h;
+}
+function summaryHTML() {
+  const d = deck();
+  if (d.mode === 'cluster') return '<p style="font-size:13px;color:var(--text2)">You finished all ' + d.rounds.length + ' round' + (d.rounds.length > 1 ? 's' : '') + '.</p>';
+  return '<table><tr><th>Round</th><th>Correct</th><th>Accuracy</th></tr>' + d.rounds.map((rd, i) => { const sc = score(i); return '<tr><td>' + esc(rd.short || rd.title || ('Round ' + (i + 1))) + '</td><td>' + sc.right + ' of ' + sc.total + '</td><td>' + sc.pct + '%</td></tr>'; }).join('') + '</table>';
+}
+function resultsText() {
+  const d = deck(); const L = ['Sorting activity - ' + d.title];
+  d.rounds.forEach((rd, i) => {
+    if (!S.revealed[i]) return;
+    const keep = S.round; S.round = i;
+    if (d.mode === 'classify') { const sc = score(i); L.push('', (rd.short || rd.title || ('Round ' + (i + 1))) + ' - ' + sc.right + ' of ' + sc.total + ' correct (' + sc.pct + '%)'); }
+    else L.push('', (rd.short || rd.title || ('Round ' + (i + 1))));
+    if (S.rules[i]) L.push('My rule - ' + S.rules[i]);
+    rd.cards.forEach(c => {
+      const p = placeOf(c.id); const ok = d.mode === 'classify' ? (p === c.label ? ' (correct)' : ' (data says ' + binName(c.label) + ')') : '';
+      L.push((c.title || c.id) + ' - ' + (binName(p) || 'not sorted') + ok);
+    });
+    S.round = keep;
+  });
+  return L.join('\n');
+}
+
+/* ---------- actions ---------- */
+function move(cardId, binId) {
+  if (isLocked()) return;
+  setPlace(cardId, binId); UI.selected = binId === '' ? cardId : null; save(); renderMain();
+}
+function wire() {
+  const main = $('#main');
+  main.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { S.round = +b.dataset.r; UI.selected = null; UI.copyText = null; save(); renderMain(); }));
+  main.querySelectorAll('.card').forEach(el => {
+    const id = el.dataset.id;
+    el.addEventListener('click', e => { e.stopPropagation(); UI.selected = UI.selected === id ? null : id; renderMain(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); UI.selected = UI.selected === id ? null : id; renderMain(); } });
+    el.addEventListener('dragstart', e => { UI.dragging = id; el.classList.add('dragging'); e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragend', () => { UI.dragging = null; el.classList.remove('dragging'); });
+  });
+  main.querySelectorAll('.drop').forEach(z => {
+    z.addEventListener('dragover', e => { if (isLocked()) return; e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); const id = e.dataTransfer.getData('text/plain') || UI.dragging; if (id) move(id, z.dataset.bin); });
+    z.addEventListener('click', () => { if (UI.selected && !isLocked()) move(UI.selected, z.dataset.bin); });
+  });
+  main.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => move(UI.selected, b.dataset.place)));
+  const rule = $('#rule'); if (rule) rule.addEventListener('input', () => { S.rules[S.round] = rule.value; save(); });
+  main.querySelectorAll('[data-pile]').forEach(i => i.addEventListener('input', () => { const p = S.piles.find(p => p.id === i.dataset.pile); if (p) { p.name = i.value; save(); } }));
+  main.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.piles = S.piles.filter(p => p.id !== b.dataset.rm); save(); renderMain(); }));
+  const add = $('#addPile'); if (add) add.addEventListener('click', () => { const n = S.piles.length + 1; S.piles.push({ id: 'p' + Date.now(), name: 'Pile ' + n }); save(); renderMain(); });
+  const chk = $('#check'); if (chk) chk.addEventListener('click', () => { S.revealed[S.round] = true; UI.selected = null; save(); renderTabs(); renderMain(); });
+  const rs = $('#restart'); if (rs) rs.addEventListener('click', () => { S.place[S.round] = {}; UI.selected = null; save(); renderMain(); });
+  const nx = $('#next'); if (nx) nx.addEventListener('click', () => { S.round += 1; UI.selected = null; UI.copyText = null; save(); renderMain(); });
+  const cp = $('#copy'); if (cp) cp.addEventListener('click', copyResults);
+}
+async function copyResults() {
+  const t = resultsText(); UI.copyText = t;
+  try { await navigator.clipboard.writeText(t); UI.toast = 'Copied to your clipboard.'; } catch (e) { UI.toast = 'Select the text below and copy it.'; }
+  renderMain(); const box = $('#copybox'); if (box && UI.toast.indexOf('Select') === 0) { box.focus(); box.select(); }
+  UI.toast = '';
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  try {
+    const r = await fetch('sorting/index.json'); INDEX = (await r.json()).decks || [];
+  } catch (e) { $('#main').innerHTML = '<p class="hint">Sorry, the list of activities could not be loaded.</p>'; return; }
+  const first = INDEX.find(e => e.file) || INDEX[0];
+  if (first) openDeck(first.id);
+})();
+new MutationObserver(() => {}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+<script>
+/* Talks to the book page that embeds this widget (see includes/explorer-embed.html). */
+(function () {
+  function sendHeight() {
+    var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    parent.postMessage({ type: 'explorer-height', height: h }, '*');
+  }
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'explorer-theme') {
+      document.documentElement.setAttribute('data-theme', e.data.dark ? 'dark' : 'light');
+    }
+  });
+  if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.body);
+  window.addEventListener('load', function () { sendHeight(); parent.postMessage({ type: 'explorer-ready' }, '*'); });
+})();
+</script>
+</body>
+</html>
