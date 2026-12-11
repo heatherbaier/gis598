@@ -1,9 +1,471 @@
 ---
 title: "2.3 Python for raster data"
+jupyter: python3
 ---
 
 <!--
-  STUB drafted from the course outline. Replace this page when the chapter is written.
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/2.3-python-for-raster-data.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
 -->
 
-This chapter introduces raster data in Python, including pixel size, resolution and extent. This chapter has not been written yet.
+```{=html}
+<div class="nb-bar">
+  <div><strong>Jupyter notebook</strong><span>Every code cell on this page is also in a notebook you can run yourself.</span></div>
+  <a class="nb-btn" href="../notebooks/2.3-python-for-raster-data.ipynb" download>Download the notebook</a>
+</div>
+```
+
+A raster is a grid of cells called pixels, and every pixel stores a number. Satellite images, elevation models and land cover maps are all rasters. This chapter is a walkthrough in the same style as the last one. You will open a satellite image, look at its pixels, build a color picture from its bands, find places in it, do some band math, see what changes when the pixels get bigger and summarize an area. Each step is a small piece of code. Run it, look at what comes out, and then try the short exercise that follows.
+
+Run the cells in order, from the top. The cells marked **Your turn** are empty on purpose, and you write the code.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this chapter you should be able to
+
+- open a raster and read its size, number of bands, coordinate system and pixel size
+- read bands into arrays and describe their values
+- build a color image from three bands and adjust its contrast
+- convert pixel values to reflectance
+- find the pixel at a place on the map and read its values
+- use band math to build a mask and measure an area
+- explain how pixel size changes what an image can show
+- crop a raster and summarize the pixels inside an area
+:::
+
+## Read in raster data
+
+Rasterio is the Python library for reading and writing rasters. The image in this chapter is a Landsat 8 scene from May 18, 2020, cropped to about 24 by 27 kilometers. It shows the Itaipu reservoir and the cities of Foz do Iguaçu in Brazil and Ciudad del Este in Paraguay, so it has water, city and farmland in one picture. Landsat imagery from the U.S. Geological Survey is in the public domain.
+
+Start by loading the libraries.
+
+```{python}
+import numpy as np
+import rasterio
+import matplotlib.pyplot as plt
+```
+
+The data live in the course repository. The next cell uses the data folder next to this notebook if it is there and otherwise reads the file from the repository online.
+
+```{python}
+from pathlib import Path
+
+LOCAL = Path("../data")
+URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
+BASE = LOCAL if LOCAL.exists() else URL
+```
+
+Opening a raster does not load its pixels. It gives you a connection to the file, called a dataset, that you can ask questions.
+
+```{python}
+src = rasterio.open(f"{BASE}/landsat8_foz_do_iguacu.tif")
+src.count, src.width, src.height
+```
+
+A raster has bands, columns and rows. The numbers above are the count of bands, the number of columns (the width) and the number of rows (the height). Each band is one layer of the image. Ask which bands this file holds and what kind of numbers they are.
+
+```{python}
+src.descriptions
+```
+
+```{python}
+src.dtypes
+```
+
+The image has three bands, for blue, green and red light, and each pixel value is an unsigned 16-bit integer (`uint16`), a whole number from 0 to 65,535. The coordinate system and the size of a pixel come next.
+
+```{python}
+src.crs.to_string(), src.res
+```
+
+The coordinate system is UTM zone 21 south (EPSG:32721), which is measured in meters, as in the last chapter. Each pixel covers 30 by 30 meters of ground. The `bounds` give the edges of the image in those coordinates.
+
+```{python}
+src.bounds
+```
+
+::: {.yourturn}
+**Your turn.** How many square kilometers does the image cover? How much ground does one pixel cover, in square meters?
+
+```python
+# your code here
+```
+:::
+
+## Read the pixels
+
+The `read` method loads a band into a NumPy array (NumPy is the Python library for arrays of numbers, and a raster band becomes one). Bands are numbered from 1, so the red band is band 3.
+
+```{python}
+red = src.read(3)
+red.shape
+```
+
+The shape is rows first and then columns. Look at the numbers in the top left corner.
+
+```{python}
+red[:3, :5]
+```
+
+Summarize the whole band.
+
+```{python}
+print(red.min(), red.mean().round(), red.max())
+```
+
+Plot the band as a picture. A color bar shows which pixel values the shades stand for.
+
+```{python}
+fig, ax = plt.subplots(figsize=(5, 6))
+image = ax.imshow(red, cmap="gray")
+fig.colorbar(image, ax=ax, label="Pixel value")
+plt.show()
+```
+
+A histogram shows how the values are spread.
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 3.5))
+ax.hist(red.ravel(), bins=100)
+ax.set_xlabel("Red band pixel value")
+ax.set_ylabel("Number of pixels")
+plt.show()
+```
+
+Rasters can mark pixels as no data, using a value such as 0 that means nothing was recorded. Landsat scenes usually have a black border of them. This crop has none, which you can check by reading the band as a masked array, where no-data pixels are hidden.
+
+```{python}
+red_masked = src.read(3, masked=True)
+print(np.ma.count_masked(red_masked))
+```
+
+::: {.yourturn}
+**Your turn.** Read the blue band and plot it next to the red band (try `plt.subplots(1, 2)`). Which surfaces look brighter in blue light than in red light?
+
+```python
+# your code here
+```
+:::
+
+## Make a color image
+
+A color image stacks the red, green and blue bands in that order. In this file the order is blue, green and red, so read all three bands at once and unpack them.
+
+```{python}
+blue, green, red = src.read()
+rgb = np.dstack([red, green, blue])
+rgb.shape
+```
+
+The array now has rows, columns and three colors. The pixel values run into the tens of thousands, but a plot expects values from 0 to 1. The usual fix is a contrast stretch. Find the values below which 2 percent of pixels fall and above which 2 percent fall, and rescale so that those become 0 and 1.
+
+```{python}
+low, high = np.percentile(rgb, (2, 98))
+rgb_stretch = np.clip((rgb - low) / (high - low), 0, 1)
+```
+
+The stretch changes only the picture. The values in the file stay as they are. To plot the image with its real coordinates, pass the extent of the raster.
+
+```{python}
+from rasterio.plot import plotting_extent
+
+extent = plotting_extent(src)
+fig, ax = plt.subplots(figsize=(6, 7))
+ax.imshow(rgb_stretch, extent=extent)
+ax.set_xlabel("Easting (m)")
+ax.set_ylabel("Northing (m)")
+ax.ticklabel_format(style="plain")
+plt.show()
+```
+
+The dark water of the reservoir fills the top right. The Paraná River runs down the middle, with Foz do Iguaçu on its east side and Ciudad del Este on its west side, and farmland fills the rest.
+
+::: {.yourturn}
+**Your turn.** Change the stretch to the 5th and 95th percentiles and plot the image again. What happens to the contrast, and what detail do you lose?
+
+```python
+# your code here
+```
+:::
+
+## Convert pixel values to reflectance
+
+Landsat saves reflectance, the share of sunlight that a surface sends back to the satellite, as whole numbers to save space. The files that come with a scene list the scale factors. For this scene you multiply by 0.00002 and subtract 0.1. The result is top-of-atmosphere reflectance, which has not been corrected for haze or for the angle of the sun, and it is good enough for comparing pixels within one image.
+
+```{python}
+refl = src.read().astype("float32") * 0.00002 - 0.1
+refl_blue, refl_green, refl_red = refl
+print(refl.min().round(3), refl.max().round(3))
+```
+
+Reflectance runs from 0 (a surface that sends back no light) to 1 (a surface that sends back all of it). Check the average reflectance of each band.
+
+```{python}
+refl.mean(axis=(1, 2)).round(3)
+```
+
+::: {.yourturn}
+**Your turn.** Which band has the highest average reflectance? What might explain why?
+
+```python
+# your code here
+```
+:::
+
+## Find places in the image
+
+A raster has no latitude and longitude of its own. A transform ties each pixel to a spot in the coordinate system.
+
+```{python}
+src.transform
+```
+
+The first number is the width of a pixel. The fifth is the height of a pixel, and it is negative because rows count downward from the top. The third and sixth numbers are the coordinates of the top left corner. Rasterio can use the transform to go between pixels and coordinates. This gives the coordinates of the center of the pixel in the first row and first column.
+
+```{python}
+x, y = src.xy(0, 0)
+print(x, y)
+```
+
+To find a place, you need its coordinates in the same coordinate system as the raster. Make a small table of places from their longitude and latitude, and then use what you learned in the last chapter to convert it.
+
+```{python}
+import pandas as pd
+import geopandas as gpd
+
+places = pd.DataFrame({
+    "name": ["Itaipu reservoir", "Itaipu dam", "Foz do Iguacu", "Ciudad del Este"],
+    "lon": [-54.5418, -54.5886, -54.5854, -54.6111],
+    "lat": [-25.3674, -25.4086, -25.5163, -25.5097],
+})
+places = gpd.GeoDataFrame(
+    places,
+    geometry=gpd.points_from_xy(places["lon"], places["lat"]),
+    crs="EPSG:4326",
+)
+places = places.to_crs(src.crs)
+places
+```
+
+Now read the pixel values at those places with `sample`, which takes a list of coordinates and returns the value of every band at each one.
+
+```{python}
+coords = list(zip(places.geometry.x, places.geometry.y))
+values = list(src.sample(coords))
+samples = pd.DataFrame(values, columns=["blue", "green", "red"], index=places["name"])
+(samples * 0.00002 - 0.1).round(3)
+```
+
+The reservoir reflects little red light, and the cities and the dam reflect more. Map the places on top of the image to check that they are where you expect.
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 7))
+ax.imshow(rgb_stretch, extent=extent)
+places.plot(ax=ax, color="yellow", edgecolor="black", markersize=40)
+for _, place in places.iterrows():
+    ax.annotate(place["name"], (place.geometry.x, place.geometry.y),
+                xytext=(5, 5), textcoords="offset points", color="white")
+ax.ticklabel_format(style="plain")
+plt.show()
+```
+
+::: {.yourturn}
+**Your turn.** Use `src.index(x, y)` to find the row and column of Foz do Iguaçu in the image. Then read the same pixel straight from the array `refl` and check that it matches the table.
+
+```python
+# your code here
+```
+:::
+
+## Do some band math
+
+Band math means doing arithmetic with bands, one pixel at a time. Bands that have the same shape can be added, subtracted and compared like single numbers. Start with a simple one, the average of the three bands, which is a rough measure of how bright each pixel is.
+
+```{python}
+brightness = refl.mean(axis=0)
+fig, ax = plt.subplots(figsize=(6, 7))
+image = ax.imshow(brightness, cmap="gray", extent=extent)
+fig.colorbar(image, ax=ax, label="Average reflectance", shrink=0.8)
+ax.ticklabel_format(style="plain")
+plt.show()
+```
+
+A comparison gives a mask, which is a raster of `True` and `False`. Water absorbs red light, so water pixels have low red reflectance. Flag the pixels with a red reflectance below 0.03.
+
+```{python}
+dark = refl_red < 0.03
+print(dark.dtype, dark.sum())
+```
+
+`True` counts as 1, so the sum is the number of dark pixels. Multiply by the area of a pixel to get an area on the ground.
+
+```{python}
+pixel_area = src.res[0] * src.res[1]
+print(round(dark.sum() * pixel_area / 1_000_000, 1))
+```
+
+That is the area in square kilometers. Draw the mask over the image to see what it found.
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 7))
+ax.imshow(rgb_stretch, extent=extent)
+ax.imshow(np.ma.masked_where(~dark, dark), extent=extent, cmap="cool", alpha=0.6)
+ax.ticklabel_format(style="plain")
+plt.show()
+```
+
+The mask finds the reservoir, but it also finds dense forest, dark fields and shadows, because they all absorb red light too. One band cannot tell them apart. More bands can. Landsat 8 also records near-infrared light, which this crop does not include. Healthy vegetation reflects a lot of near-infrared light and water absorbs nearly all of it. The normalized difference vegetation index (NDVI) uses that difference, as the near-infrared minus the red, divided by their sum. Here it is on four made-up pixels, which are not from this image.
+
+```{python}
+nir_toy = np.array([[0.40, 0.45], [0.05, 0.30]])
+red_toy = np.array([[0.05, 0.08], [0.04, 0.25]])
+(nir_toy - red_toy) / (nir_toy + red_toy)
+```
+
+Dense vegetation gives values near 1, bare ground gives values near 0 and water gives values below 0.
+
+::: {.yourturn}
+**Your turn.** Change the threshold from 0.03 to 0.025 and then to 0.035, and calculate the area each time. How much does the area change, and what does that tell you about trusting a threshold?
+
+```python
+# your code here
+```
+:::
+
+## Pixel size and resolution
+
+Resolution is the size of the ground covered by one pixel. A smaller pixel shows more detail. You can read a raster at a coarser resolution by giving `read` the shape you want and a resampling method. Averaging blends each block of pixels into one. This reads the image with pixels ten times wider and taller, so 300 meters instead of 30.
+
+```{python}
+from rasterio.enums import Resampling
+
+coarse = src.read(
+    out_shape=(src.count, src.height // 10, src.width // 10),
+    resampling=Resampling.average,
+)
+coarse.shape
+```
+
+Write a small function that draws a color image, so that you can compare the two versions side by side.
+
+```{python}
+def show_rgb(bands, ax, title, extent):
+    rgb = np.dstack([bands[2], bands[1], bands[0]])
+    low, high = np.percentile(rgb, (2, 98))
+    ax.imshow(np.clip((rgb - low) / (high - low), 0, 1), extent=extent)
+    ax.ticklabel_format(style="plain")
+    ax.set_title(title)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 6))
+show_rgb(src.read(), axes[0], "30 m pixels", extent)
+show_rgb(coarse, axes[1], "300 m pixels", extent)
+plt.show()
+```
+
+The coarse image covers the same ground and loses the detail. Does it change the answer to a question? Measure the dark area again at several pixel sizes. The function reads the image at a given factor, finds the dark pixels and multiplies by the bigger pixel area.
+
+```{python}
+def dark_area(factor):
+    shape = (src.count, src.height // factor, src.width // factor)
+    data = src.read(out_shape=shape, resampling=Resampling.average)
+    red = data[2].astype("float32") * 0.00002 - 0.1
+    pixel_area = (src.res[0] * factor) * (src.res[1] * factor)
+    return (red < 0.03).sum() * pixel_area / 1_000_000
+
+for factor in (1, 2, 5, 10, 30):
+    print(f"{src.res[0] * factor:>5.0f} m pixels  {dark_area(factor):6.1f} km2")
+```
+
+The same rule finds less dark ground as the pixels get larger. Averaging blends dark pixels with the brighter ones around them, so thin dark features such as small streams and the edges of the reservoir rise above the threshold. The ground did not change. Only the way it was recorded did.
+
+::: {.yourturn}
+**Your turn.** Add a factor of 20 to the loop. Does the pattern continue?
+
+```python
+# your code here
+```
+:::
+
+## Crop and summarize an area
+
+Large rasters are often too big to load whole. A window is a block of rows and columns, and reading a window loads only that part of the file. This window covers the two cities.
+
+```{python}
+from rasterio.windows import Window, bounds
+
+window = Window(col_off=250, row_off=500, width=250, height=250)
+cities = src.read(window=window)
+cities.shape
+```
+
+Draw it. The `bounds` function gives the coordinates of the window.
+
+```{python}
+left, bottom, right, top = bounds(window, src.transform)
+fig, ax = plt.subplots(figsize=(5, 5))
+show_rgb(cities, ax, "Foz do Iguaçu and Ciudad del Este", (left, right, bottom, top))
+plt.show()
+```
+
+You can also crop with a shape. Here every place gets a circle of 2 kilometers around it, built with a buffer as in the last chapter. The `mask` function keeps the pixels inside the shape and hides the rest. Then we count the pixels and average the red reflectance inside each circle.
+
+```{python}
+from rasterio.mask import mask
+
+rows = []
+for name, shape in zip(places["name"], places.geometry.buffer(2000)):
+    pixels, _ = mask(src, [shape], crop=True, filled=False)
+    red = pixels[2] * 0.00002 - 0.1
+    rows.append({"place": name, "pixels": red.count(), "mean_red": red.mean()})
+pd.DataFrame(rows).round(3)
+```
+
+::: {.yourturn}
+**Your turn.** Repeat the summary with a 5 kilometer circle. Which place changes the most, and why?
+
+```python
+# your code here
+```
+:::
+
+## Save your work
+
+To save a raster, open a new file for writing, copy the profile of the original (the size, coordinate system and other settings), change what is different and write the array. This saves the dark mask as a one-band file.
+
+```{python}
+#| eval: false
+profile = src.profile
+profile.update(count=1, dtype="uint8", nodata=None)
+
+with rasterio.open("dark_surfaces.tif", "w", **profile) as dst:
+    dst.write(dark.astype("uint8"), 1)
+```
+
+Read it back to check that it worked, and close the original file when you are finished.
+
+```{python}
+#| eval: false
+rasterio.open("dark_surfaces.tif").read(1).sum()
+```
+
+```{python}
+#| eval: false
+src.close()
+```
+
+::: {.callout-warning title="What could go wrong"}
+Pixel values are not always what they look like. Landsat stores reflectance as scaled whole numbers, so doing band math on the raw numbers gives wrong answers. No-data values such as the 0 around the edge of a scene can be averaged in by accident unless you mask them. Resampling changes the values, so use averaging for measurements like reflectance and the nearest pixel for categories like land cover, where an average of two classes is meaningless. Rows run down the image and columns run across, which is the reverse of the x and y order that coordinates use. A threshold that works in one image may fail in another, because the date, the haze and the sensor all change the numbers.
+:::
+
+::: {.callout-note title="Frontier"}
+To be written.
+:::
+
+## Summary
+
+- A raster is a grid of pixels with one or more bands, and rasterio reads it into NumPy arrays.
+- A raster's coordinate system, pixel size and transform tie each pixel to a place on the ground.
+- Check the scale factors and no-data values before doing math on pixel values.
+- Band math compares and combines bands pixel by pixel, and a mask turns a comparison into an area.
+- Pixel size changes what an image can show, and the same rule can give a different answer at a different resolution.
+- Windows and masks let you work with a part of a large raster.
