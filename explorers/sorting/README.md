@@ -24,6 +24,7 @@ A tab with `"file": null` shows "Soon" and a short notice. Give it a file when t
 | `rounds` | A list of rounds, each with `short` (the button text), `title`, `instructions` and `cards`. A single round is fine. Rounds unlock one at a time. |
 | `askRule` | `false` hides the "what rule did you use" box. It is on by default. |
 | `debrief` | Text shown after the last round. |
+| `discussion` | A list of questions shown at the bottom of the activity, each with a box for the student's answer. The answers are saved in the browser and added to "Copy my results". Leave it out for no questions. |
 | `placeholder` | `true` shows a "sample activity" tag. Remove it when the real tiles are in. `placeholderNote` changes the tag text. |
 | `nodeTypes` | For graph cards. A map such as `{ "park": { "label": "Park", "color": "#2f9e44" } }` that sets the name and color of each kind of dot. |
 
