@@ -1,0 +1,16 @@
+---
+title: "Sorting activity"
+---
+
+<!--
+  DRAFT intro text for the class sorting activities. Only the Poverty from Space activity exists so far,
+  and it uses placeholder tiles. Replace this text and the tiles when the activities are final.
+-->
+
+In class you will sort cards into groups before we write any code. This page has the same activities online, for anyone working from home or anyone who wants to try another one. Pick an activity from the tabs on the left and sort the cards into the groups.
+
+Pay attention to the rule you end up using. When you finish a round, the page checks your answers and asks you to write the rule down in your own words. A machine learning model has to find a rule like that too, and later chapters come back to this exercise.
+
+{{< explorer card-sorter title="Card sorting activities" height="900" >}}
+
+Your progress stays in your browser, so you can leave and come back. If your instructor asks for your results, use the "Copy my results" button at the end of an activity and paste them where you were asked to.

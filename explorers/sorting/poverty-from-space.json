@@ -1,0 +1,290 @@
+{
+  "id": "poverty-from-space",
+  "title": "Poverty from Space",
+  "placeholder": true,
+  "mode": "classify",
+  "askRule": true,
+  "prompt": "Each card is a satellite image of a small area in one country. Sort every tile into the group you think it belongs to, using only what you can see in the image.\n\nThere are three rounds. When you finish a round, the page checks your answers against survey data on household wealth.",
+  "bins": [
+    {
+      "id": "poorer",
+      "label": "Poorer"
+    },
+    {
+      "id": "wealthier",
+      "label": "Wealthier"
+    }
+  ],
+  "rounds": [
+    {
+      "short": "Round 1",
+      "title": "Training tiles",
+      "instructions": "Sort these tiles, then write down the rule you used. You will need it in the next round.",
+      "cards": [
+        {
+          "id": "t01",
+          "title": "Tile 1",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 11,
+            "palette": "a"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t02",
+          "title": "Tile 2",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 21,
+            "palette": "a"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t03",
+          "title": "Tile 3",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 12,
+            "palette": "a"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t04",
+          "title": "Tile 4",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "mixed",
+            "seed": 31,
+            "palette": "a"
+          },
+          "label": "poorer",
+          "note": "This tile shows both kinds of housing, so the data and the picture point in different directions."
+        },
+        {
+          "id": "t05",
+          "title": "Tile 5",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 22,
+            "palette": "a"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t06",
+          "title": "Tile 6",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 13,
+            "palette": "a"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t07",
+          "title": "Tile 7",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 23,
+            "palette": "a"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t08",
+          "title": "Tile 8",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "mixed",
+            "seed": 32,
+            "palette": "a"
+          },
+          "label": "wealthier",
+          "note": "This tile shows both kinds of housing, so the data and the picture point in different directions."
+        },
+        {
+          "id": "t09",
+          "title": "Tile 9",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 14,
+            "palette": "a"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t10",
+          "title": "Tile 10",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 24,
+            "palette": "a"
+          },
+          "label": "wealthier"
+        }
+      ]
+    },
+    {
+      "short": "Round 2",
+      "title": "Held-back tiles",
+      "instructions": "These tiles come from the same country. Use the rule you wrote in round 1, without changing it.",
+      "cards": [
+        {
+          "id": "t11",
+          "title": "Tile 11",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 25,
+            "palette": "a"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t12",
+          "title": "Tile 12",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 15,
+            "palette": "a"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t13",
+          "title": "Tile 13",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "mixed",
+            "seed": 33,
+            "palette": "a"
+          },
+          "label": "poorer",
+          "note": "This tile shows both kinds of housing, so the data and the picture point in different directions."
+        },
+        {
+          "id": "t14",
+          "title": "Tile 14",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 26,
+            "palette": "a"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t15",
+          "title": "Tile 15",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 16,
+            "palette": "a"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t16",
+          "title": "Tile 16",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "mixed",
+            "seed": 34,
+            "palette": "a"
+          },
+          "label": "wealthier",
+          "note": "This tile shows both kinds of housing, so the data and the picture point in different directions."
+        }
+      ]
+    },
+    {
+      "short": "Round 3",
+      "title": "A different region",
+      "instructions": "These tiles come from a different part of the country. Use the same rule again.",
+      "cards": [
+        {
+          "id": "t17",
+          "title": "Tile 17",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 41,
+            "palette": "b"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t18",
+          "title": "Tile 18",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 42,
+            "palette": "b"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t19",
+          "title": "Tile 19",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "mixed",
+            "seed": 43,
+            "palette": "b"
+          },
+          "label": "poorer",
+          "note": "This tile shows both kinds of housing, so the data and the picture point in different directions."
+        },
+        {
+          "id": "t20",
+          "title": "Tile 20",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "sparse",
+            "seed": 44,
+            "palette": "b"
+          },
+          "label": "wealthier"
+        },
+        {
+          "id": "t21",
+          "title": "Tile 21",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "dense",
+            "seed": 45,
+            "palette": "b"
+          },
+          "label": "poorer"
+        },
+        {
+          "id": "t22",
+          "title": "Tile 22",
+          "alt": "Placeholder tile",
+          "placeholder": {
+            "kind": "mixed",
+            "seed": 46,
+            "palette": "b"
+          },
+          "label": "wealthier",
+          "note": "This tile shows both kinds of housing, so the data and the picture point in different directions."
+        }
+      ]
+    }
+  ],
+  "debrief": "Placeholder debrief text. Compare your accuracy across the three rounds. Accuracy usually drops when the tiles come from a place the rule was not built on, and a machine learning model has the same problem."
+}

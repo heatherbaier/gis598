@@ -3,6 +3,12 @@ project:
   output-dir: _book
   resources:
     - explorers/*.html
+    - explorers/sorting/**/*.json
+    - explorers/sorting/**/*.jpg
+    - explorers/sorting/**/*.jpeg
+    - explorers/sorting/**/*.png
+    - explorers/sorting/**/*.webp
+    - explorers/sorting/**/*.svg
 
 book:
   title: "Geospatial Artificial Intelligence with Python"
@@ -13,6 +19,7 @@ book:
     style: docked
   chapters:
     - index.qmd
+    - chapters/sorting-activity.qmd
     - part: "1 Foundations"
       chapters:
         - chapters/01-gis-and-spatial-analysis.qmd
