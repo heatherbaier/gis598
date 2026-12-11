@@ -3,6 +3,7 @@ project:
   output-dir: _book
   resources:
     - explorers/*.html
+    - notebooks/*.ipynb
     - explorers/sorting/**/*.json
     - explorers/sorting/**/*.jpg
     - explorers/sorting/**/*.jpeg
@@ -28,10 +29,9 @@ book:
     - part: "2 Environments and spatial data"
       chapters:
         - chapters/2.1-hpc-and-class-setup.qmd
-        - chapters/2.2-python-for-spatial-data.qmd
-        - chapters/2.3-coordinate-systems-and-rasters.qmd
+        - chapters/2.2-python-for-spatial-vector-data.qmd
+        - chapters/2.3-python-for-raster-data.qmd
         - chapters/2.4-engineering-spatial-datasets.qmd
-        - chapters/2.5-spatially-aware-splits.qmd
     - part: "3 Supervised learning"
       chapters:
         - chapters/3.1-supervised-learning-basics.qmd

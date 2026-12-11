@@ -1,0 +1,9 @@
+---
+title: "2.3 Python for raster data"
+---
+
+<!--
+  STUB drafted from the course outline. Replace this page when the chapter is written.
+-->
+
+This chapter introduces raster data in Python, including pixel size, resolution and extent. This chapter has not been written yet.

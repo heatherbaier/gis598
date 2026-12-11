@@ -1,9 +1,0 @@
----
-title: "2.2 Python for spatial data"
----
-
-<!--
-  STUB drafted from the course outline, Part 2. Replace this page when the chapter is written.
--->
-
-This chapter introduces the core Python libraries for vector, raster and array data, with a short refresher for students who need one. This chapter has not been written yet.
