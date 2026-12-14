@@ -4,4 +4,4 @@
 *.gpkg
 __pycache__/
 .ipynb_checkpoints/
-data/az_schools/imagery/quads/
+data/az_blockgroups/imagery/quads/
