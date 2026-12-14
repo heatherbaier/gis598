@@ -1,11 +1,11 @@
 ---
-title: "3.4 Spatial cross-validation in practice"
+title: "3.5 Spatial cross-validation in practice"
 ---
 
 <!--
   PLACEHOLDER. Drafted from the course outline and the Spring 2027 daily syllabus (Feb 15 session).
   Outline description: "the first time students see how much a spatial split changes their reported
-  accuracy." This chapter comes after students have a random forest to evaluate. Replace the italic notes
+  accuracy." This chapter comes after students have a random forest (3.3) and a neural network (3.4) to evaluate. Replace the italic notes
   with text as each section is written.
 -->
 
@@ -30,7 +30,7 @@ By the end of this chapter you should be able to
 
 ## Comparing the two
 
-*To be written. Evaluate the random forest from the previous chapter both ways and compare the reported accuracy.*
+*To be written. Evaluate the random forest from 3.3 both ways and compare the reported accuracy.*
 
 ## Mapping the residuals
 

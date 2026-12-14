@@ -3,7 +3,52 @@ title: "4.1 Computer vision basics"
 ---
 
 <!--
-  STUB drafted from the course outline, Part 4. Replace this page when the chapter is written.
+  PLACEHOLDER. Opens Part 4. Ends by introducing the two architectures that the next two chapters cover.
 -->
 
-This chapter explains what an image is to a model, including bands, resolution and tiles, and how remote sensing imagery differs from everyday photographs. This chapter has not been written yet.
+Computer vision is the use of models to extract information from images. This chapter explains what an image is to a model, which tasks a model can perform on it, and how imagery differs from the tabular data in Part 3. It ends with the two architectures used in the rest of the part, convolutional neural networks and transformers.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this chapter you should be able to
+
+- describe an image as an array of pixels, bands, and a resolution, and explain how remote sensing imagery differs from a photograph
+- distinguish image classification, semantic segmentation, and object detection
+- turn a geographic question into a computer vision task with labels and an evaluation
+- state in general terms how a convolutional neural network and a transformer each read an image
+:::
+
+## Images as data
+
+*To be written. Pixels, bands, resolution, tiles and chips, and what changes for satellite and aerial imagery. Builds on 2.3 and 2.4.3.*
+
+## What a model can do with an image
+
+*To be written. Classification, segmentation, and detection, each with a geographic example.*
+
+## Forming a research question
+
+*To be written. What is worth predicting from imagery, where the labels come from, and what the evaluation would look like.*
+
+## From hand-made features to learned features
+
+*To be written. Why images are not used as flat tables of pixels.*
+
+## Two architectures
+
+*To be written. A first look at convolutional neural networks and transformers, and how to choose between them. Leads into 4.2 and 4.3.*
+
+::: {.callout-tip title="Try it"}
+To be written.
+:::
+
+::: {.callout-note title="Frontier"}
+To be written.
+:::
+
+::: {.callout-warning title="What could go wrong"}
+To be written.
+:::
+
+## Summary
+
+*To be written.*
