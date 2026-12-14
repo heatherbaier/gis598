@@ -26,7 +26,7 @@ The three tasks in this chapter differ in what the label looks like.
 
 | Task | The model predicts | The label is | Example |
 |---|---|---|---|
-| Classification or regression | One value for the whole chip | A class or a number | Enrollment of a school |
+| Classification or regression | One value for the whole chip | A class or a number | Median income of a block group |
 | Segmentation | A class for every pixel | A mask | Which pixels are flooded |
 | Detection | The location and class of each object | A list of bounding boxes | Where the trees are |
 
@@ -79,19 +79,19 @@ A dataset is built to answer a question, so each of the next three pages starts 
 
 | Page | Research question | Task | Data |
 |---|---|---|---|
-| 4.2.1 | Which public schools in Arizona enroll many more or many fewer students than their campus would lead us to expect? | Regression, one number for each image | Sentinel-2 chips and school enrollment |
+| 4.2.1 | Can satellite imagery estimate the median household income of an Arizona block group, and where do the imagery-based estimates disagree with ACS estimates that have large margins of error? | Regression, one number for each image | Sentinel-2 chips and American Community Survey estimates |
 | 4.2.2 | After a major river flood, how much of the flooded land lay outside the mapped 100-year floodplain? | Segmentation, one class for each pixel | Radar imagery and flood masks |
 | 4.2.3 | How many individual trees stand in each residential neighborhood of Phoenix, and is their density lower where incomes are lower? | Detection, one box for each tree | NAIP aerial imagery and tree boxes |
 
-The three differ in what the label looks like, and they also differ in what can go wrong. For the first, the label is a number from a report, and the risk is that the report and the image do not describe the same thing. For the second, the label is a mask drawn by a person or a rule, and the risk is that the model learns the rule. For the third, the label is a list of boxes, and the risk is that the labels miss a whole group of objects.
+The three differ in what the label looks like, and they also differ in what can go wrong. For the first, the label is a survey estimate, and the risk is that it has its own error and describes a different period from the image. For the second, the label is a mask drawn by a person or a rule, and the risk is that the model learns the rule. For the third, the label is a list of boxes, and the risk is that the labels miss a whole group of objects.
 
-| | Enrollment | Flooding | Trees |
+| | Income | Flooding | Trees |
 |---|---|---|---|
-| Unit | Campus | Pixel, within a chip | Object |
+| Unit | Block group | Pixel, within a chip | Object |
 | Imagery | Optical, 10 m | Radar, 10 m, before and after | Aerial optical, 0.6 to 1 m |
-| Label | A count from a school report | A mask | Boxes |
-| Label source | An administrative record | Hand drawn or rule based | Hand drawn, inventory or lidar |
-| Cutting chips | A square centered on each school | A grid over a scene | Overlapping windows over a scene |
+| Label | A survey estimate with a margin of error | A mask | Boxes |
+| Label source | A sample survey | Hand drawn or rule based | Hand drawn, inventory or lidar |
+| Cutting chips | A square centered on each block group | A grid over a scene | Overlapping windows over a scene |
 | Split | By location | By event | By neighborhood and by city |
 
 ## Documenting a dataset
