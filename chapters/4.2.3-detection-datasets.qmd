@@ -1,0 +1,159 @@
+---
+title: "4.2.3 Detection datasets"
+jupyter: python3
+---
+
+<!--
+  OUTLINE PAGE. To be expanded into a full walkthrough lab like 4.2.1 (search and download the data, explore it,
+  prepare it, test on a few chips, build the full set, explore the output). The text and the code cells below are
+  the current draft. The cells use made-up coordinates, since no NAIP chips or tree labels have been downloaded yet.
+-->
+
+An object detection model finds each object in an image and draws a box around it. Its dataset pairs each chip with a list of boxes. This page builds a dataset of individual trees in aerial imagery. It starts from a research question, and each part of the dataset follows from that question.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this page you should be able to
+
+- state how a research question sets the imagery, the chip size, the label source and the split of a detection dataset
+- match the pixel size of an image to the size of the objects in it
+- convert a bounding box from map coordinates to chip coordinates
+- cut a large scene into overlapping chips and decide what to do with objects at a chip's edge
+:::
+
+## The research question
+
+::: {.keyidea}
+**Research question.** How many individual trees stand in each residential neighborhood of Phoenix, and is the number of trees per hectare lower in lower-income neighborhoods?
+:::
+
+Trees cool streets, and the neighborhoods with fewer of them are hotter in summer. City tree programs plan where to plant and how to care for the trees they have. They often work from a **canopy map**, a map of the share of ground that trees cover. A canopy map merges neighboring crowns, so it cannot say how many trees there are, how large each one is, or how many would need to be planted to reach a target. A count needs a detection model, because the unit is a single tree.
+
+The research is then a comparison. Count the trees in each neighborhood, divide by its area, and compare the density with the neighborhood's median income from the American Community Survey. Both sides of that comparison matter. A model that misses small trees, or misses trees in shade, would undercount most in the neighborhoods that already have the fewest.
+
+| Decision | What the question needs | Why |
+|---|---|---|
+| Unit of observation | One tree crown | The result is a count |
+| Label | A bounding box around each crown | Counts and sizes need separate objects |
+| Imagery | NAIP aerial imagery, 0.6 to 1 m, with red, green, blue and near-infrared bands | A crown is several meters across, and NAIP is free |
+| Time | One growing season | Leaves are on, and the crowns are clear |
+| Chip | 512 by 512 pixels, about 300 m on a side | A few city blocks, with room for hundreds of trees |
+| Split | By neighborhood, and by city for a final test | The use is a new neighborhood, and later a new city |
+
+## The imagery side
+
+The **National Agriculture Imagery Program** (NAIP) is run by the United States Department of Agriculture. It photographs the lower 48 states from aircraft during the growing season and releases the images into the public domain. The pixels are 0.6 to 1 m, depending on the state and the year, and each pixel has red, green, blue and near-infrared values. Each state is flown every two to three years. The imagery is also served through Microsoft Planetary Computer.
+
+The pixel size is chosen to fit the objects. A tree crown in a city is roughly 3 to 15 m across, which is 5 to 25 pixels at 0.6 m. That is enough to see a crown and to tell two neighbors apart. With Sentinel-2 at 10 m, a tree would be a single pixel and could not be counted. Aerial imagery of 0.1 m would show every branch, and it would also cost much more storage than the question needs. The question set the pixel size.
+
+A model must also handle the way a tree looks. Crowns are round from above, and a tree on a sunny side casts a shadow that falls across its neighbor. Crowns of different species differ in color. In a dense neighborhood the crowns touch, and it is hard to tell where one tree ends. These are properties of the objects, and they will be in the labels.
+
+## The label side
+
+A label for a detection dataset is a bounding box for each tree, usually with a class, which is "tree" here. There are three ways to get boxes.
+
+1. **Hand annotation.** A person draws a box around each crown in the chip. The boxes follow what is visible, and the cost is high.
+2. **City tree inventories.** Many cities publish a list of the trees that they manage. These are points and not boxes, and they include only public trees along streets and in parks. A tree in a backyard, which is most of the trees in a residential neighborhood, is not in them. A box can be made by placing a square of a typical crown size around each point.
+3. **Lidar.** A lidar survey measures the height of everything on the ground. Local peaks in the height are tree tops, and the surface around a peak outlines the crown. The boxes are cheap to make and they can be wrong where trees touch.
+
+Each source misses a different group of trees, and a model learns the pattern of what it was shown. A model trained on street trees would find them well and miss backyard trees, so the count in a neighborhood with many yards would be too low.
+
+Boxes have a few conventions. COCO stores the left, top, width and height of the box in pixels. Pascal VOC stores the left, top, right and bottom. YOLO stores the center and the size as fractions of the chip width and height. They hold the same information.
+
+## Boxes in chip coordinates
+
+Labels from a file are in map coordinates, in meters. A model needs them in pixels, counted from the top left of the chip. The conversion uses the **affine transform** of the image, which says where the top left corner is and how large a pixel is. The cell below builds the transform for a made-up NAIP chip at 0.6 m, and converts one made-up crown box.
+
+```{python}
+from rasterio.transform import from_origin, rowcol
+
+x0, y0, pixel = 400000.0, 3700000.0, 0.6            # UTM coordinates of the top left corner, in meters
+transform = from_origin(x0, y0, pixel, pixel)
+
+crown = {"xmin": 400120.0, "ymin": 3699820.0, "xmax": 400126.5, "ymax": 3699826.0}
+rows, cols = rowcol(transform, [crown["xmin"], crown["xmax"]], [crown["ymax"], crown["ymin"]])
+col_left, col_right = (int(c) for c in cols)
+row_top, row_bottom = (int(r) for r in rows)
+print("left, top, right, bottom:", col_left, row_top, col_right, row_bottom)
+```
+
+The box is 10 by 10 pixels, which is a crown of about 6 m. Now write it in the COCO and YOLO forms for a chip that is 512 pixels wide.
+
+```{python}
+w, h = col_right - col_left, row_bottom - row_top
+print("COCO [x, y, width, height]:", [col_left, row_top, w, h])
+print("YOLO [x center, y center, width, height]:",
+      [round(float((col_left + w / 2) / 512), 4), round(float((row_top + h / 2) / 512), 4), round(w / 512, 4), round(h / 512, 4)])
+```
+
+## Cutting the chips
+
+A NAIP image is much larger than a chip, so it is cut into windows. A tree that falls on the boundary between two windows would be cut in half, so the windows overlap. The cell below makes windows of 512 pixels with a stride of 448, which is an overlap of 64 pixels, roughly the width of a large crown.
+
+```{python}
+import numpy as np
+
+scene = 2000                                          # a made-up scene, 2,000 pixels on a side
+size, stride = 512, 448
+starts = list(range(0, scene - size + 1, stride))
+if starts[-1] + size < scene:
+    starts.append(scene - size)                        # a last window flush with the edge
+windows = [(r, c) for r in starts for c in starts]
+print(len(starts), "windows in each direction,", len(windows), "chips")
+```
+
+Some trees will still sit on a window's edge. A rule decides what to do with them. This one keeps a box if at least half of its area is inside the window, and clips it to the window.
+
+```{python}
+def boxes_in_window(boxes, r0, c0, size=512, keep=0.5):
+    """boxes are (left, top, right, bottom) in scene pixels. Returns boxes in chip pixels."""
+    kept = []
+    for left, top, right, bottom in boxes:
+        il, it = max(left, c0), max(top, r0)
+        ir, ib = min(right, c0 + size), min(bottom, r0 + size)
+        if ir <= il or ib <= it:
+            continue
+        inside = (ir - il) * (ib - it) / ((right - left) * (bottom - top))
+        if inside >= keep:
+            kept.append((il - c0, it - r0, ir - c0, ib - r0))
+    return kept
+
+trees = [(100, 100, 112, 111), (500, 300, 520, 318), (508, 400, 528, 410)]    # made-up crowns
+print(boxes_in_window(trees, r0=0, c0=0))
+print(boxes_in_window(trees, r0=0, c0=448))
+```
+
+The second and third trees straddle the boundary at column 512. The first window keeps 60 percent of the second tree, clipped, and drops the third, which has only 20 percent inside. The second window keeps both of them whole. The second tree is in both windows, so a count made by adding up the boxes in every chip would count it twice. Counting trees across a whole neighborhood has to remove these duplicates, and that step belongs in the pipeline as much as the cutting.
+
+::: {.yourturn}
+**Your turn.** Change `keep` to 0.9 and run the last two prints again. Does any tree now appear in two windows? What does the higher setting cost? Then say which setting you would choose for a count and why.
+
+```python
+# your code here
+```
+:::
+
+## Questions to consider
+
+1. Two crowns overlap at their edges. Does the dataset have one box for each tree or one for the pair? What does the model learn from your choice, and how does it change the count in a dense neighborhood?
+2. A tree at the edge of a chip is half visible. Keep it, drop it or mark it as uncertain? What happens at test time on a new neighborhood?
+3. Boxes are easy to draw, but a circle fills only about 79 percent of its box. What would a polygon label add, and what would it cost?
+4. Two annotators label the same chips. How would you measure whether they agree, and what would you do if they do not?
+5. Backyard trees are missing from the city inventory. If the labels come only from the inventory, which neighborhoods will the model undercount, and how would that affect the comparison with income?
+6. NAIP is flown once every two to three years, and a tree inventory is updated on its own schedule. How far apart can the imagery and the labels be before a label is wrong?
+7. The model is trained in Phoenix. Would you trust it in a city with different tree species, a different climate and a different season of imagery?
+
+::: {.callout-note title="Frontier"}
+Foundation models for images can be asked to find objects with few or no labeled examples, and they are being tested for tree counting. How well they handle shade and dense crowns is still being studied. 4.6 introduces them.
+:::
+
+::: {.callout-warning title="What could go wrong"}
+A count that is too low in some neighborhoods can turn into too little investment there. Test the model in the neighborhoods that matter for the research question and not only on average. Aerial imagery at this resolution also shows private yards, so think about whether and how to share maps and counts at the level of a single property.
+:::
+
+## Summary
+
+- A detection dataset pairs each chip with a list of boxes, and the unit of observation is the object.
+- The size of the objects sets the pixel size. A tree crown of several meters needs pixels of about a meter or finer.
+- Box labels come from hand annotation, from inventories and from lidar, and each misses a different group of objects.
+- Map coordinates are converted to chip coordinates with the affine transform of the image.
+- Chips should overlap so that objects are not cut in two, and a rule decides what to keep at an edge. Counts have to remove the duplicates that overlap creates.

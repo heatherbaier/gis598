@@ -43,6 +43,9 @@ book:
       chapters:
         - chapters/4.1-computer-vision-basics.qmd
         - chapters/4.2-creating-imagery-datasets.qmd
+        - chapters/4.2.1-classification-and-regression-datasets.qmd
+        - chapters/4.2.2-segmentation-datasets.qmd
+        - chapters/4.2.3-detection-datasets.qmd
         - chapters/4.3-cnns.qmd
         - chapters/4.4-vision-transformers.qmd
         - chapters/4.5-classification-and-segmentation.qmd
