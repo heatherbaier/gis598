@@ -13,7 +13,7 @@ By the end of this chapter you should be able to
 
 - describe an image as an array of pixels, bands, and a resolution, and explain how remote sensing imagery differs from a photograph
 - distinguish image classification, semantic segmentation, and object detection
-- turn a geographic question into a computer vision task with labels and an evaluation
+- match a geographic question to a computer vision task
 - state in general terms how a convolutional neural network and a transformer each read an image
 :::
 
@@ -25,9 +25,9 @@ By the end of this chapter you should be able to
 
 *To be written. Classification, segmentation, and detection, each with a geographic example.*
 
-## Forming a research question
+## From question to dataset
 
-*To be written. What is worth predicting from imagery, where the labels come from, and what the evaluation would look like.*
+*To be written. A short bridge to 4.2, which turns a research question into an imagery dataset for each task.*
 
 ## From hand-made features to learned features
 

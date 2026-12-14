@@ -42,14 +42,15 @@ book:
     - part: "4 Computer vision"
       chapters:
         - chapters/4.1-computer-vision-basics.qmd
-        - chapters/4.2-cnns.qmd
-        - chapters/4.3-vision-transformers.qmd
-        - chapters/4.4-classification-and-segmentation.qmd
-        - chapters/4.5-transfer-learning.qmd
+        - chapters/4.2-creating-imagery-datasets.qmd
+        - chapters/4.3-cnns.qmd
+        - chapters/4.4-vision-transformers.qmd
+        - chapters/4.5-classification-and-segmentation.qmd
+        - chapters/4.6-transfer-learning.qmd
     - part: "5 Graph neural networks"
       chapters:
         - chapters/5.1-graph-basics.qmd
-        - chapters/5.2-graph-data-and-loaders.qmd
+        - chapters/5.2-creating-graph-datasets.qmd
         - chapters/5.3-training-evaluating-explaining-gnns.qmd
     # Unsupervised learning is covered in an earlier course. The stub is kept for later.
     # - part: "6 Unsupervised learning"
