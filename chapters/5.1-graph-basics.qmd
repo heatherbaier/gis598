@@ -1,0 +1,50 @@
+---
+title: "5.1 Graph neural network basics"
+---
+
+<!--
+  PLACEHOLDER. Model pages in Parts 3 to 5 share one flow, so students see that every model follows the same process: the idea and how to read its diagram, the data and how it is loaded, training, evaluation, and explanation. Reuse the overview diagram from 3.1 at the top of each section with the current step highlighted. Replace the italic notes as each section is written. Planned package: PyTorch Geometric (PyG). Building on 2.4.4 (graph datasets) and the School Poverty sorting activity.
+-->
+
+A graph is a set of nodes joined by edges. Many geographic problems have this form, since places are linked by adjacency, roads, flows, and networks. A graph neural network (GNN) learns from both the features of each node and the structure around it. This chapter introduces the model and how to read its diagram.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this chapter you should be able to
+
+- describe a spatial problem as a graph with nodes, edges, and features
+- explain message passing and how it builds a node representation from its neighbors
+- read a GNN architecture diagram
+- distinguish node-level, edge-level, and graph-level tasks
+:::
+
+## Graphs in geography
+
+*To be written. Nodes, edges, directed and undirected graphs, and the adjacency matrix. Builds on 2.4.4.*
+
+## Message passing
+
+*To be written. How a node collects and combines information from its neighbors, and what stacking layers does.*
+
+## Common architectures
+
+*To be written. Graph convolutional networks, GraphSAGE, and graph attention networks.*
+
+## Reading a GNN diagram
+
+*To be written. A worked example on a small county graph.*
+
+::: {.callout-tip title="Try it"}
+To be written.
+:::
+
+::: {.callout-note title="Frontier"}
+To be written.
+:::
+
+::: {.callout-warning title="What could go wrong"}
+To be written.
+:::
+
+## Summary
+
+*To be written.*

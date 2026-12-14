@@ -23,9 +23,9 @@ Four examples return throughout the book, so you can see what each new method ch
 
 - California housing prices, which anchors the chapters on tabular data
 - Urban heat islands, which bridges tabular data and imagery
-- Poverty estimation from satellite imagery, which anchors deep learning and foundation models
+- Poverty estimation from satellite imagery, which anchors computer vision and pretrained models
 - Land cover classification, which anchors image segmentation
 
 ## What this book leaves for later
 
-This edition focuses on supervised learning, computer vision, and the evaluation and deployment of models that use them. Methods for text and for graphs are saved for a later volume.
+This edition focuses on supervised learning, computer vision, graph neural networks, and the evaluation of models that use them. Unsupervised learning is covered in an earlier course, and methods for text are saved for a later volume.

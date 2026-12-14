@@ -1,5 +1,5 @@
 ---
-title: "3.6 Neural networks"
+title: "3.4 Neural networks"
 ---
 
 <!--
