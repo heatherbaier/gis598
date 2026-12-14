@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card sorting activity</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f8f6; --surface: #ffffff; --surface2: #f2f1ed;
+    --border: rgba(0,0,0,0.10); --border2: rgba(0,0,0,0.18);
+    --text: #1a1a1e; --text2: #5a5a62; --text3: #8a8a92;
+    --purple: #534ab7; --purple-bg: #eeedfe; --purple-bd: #afa9ec; --purple-txt: #26215c;
+    --good: #0f6e56; --good-bg: #e1f5ee; --bad: #a32d2d; --bad-bg: #fcebeb; --warn-bg: #faeeda; --warn: #854f0b;
+    --c0: #0f6e56; --c1: #ba7517; --c2: #185fa5; --c3: #a32d2d; --c4: #534ab7;
+    --radius: 10px; --radius-lg: 14px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #16161a; --surface: #1e1e24; --surface2: #26262e;
+    --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+    --text: #e8e8ec; --text2: #a0a0aa; --text3: #7a7a84;
+    --purple: #9a93f0; --purple-bg: #1a1840; --purple-bd: #534ab7; --purple-txt: #cecbf6;
+    --good: #4cc2a0; --good-bg: #04251c; --bad: #f08a8a; --bad-bg: #2a0a0a; --warn-bg: #2a1a04; --warn: #e3a44a;
+    --c0: #4cc2a0; --c1: #e3a44a; --c2: #6fb0ee; --c3: #f08a8a; --c4: #9a93f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16161a; --surface: #1e1e24; --surface2: #26262e;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+      --text: #e8e8ec; --text2: #a0a0aa; --text3: #7a7a84;
+      --purple: #9a93f0; --purple-bg: #1a1840; --purple-bd: #534ab7; --purple-txt: #cecbf6;
+      --good: #4cc2a0; --good-bg: #04251c; --bad: #f08a8a; --bad-bg: #2a0a0a; --warn-bg: #2a1a04; --warn: #e3a44a;
+      --c0: #4cc2a0; --c1: #e3a44a; --c2: #6fb0ee; --c3: #f08a8a; --c4: #9a93f0;
+    }
+  }
+  html { overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.55; }
+  button { font-family: inherit; }
+
+  .app { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
+  /* tabs */
+  .tabs { display: flex; flex-direction: column; gap: 6px; }
+  .tabs .label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin: 2px 4px 4px; }
+  .tab { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 11px; cursor: pointer; color: var(--text); }
+  .tab:hover { border-color: var(--border2); }
+  .tab.on { border-color: var(--purple); background: var(--purple-bg); }
+  .tab .t { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+  .tab .b { font-size: 11.5px; color: var(--text2); margin-top: 1px; }
+  .tab .st { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 8px; background: var(--surface2); color: var(--text3); white-space: nowrap; align-self: flex-start; }
+  .tab .st.done { background: var(--good-bg); color: var(--good); }
+  .tab .st.soon { background: var(--surface2); color: var(--text3); }
+
+  /* main panel */
+  .main { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.25rem 1.25rem; min-width: 0; }
+  .main h2 { font-size: 19px; font-weight: 650; margin-bottom: 4px; }
+  .prompt p { font-size: 13.5px; color: var(--text2); max-width: 720px; }
+  .prompt p + p { margin-top: 6px; }
+  .sample { display: inline-block; font-size: 11.5px; font-weight: 600; background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 2px 9px; margin-bottom: 8px; }
+  .soon-box { text-align: center; padding: 2.5rem 1rem; color: var(--text2); }
+  .soon-box b { display: block; font-size: 16px; color: var(--text); margin-bottom: 4px; }
+
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .step { font-size: 12.5px; padding: 5px 13px; border-radius: 16px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text2); cursor: pointer; }
+  .step.on { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 600; }
+  .step.done { border-color: var(--good); color: var(--good); }
+  .step.on.done { color: #fff; }
+  .step:disabled { opacity: .45; cursor: default; }
+  .rinfo { margin: 8px 0 12px; }
+  .rinfo .rt { font-size: 14px; font-weight: 600; }
+  .rinfo .ri { font-size: 13px; color: var(--text2); }
+
+  /* sorting area */
+  .zone-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
+  .zone-title span.n { font-weight: 500; color: var(--text3); }
+  .drop { min-height: 132px; border: 2px dashed var(--border2); border-radius: var(--radius); padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; background: var(--surface2); transition: border-color .12s, background .12s; }
+  .drop.over { border-color: var(--purple); background: var(--purple-bg); }
+  .drop.empty::after { content: attr(data-empty); font-size: 12px; color: var(--text3); margin: auto; text-align: center; padding: 8px; }
+  .tray .drop { min-height: 140px; }
+  .bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .bin { border-top: 4px solid var(--c0); border-radius: var(--radius); }
+  .bin .drop { border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
+  .bin .zone-title { background: var(--surface2); margin: 0; padding: 7px 10px 5px; border-radius: 0; font-size: 13px; color: var(--text); }
+  .bin-name { width: 100%; font: inherit; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border2); border-radius: 6px; padding: 3px 7px; }
+  .bin .zone-title .rm { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 12px; text-decoration: underline; }
+  .add-pile { margin-top: 14px; }
+
+  .card { width: 100px; background: var(--surface); border: 2px solid var(--border2); border-radius: 8px; padding: 4px; cursor: grab; user-select: none; position: relative; }
+  .card:hover { border-color: var(--purple-bd); }
+  .card.sel { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple-bd); }
+  .card.dragging { opacity: .4; }
+  .card.locked { cursor: default; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: var(--surface2); pointer-events: none; }
+  .card .cap { font-size: 11px; color: var(--text2); text-align: center; margin-top: 2px; line-height: 1.25; }
+  .card .vals { font-size: 10.5px; color: var(--text2); line-height: 1.3; padding: 2px 3px; }
+  .card .vals b { color: var(--text); font-weight: 600; }
+  .card.right { border-color: var(--good); background: var(--good-bg); }
+  .card.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .card .mark { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .card.right .mark { background: var(--good); }
+  .card.wrong .mark { background: var(--bad); }
+  .card .truth { font-size: 10.5px; color: var(--bad); text-align: center; font-weight: 600; }
+
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; grid-template-areas: "tray detail" "bins detail"; align-items: start; }
+  .work > .tray { grid-area: tray; }
+  .work > .bins { grid-area: bins; margin-top: 0; }
+  .work > .detail { grid-area: detail; }
+  .detail { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 10px; }
+  .detail.empty { border-style: dashed; text-align: center; color: var(--text3); padding: 2.2rem 1rem; font-size: 13px; background: transparent; }
+  .detail .big { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; background: var(--surface); }
+  .detail svg.graph { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .detail .dt { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .detail .dc { font-size: 12.5px; color: var(--text2); margin-top: 6px; }
+  .detail table.kv { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .detail table.kv td { padding: 3px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .detail table.kv td:first-child { color: var(--text2); padding-right: 10px; width: 46%; }
+  .detail .pb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--text2); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .nodeinfo { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12.5px; min-height: 44px; }
+  .nodeinfo .nh { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; }
+  .nodeinfo .chip { font-size: 10.5px; font-weight: 600; color: #fff; padding: 1px 8px; border-radius: 9px; }
+  .nodeinfo .none { color: var(--text3); }
+  .nodeinfo .note { color: var(--text2); margin-top: 4px; }
+  svg.graph [data-node] { cursor: pointer; outline: none; }
+  svg.graph [data-node]:focus-visible circle.n { stroke: var(--purple); stroke-width: 1.6; }
+  .card .thumb svg { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--surface2); border-radius: 4px; pointer-events: none; }
+  .hint { font-size: 12.5px; color: var(--text3); margin-top: 12px; }
+
+  .btn { padding: 7px 14px; font-size: 13px; border-radius: 7px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); }
+  .btn:hover { background: var(--border); }
+  .btn.primary { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .btn.primary:hover { opacity: .9; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.small { padding: 4px 10px; font-size: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+  .actions .need { font-size: 12.5px; color: var(--text3); }
+
+  .rule { margin-top: 16px; }
+  .rule label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .rule textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 13px; color: var(--text); background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; }
+
+  .result { margin-top: 16px; border: 1px solid var(--border2); border-radius: var(--radius); padding: 12px 14px; background: var(--surface2); }
+  .result .score { font-size: 20px; font-weight: 700; }
+  .result .score span { font-size: 13px; font-weight: 500; color: var(--text2); margin-left: 6px; }
+  .result ul { margin: 8px 0 0 18px; font-size: 13px; color: var(--text2); }
+  .summary table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .summary th, .summary td { text-align: left; padding: 4px 18px 4px 0; border-bottom: 1px solid var(--border); }
+  .summary th { color: var(--text3); font-weight: 600; font-size: 11.5px; }
+  .debrief { margin-top: 10px; font-size: 13.5px; color: var(--text2); }
+  .debrief p + p { margin-top: 6px; }
+  .copybox { width: 100%; min-height: 90px; margin-top: 8px; font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 8px; padding: 8px; }
+  .disc { margin-top: 22px; border-top: 1px solid var(--border2); padding-top: 14px; }
+  .disc h3 { font-size: 15px; font-weight: 650; margin-bottom: 2px; }
+  .disc .sub { font-size: 12.5px; color: var(--text3); margin-bottom: 8px; }
+  .disc ol { margin-left: 20px; }
+  .disc li { margin-top: 12px; font-size: 13.5px; }
+  .disc li textarea { width: 100%; margin-top: 6px; min-height: 58px; resize: vertical; font: inherit; font-size: 13px; color: var(--text); background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; }
+  .toast { font-size: 12.5px; color: var(--good); }
+
+  @media (max-width: 939px) {
+    .app { grid-template-columns: 1fr; }
+    .tabs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .tabs .label { display: none; }
+    .tab { min-width: 170px; }
+  }
+  @media (max-width: 720px) {
+    .work { grid-template-columns: 1fr; grid-template-areas: "tray" "detail" "bins"; }
+    .detail.empty { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sorting activities"></nav>
+  <section class="main" id="main" aria-live="polite"></section>
+</div>
+
+<script>
+/* ============================================================
+   Card sorting activity.
+   The list of activities is sorting/index.json. Each activity is its own JSON file
+   (see sorting/README.md for the format), so adding one means adding data, not code.
+   ============================================================ */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const paras = t => String(t || '').split(/\n\n+/).map(p => '<p>' + esc(p) + '</p>').join('');
+
+let INDEX = [];                 // activities listed in sorting/index.json
+const DECKS = {};               // loaded activity files, by id
+let curId = null;               // activity on screen
+let S = null;                   // saved progress for the activity on screen
+const UI = { selected: null, node: null, dragging: null, copyText: null, toast: '' };
+
+/* ---------- saved progress (kept in this browser only) ---------- */
+const key = id => 'geoai-sorter-v1:' + id;
+function load(id) { try { return JSON.parse(localStorage.getItem(key(id))); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(key(curId), JSON.stringify(S)); } catch (e) {} }
+function fresh() { return { round: 0, place: {}, rules: {}, answers: {}, revealed: {}, piles: [{ id: 'p1', name: 'Pile 1' }, { id: 'p2', name: 'Pile 2' }] }; }
+function anyProgress(id) { const s = load(id); return !!(s && Object.keys(s.revealed || {}).length); }
+function allDone(id) { const d = DECKS[id], s = load(id); return !!(d && s && d.rounds.every((_, i) => s.revealed && s.revealed[i])); }
+
+/* ---------- loading ---------- */
+function normalize(d) {
+  if (!d.rounds) d.rounds = [{ title: d.title, cards: d.cards || [] }];
+  d.mode = d.mode || 'classify';
+  return d;
+}
+async function getDeck(entry) {
+  if (!entry.file) return null;
+  if (!DECKS[entry.id]) {
+    const r = await fetch('sorting/' + entry.file);
+    if (!r.ok) throw new Error('Could not load ' + entry.file);
+    DECKS[entry.id] = normalize(await r.json());
+  }
+  return DECKS[entry.id];
+}
+
+/* ---------- placeholder tiles, drawn in code so the tool works before real images exist ---------- */
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const PAL = {
+  a: { dense: '#b59a78', sparse: '#7ea35f', roofs: ['#8d5a44', '#a3a3a3', '#6e7480', '#b97f5a'], big: ['#e9e4da', '#c9b79c', '#d8d8d8'], road: '#9a9a9a' },
+  b: { dense: '#cdbb94', sparse: '#a8b78a', roofs: ['#7b6a55', '#8c8c8c', '#9a8f7a', '#6f6a60'], big: ['#efe9dc', '#d9c7a4', '#e4e0d6'], road: '#b3aea2' }
+};
+const phCache = {};
+function placeholder(spec, size) {
+  size = size || 240; const k = JSON.stringify(spec) + size; if (phCache[k]) return phCache[k];
+  const W = 240, c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.scale(size / W, size / W);
+  const R = rng(spec.seed || 1), P = PAL[spec.palette || 'a'];
+  const dense = (x0, y0, w, h) => {
+    x.fillStyle = P.dense; x.fillRect(x0, y0, w, h);
+    for (let yy = y0 + 4; yy < y0 + h - 8; yy += 15) for (let xx = x0 + 4; xx < x0 + w - 8; xx += 15) {
+      if (R() < 0.12) continue;
+      x.fillStyle = P.roofs[Math.floor(R() * P.roofs.length)]; x.fillRect(xx + R() * 2, yy + R() * 2, 8 + R() * 5, 8 + R() * 4);
+    }
+  };
+  const sparse = (x0, y0, w, h) => {
+    x.fillStyle = P.sparse; x.fillRect(x0, y0, w, h);
+    for (let yy = y0 + 8; yy < y0 + h - 30; yy += 62) for (let xx = x0 + 8; xx < x0 + w - 30; xx += 62) {
+      x.fillStyle = 'rgba(40,90,40,0.35)'; x.beginPath(); x.arc(xx + 10 + R() * 40, yy + 12 + R() * 36, 8 + R() * 8, 0, 7); x.fill();
+      x.fillStyle = P.big[Math.floor(R() * P.big.length)]; x.fillRect(xx + 6, yy + 6, 28 + R() * 10, 22 + R() * 8);
+      if (R() < 0.45) { x.fillStyle = '#58a9d6'; x.fillRect(xx + 38, yy + 30, 14, 9); }
+    }
+  };
+  if (spec.kind === 'dense') dense(0, 0, W, W);
+  else if (spec.kind === 'sparse') sparse(0, 0, W, W);
+  else { dense(0, 0, W / 2, W); sparse(W / 2, 0, W / 2, W); }
+  x.strokeStyle = P.road; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 60 + R() * 120); x.bezierCurveTo(70, 40 + R() * 160, 150, 40 + R() * 160, W, 60 + R() * 120); x.stroke();
+  x.fillStyle = 'rgba(0,0,0,0.45)'; x.font = 'bold 11px sans-serif'; x.fillText('PLACEHOLDER', 8, W - 8);
+  return (phCache[k] = c.toDataURL('image/png'));
+}
+const imgSrc = (card, size) => card.image ? ((size || 0) > 300 && card.imageLarge ? card.imageLarge : card.image) : (card.placeholder ? placeholder(card.placeholder, size || 240) : '');
+
+/* ---------- helpers on the current activity ---------- */
+const deck = () => DECKS[curId];
+const round = () => deck().rounds[S.round];
+const cards = r => deck().rounds[r == null ? S.round : r].cards;
+const bins = () => deck().mode === 'cluster' ? S.piles : deck().bins;
+const placeOf = id => ((S.place[S.round] || {})[id]) || '';
+const isLocked = () => !!(S.revealed && S.revealed[S.round]);
+function binName(id) { const b = bins().find(b => b.id === id); return b ? (b.label || b.name) : ''; }
+function setPlace(cardId, binId) { (S.place[S.round] = S.place[S.round] || {})[cardId] = binId; }
+function cardById(id) { return cards().find(c => c.id === id); }
+function score(r) {
+  const d = deck(), list = cards(r), pl = S.place[r] || {};
+  const right = list.filter(c => pl[c.id] === c.label).length;
+  return { right, total: list.length, pct: list.length ? Math.round(100 * right / list.length) : 0 };
+}
+
+
+/* ---------- graph cards ---------- */
+const GRAPH_COLORS = ['#534ab7', '#0f6e56', '#ba7517', '#185fa5', '#a3306b', '#7a8a1f', '#c2410c', '#4a5568'];
+function nodeType(type) {
+  const types = deck().nodeTypes || {}, keys = Object.keys(types);
+  const t = types[type] || {}; const i = Math.max(0, keys.indexOf(type));
+  return { label: t.label || type, color: t.color || GRAPH_COLORS[i % GRAPH_COLORS.length] };
+}
+function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const layoutCache = {};
+function layout(card) {
+  const ck = curId + ':' + card.id; if (layoutCache[ck]) return layoutCache[ck];
+  const g = card.graph, n = g.nodes.length, pos = {};
+  if (g.nodes.every(nd => typeof nd.x === 'number' && typeof nd.y === 'number')) {
+    g.nodes.forEach(nd => pos[nd.id] = [nd.x, nd.y]);
+  } else {
+    const R = rng(hashStr(card.id)), center = g.center || g.nodes[0].id, k = 0.85 * Math.sqrt(1 / n);
+    g.nodes.forEach((nd, i) => { const a = 2 * Math.PI * i / n + R() * 0.4; pos[nd.id] = nd.id === center ? [0.5, 0.5] : [0.5 + 0.34 * Math.cos(a), 0.5 + 0.34 * Math.sin(a)]; });
+    let temp = 0.12;
+    for (let it = 0; it < 160; it++) {
+      const disp = {}; g.nodes.forEach(nd => disp[nd.id] = [0, 0]);
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = g.nodes[i].id, b = g.nodes[j].id, dx = pos[a][0] - pos[b][0], dy = pos[a][1] - pos[b][1];
+        const d = Math.max(0.001, Math.hypot(dx, dy)), f = k * k / d;
+        disp[a][0] += dx / d * f; disp[a][1] += dy / d * f; disp[b][0] -= dx / d * f; disp[b][1] -= dy / d * f;
+      }
+      g.edges.forEach(([a, b]) => {
+        const dx = pos[a][0] - pos[b][0], dy = pos[a][1] - pos[b][1], d = Math.max(0.001, Math.hypot(dx, dy)), f = d * d / k;
+        disp[a][0] -= dx / d * f; disp[a][1] -= dy / d * f; disp[b][0] += dx / d * f; disp[b][1] += dy / d * f;
+      });
+      g.nodes.forEach(nd => {
+        if (nd.id === center) return;
+        const dd = disp[nd.id], len = Math.max(0.0001, Math.hypot(dd[0], dd[1])), step = Math.min(len, temp);
+        pos[nd.id][0] = Math.min(0.9, Math.max(0.1, pos[nd.id][0] + dd[0] / len * step));
+        pos[nd.id][1] = Math.min(0.9, Math.max(0.1, pos[nd.id][1] + dd[1] / len * step));
+      });
+      temp *= 0.97;
+    }
+  }
+  return (layoutCache[ck] = pos);
+}
+function graphSVG(card, big) {
+  const g = card.graph, pos = layout(card), center = g.center || g.nodes[0].id;
+  let s = '<svg class="graph" viewBox="0 0 100 100" role="img" aria-label="' + esc((card.title || card.id) + ', a graph with ' + g.nodes.length + ' dots') + '">';
+  s += '<g stroke="currentColor" stroke-opacity="0.3" stroke-width="' + (big ? 0.7 : 1) + '">';
+  g.edges.forEach(([a, b]) => { if (pos[a] && pos[b]) s += '<line x1="' + (pos[a][0] * 100).toFixed(1) + '" y1="' + (pos[a][1] * 100).toFixed(1) + '" x2="' + (pos[b][0] * 100).toFixed(1) + '" y2="' + (pos[b][1] * 100).toFixed(1) + '"/>'; });
+  s += '</g>';
+  g.nodes.forEach(nd => {
+    const x = (pos[nd.id][0] * 100).toFixed(1), y = (pos[nd.id][1] * 100).toFixed(1), c = nodeType(nd.type).color, isC = nd.id === center;
+    const r = isC ? (big ? 5.6 : 8) : (big ? 4 : 5.6), on = big && UI.node === nd.id;
+    s += big ? '<g data-node="' + esc(nd.id) + '" tabindex="0" role="button" aria-label="' + esc(nodeType(nd.type).label + ', ' + (nd.label || nd.id)) + '">' : '<g>';
+    if (on) s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 2.4) + '" fill="none" stroke="var(--text)" stroke-width="0.9"/>';
+    s += '<circle class="n" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" stroke="var(--surface)" stroke-width="' + (big ? 0.8 : 1) + '"><title>' + esc(nd.label || nd.id) + '</title></circle>';
+    if (big && (on || isC)) s += '<text x="' + x + '" y="' + (+y + r + 4.4) + '" text-anchor="middle" font-size="3.6" fill="currentColor" stroke="var(--surface)" stroke-width="1.1" paint-order="stroke">' + esc(nd.label || nd.id) + '</text>';
+    s += '</g>';
+  });
+  return s + '</svg>';
+}
+function kvTable(obj) {
+  const keys = obj ? Object.keys(obj) : [];
+  return keys.length ? '<table class="kv">' + keys.map(k => '<tr><td>' + esc(k) + '</td><td>' + esc(obj[k]) + '</td></tr>').join('') + '</table>' : '';
+}
+function legendHTML(card) {
+  const seen = []; card.graph.nodes.forEach(nd => { if (seen.indexOf(nd.type) < 0) seen.push(nd.type); });
+  return '<div class="legend">' + seen.map(t => '<span><i style="background:' + nodeType(t).color + '"></i>' + esc(nodeType(t).label) + '</span>').join('') + '</div>';
+}
+function nodeInfoHTML(card) {
+  const nd = UI.node && card.graph.nodes.find(n => n.id === UI.node);
+  if (!nd) return '<div class="nodeinfo"><span class="none">Click a dot to see what it is.</span></div>';
+  const t = nodeType(nd.type);
+  return '<div class="nodeinfo"><div class="nh"><span class="chip" style="background:' + t.color + '">' + esc(t.label) + '</span>' + esc(nd.label || nd.id) + '</div>' + kvTable(nd.values) + (nd.note ? '<div class="note">' + esc(nd.note) + '</div>' : '') + '</div>';
+}
+function detailHTML() {
+  const sel = UI.selected && cardById(UI.selected), locked = isLocked();
+  if (!sel) return '<div class="detail empty">Select a card to see it in detail here.</div>';
+  let h = '<div class="detail"><div class="dt">' + esc(sel.title || sel.id) + '</div>';
+  if (sel.graph) h += graphSVG(sel, true) + legendHTML(sel) + nodeInfoHTML(sel);
+  else { const src = imgSrc(sel, 480); if (src) h += '<img class="big" src="' + src + '" alt="' + esc(sel.alt || sel.title || sel.id) + '">'; }
+  if (sel.caption) h += '<div class="dc">' + esc(sel.caption) + '</div>';
+  h += kvTable(Object.assign({}, sel.values || {}, sel.details || {}));
+  if (!locked) h += '<div class="pb">' + bins().map(b => '<button class="btn small" data-place="' + esc(b.id) + '">Put in ' + esc(b.label || b.name) + '</button>').join('') + (placeOf(sel.id) ? '<button class="btn small" data-place="">Back to the pile</button>' : '') + '</div>';
+  return h + '</div>';
+}
+
+/* ---------- tabs ---------- */
+function renderTabs() {
+  const el = $('#tabs');
+  el.innerHTML = '<div class="label">Choose an activity</div>' + INDEX.map(e => {
+    const done = e.file && allDone(e.id);
+    const st = !e.file ? '<span class="st soon">Soon</span>' : done ? '<span class="st done">Done</span>' : '';
+    return '<button class="tab' + (e.id === curId ? ' on' : '') + '" role="tab" aria-selected="' + (e.id === curId) + '" data-id="' + esc(e.id) + '"><div class="t"><span>' + esc(e.title) + '</span>' + st + '</div><div class="b">' + esc(e.blurb || '') + '</div></button>';
+  }).join('');
+  el.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => openDeck(b.dataset.id)));
+}
+
+async function openDeck(id) {
+  curId = id; UI.selected = null; UI.node = null; UI.copyText = null; UI.toast = '';
+  const entry = INDEX.find(e => e.id === id);
+  renderTabs();
+  if (!entry.file) {
+    S = null;
+    $('#main').innerHTML = '<h2>' + esc(entry.title) + '</h2><div class="soon-box"><b>This activity is not ready yet.</b>Choose another one from the list for now.</div>';
+    return;
+  }
+  $('#main').innerHTML = '<p class="hint">Loading...</p>';
+  try { await getDeck(entry); } catch (e) { $('#main').innerHTML = '<p class="hint">Sorry, this activity could not be loaded. ' + esc(e.message) + '</p>'; return; }
+  S = Object.assign(fresh(), load(id) || {});
+  if (S.round >= deck().rounds.length) S.round = 0;
+  renderMain();
+}
+
+/* ---------- main view ---------- */
+function cardHTML(c) {
+  const locked = isLocked(), pid = placeOf(c.id);
+  let cls = 'card' + (UI.selected === c.id ? ' sel' : '') + (locked ? ' locked' : ''), mark = '', truth = '';
+  if (locked && deck().mode === 'classify') {
+    const ok = pid === c.label; cls += ok ? ' right' : ' wrong';
+    mark = '<div class="mark" aria-hidden="true">' + (ok ? '✓' : '✗') + '</div>';
+    if (!ok) truth = '<div class="truth">Data says ' + esc(binName(c.label)) + '</div>';
+  }
+  const vals = c.values ? '<div class="vals">' + Object.keys(c.values).map(k => esc(k) + ' <b>' + esc(c.values[k]) + '</b>').join('<br>') + '</div>' : '';
+  const src = imgSrc(c);
+  return '<div class="' + cls + '" role="button" tabindex="0" draggable="' + (!locked) + '" data-id="' + esc(c.id) + '" aria-pressed="' + (UI.selected === c.id) + '" aria-label="' + esc((c.title || c.id) + (c.alt ? '. ' + c.alt : '')) + '">'
+    + mark + (c.graph ? '<div class="thumb">' + graphSVG(c, false) + '</div>' : (src ? '<img src="' + src + '" alt="' + esc(c.alt || c.title || c.id) + '">' : ''))
+    + vals + '<div class="cap">' + esc(c.title || c.id) + '</div>' + truth + '</div>';
+}
+
+function renderMain() {
+  const d = deck(), r = round(), locked = isLocked(), cl = d.mode === 'cluster';
+  const list = cards(), unsorted = list.filter(c => !placeOf(c.id));
+  let h = (d.placeholder ? '<div class="sample">' + esc(d.placeholderNote || 'Sample activity with placeholder tiles') + '</div>' : '')
+    + '<h2>' + esc(d.title) + '</h2><div class="prompt">' + paras(d.prompt) + '</div>';
+
+  if (d.rounds.length > 1) {
+    h += '<div class="steps" role="group" aria-label="Rounds">' + d.rounds.map((rd, i) => {
+      const disabled = i > 0 && !S.revealed[i - 1] && i > S.round;
+      return '<button class="step' + (i === S.round ? ' on' : '') + (S.revealed[i] ? ' done' : '') + '" data-r="' + i + '"' + (disabled ? ' disabled' : '') + '>' + esc(rd.short || ('Round ' + (i + 1))) + (S.revealed[i] ? ' ✓' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  h += '<div class="rinfo"><div class="rt">' + esc(r.title || '') + '</div><div class="ri">' + esc(r.instructions || '') + '</div></div>';
+
+  // the work area is a pile of cards, a detail pane, and the groups
+  const tray = '<div class="tray"><div class="zone-title">Cards to sort<span class="n">' + unsorted.length + ' of ' + list.length + ' left</span></div>'
+    + '<div class="drop' + (unsorted.length ? '' : ' empty') + '" data-bin="" data-empty="' + (locked ? 'All sorted' : 'Every card is sorted. Check your answers below.') + '">' + unsorted.map(cardHTML).join('') + '</div></div>';
+  const groups = '<div class="bins">' + bins().map((b, i) => {
+    const inBin = list.filter(c => placeOf(c.id) === b.id);
+    const title = cl && !locked
+      ? '<input class="bin-name" data-pile="' + esc(b.id) + '" value="' + esc(b.name) + '" aria-label="Name of this pile" maxlength="40">' + (inBin.length ? '' : '<button class="rm" data-rm="' + esc(b.id) + '">Remove</button>')
+      : '<span>' + esc(b.label || b.name) + '</span>';
+    return '<div class="bin" style="border-top-color:var(--c' + (i % 5) + ')"><div class="zone-title">' + title + '<span class="n">' + inBin.length + '</span></div>'
+      + '<div class="drop' + (inBin.length ? '' : ' empty') + '" data-bin="' + esc(b.id) + '" data-empty="Drop cards here">' + inBin.map(cardHTML).join('') + '</div></div>';
+  }).join('') + '</div>';
+  h += '<div class="work">' + tray + detailHTML() + groups + '</div>';
+  if (cl && !locked) h += '<button class="btn add-pile" id="addPile">Add a pile</button>';
+
+  // rule box
+  if (d.askRule !== false) {
+    h += '<div class="rule"><label for="rule">In your own words, what rule did you use?</label><textarea id="rule" ' + (locked ? 'readonly' : '') + ' placeholder="For example, what did you look for in each card?">' + esc(S.rules[S.round] || '') + '</textarea></div>';
+  }
+
+  // actions
+  const last = S.round === d.rounds.length - 1;
+  if (!locked) {
+    const ready = unsorted.length === 0;
+    h += '<div class="actions"><button class="btn primary" id="check"' + (ready ? '' : ' disabled') + '>' + (cl ? 'Finish this round' : 'Check my answers') + '</button><button class="btn" id="restart">Start this round over</button>' + (ready ? '' : '<span class="need">Sort every card first.</span>') + '</div>';
+  } else {
+    h += resultHTML(last);
+  }
+  if (d.discussion && d.discussion.length) {
+    h += '<div class="disc"><h3>Discussion questions</h3><div class="sub">Your answers are saved in this browser and included when you copy your results.</div><ol>'
+      + d.discussion.map((q, i) => '<li>' + esc(q) + '<textarea class="dq" data-q="' + i + '" aria-label="Your answer to question ' + (i + 1) + '">' + esc((S.answers || {})[i] || '') + '</textarea></li>').join('') + '</ol></div>';
+  }
+  $('#main').innerHTML = h;
+  wire();
+}
+
+function resultHTML(last) {
+  const d = deck(), cl = d.mode === 'cluster';
+  let h = '<div class="result">';
+  if (!cl) {
+    const sc = score(S.round), misses = cards().filter(c => placeOf(c.id) !== c.label);
+    h += '<div class="score">' + sc.right + ' of ' + sc.total + ' correct<span>' + sc.pct + '%</span></div>';
+    h += misses.length ? '<ul>' + misses.map(c => '<li>' + esc(c.title || c.id) + ' was placed in ' + esc(binName(placeOf(c.id))) + ' and the data says ' + esc(binName(c.label)) + '.' + (c.note ? ' ' + esc(c.note) : '') + '</li>').join('') + '</ul>' : '<p class="hint" style="margin-top:6px">Every card matched the data.</p>';
+  } else {
+    const used = S.piles.filter(p => cards().some(c => placeOf(c.id) === p.id));
+    h += '<div class="score">' + used.length + ' piles<span>' + esc(used.map(p => p.name).join(', ')) + '</span></div><p class="hint" style="margin-top:6px">There is no right answer for this activity. Compare your piles with a classmate’s.</p>';
+  }
+  h += '</div>';
+  h += '<div class="actions">' + (!last ? '<button class="btn primary" id="next">Go to the next round</button>' : '') + '<button class="btn" id="copy">Copy my results</button>' + (UI.toast ? '<span class="toast">' + esc(UI.toast) + '</span>' : '') + '</div>';
+  if (UI.copyText) h += '<textarea class="copybox" id="copybox" readonly>' + esc(UI.copyText) + '</textarea>';
+  if (last) {
+    h += '<div class="result summary" style="margin-top:14px"><div class="panel-title" style="font-size:12px;font-weight:600;color:var(--text3)">Your results</div>' + summaryHTML() + (d.debrief ? '<div class="debrief">' + paras(d.debrief) + '</div>' : '') + '</div>';
+  }
+  return h;
+}
+function summaryHTML() {
+  const d = deck();
+  if (d.mode === 'cluster') return '<p style="font-size:13px;color:var(--text2)">You finished all ' + d.rounds.length + ' round' + (d.rounds.length > 1 ? 's' : '') + '.</p>';
+  return '<table><tr><th>Round</th><th>Correct</th><th>Accuracy</th></tr>' + d.rounds.map((rd, i) => { const sc = score(i); return '<tr><td>' + esc(rd.short || rd.title || ('Round ' + (i + 1))) + '</td><td>' + sc.right + ' of ' + sc.total + '</td><td>' + sc.pct + '%</td></tr>'; }).join('') + '</table>';
+}
+function resultsText() {
+  const d = deck(); const L = ['Sorting activity - ' + d.title];
+  d.rounds.forEach((rd, i) => {
+    if (!S.revealed[i]) return;
+    const keep = S.round; S.round = i;
+    if (d.mode === 'classify') { const sc = score(i); L.push('', (rd.short || rd.title || ('Round ' + (i + 1))) + ' - ' + sc.right + ' of ' + sc.total + ' correct (' + sc.pct + '%)'); }
+    else L.push('', (rd.short || rd.title || ('Round ' + (i + 1))));
+    if (S.rules[i]) L.push('My rule - ' + S.rules[i]);
+    rd.cards.forEach(c => {
+      const p = placeOf(c.id); const ok = d.mode === 'classify' ? (p === c.label ? ' (correct)' : ' (data says ' + binName(c.label) + ')') : '';
+      L.push((c.title || c.id) + ' - ' + (binName(p) || 'not sorted') + ok);
+    });
+    S.round = keep;
+  });
+  if (d.discussion && d.discussion.length && d.discussion.some((q, i) => (S.answers || {})[i])) {
+    L.push('', 'Discussion questions');
+    d.discussion.forEach((q, i) => { if ((S.answers || {})[i]) L.push('', (i + 1) + '. ' + q, (S.answers || {})[i]); });
+  }
+  return L.join('\n');
+}
+
+/* ---------- actions ---------- */
+function move(cardId, binId) {
+  if (isLocked()) return;
+  setPlace(cardId, binId); UI.selected = binId === '' ? cardId : null; save(); renderMain();
+}
+function wire() {
+  const main = $('#main');
+  main.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { S.round = +b.dataset.r; UI.selected = null; UI.copyText = null; save(); renderMain(); }));
+  main.querySelectorAll('.card').forEach(el => {
+    const id = el.dataset.id;
+    el.addEventListener('click', e => { e.stopPropagation(); UI.selected = UI.selected === id ? null : id; UI.node = null; renderMain(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); UI.selected = UI.selected === id ? null : id; UI.node = null; renderMain(); } });
+    el.addEventListener('dragstart', e => { UI.dragging = id; el.classList.add('dragging'); e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragend', () => { UI.dragging = null; el.classList.remove('dragging'); });
+  });
+  main.querySelectorAll('.drop').forEach(z => {
+    z.addEventListener('dragover', e => { if (isLocked()) return; e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); const id = e.dataTransfer.getData('text/plain') || UI.dragging; if (id) move(id, z.dataset.bin); });
+    z.addEventListener('click', () => { if (UI.selected && !isLocked()) move(UI.selected, z.dataset.bin); });
+  });
+  main.querySelectorAll('[data-node]').forEach(g => { const pick = () => { UI.node = UI.node === g.dataset.node ? null : g.dataset.node; renderMain(); }; g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); });
+  main.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => move(UI.selected, b.dataset.place)));
+  main.querySelectorAll('.dq').forEach(t => t.addEventListener('input', () => { S.answers = S.answers || {}; S.answers[t.dataset.q] = t.value; save(); }));
+  const rule = $('#rule'); if (rule) rule.addEventListener('input', () => { S.rules[S.round] = rule.value; save(); });
+  main.querySelectorAll('[data-pile]').forEach(i => i.addEventListener('input', () => { const p = S.piles.find(p => p.id === i.dataset.pile); if (p) { p.name = i.value; save(); } }));
+  main.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.piles = S.piles.filter(p => p.id !== b.dataset.rm); save(); renderMain(); }));
+  const add = $('#addPile'); if (add) add.addEventListener('click', () => { const n = S.piles.length + 1; S.piles.push({ id: 'p' + Date.now(), name: 'Pile ' + n }); save(); renderMain(); });
+  const chk = $('#check'); if (chk) chk.addEventListener('click', () => { S.revealed[S.round] = true; UI.selected = null; save(); renderTabs(); renderMain(); });
+  const rs = $('#restart'); if (rs) rs.addEventListener('click', () => { S.place[S.round] = {}; UI.selected = null; save(); renderMain(); });
+  const nx = $('#next'); if (nx) nx.addEventListener('click', () => { S.round += 1; UI.selected = null; UI.copyText = null; save(); renderMain(); });
+  const cp = $('#copy'); if (cp) cp.addEventListener('click', copyResults);
+}
+async function copyResults() {
+  const t = resultsText(); UI.copyText = t;
+  try { await navigator.clipboard.writeText(t); UI.toast = 'Copied to your clipboard.'; } catch (e) { UI.toast = 'Select the text below and copy it.'; }
+  renderMain(); const box = $('#copybox'); if (box && UI.toast.indexOf('Select') === 0) { box.focus(); box.select(); }
+  UI.toast = '';
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  try {
+    const r = await fetch('sorting/index.json'); INDEX = (await r.json()).decks || [];
+  } catch (e) { $('#main').innerHTML = '<p class="hint">Sorry, the list of activities could not be loaded.</p>'; return; }
+  const first = INDEX.find(e => e.file) || INDEX[0];
+  if (first) openDeck(first.id);
+})();
+new MutationObserver(() => {}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+<script>
+/* Talks to the book page that embeds this widget (see includes/explorer-embed.html). */
+(function () {
+  function sendHeight() {
+    var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    parent.postMessage({ type: 'explorer-height', height: h }, '*');
+  }
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'explorer-theme') {
+      document.documentElement.setAttribute('data-theme', e.data.dark ? 'dark' : 'light');
+    }
+  });
+  if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.body);
+  window.addEventListener('load', function () { sendHeight(); parent.postMessage({ type: 'explorer-ready' }, '*'); });
+})();
+</script>
+</body>
+</html>

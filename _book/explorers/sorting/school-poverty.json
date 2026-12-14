@@ -1,0 +1,2310 @@
+{
+  "id": "school-poverty",
+  "title": "School Poverty",
+  "placeholder": true,
+  "placeholderNote": "Example activity with made-up data",
+  "mode": "classify",
+  "askRule": true,
+  "nodeTypes": {
+    "school": {
+      "label": "School",
+      "color": "#534ab7"
+    },
+    "housing": {
+      "label": "Housing",
+      "color": "#185fa5"
+    },
+    "transit": {
+      "label": "Bus stop",
+      "color": "#7a8a1f"
+    },
+    "grocery": {
+      "label": "Grocery store",
+      "color": "#0f6e56"
+    },
+    "corner": {
+      "label": "Corner store",
+      "color": "#ba7517"
+    },
+    "park": {
+      "label": "Park",
+      "color": "#2f9e44"
+    },
+    "library": {
+      "label": "Library",
+      "color": "#a3306b"
+    },
+    "vacant": {
+      "label": "Vacant lot",
+      "color": "#6b6f76"
+    }
+  },
+  "prompt": "Each card is a school, drawn as a small map of its neighborhood. The school is the large dot in the middle and each smaller dot is something nearby, colored by what it is. Lines show what is connected.\n\nSelect a card to see it larger on the right, then select any dot to learn more about it. Sort each school into the group you think it belongs to.",
+  "bins": [
+    {
+      "id": "higher",
+      "label": "Higher poverty"
+    },
+    {
+      "id": "lower",
+      "label": "Lower poverty"
+    }
+  ],
+  "rounds": [
+    {
+      "short": "Round 1",
+      "title": "Neighborhood graphs",
+      "instructions": "Sort all 12 schools, then write down the rule you used.",
+      "cards": [
+        {
+          "id": "s01",
+          "title": "School 1",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 1",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "484"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$941 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,162 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$1,024 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Buses an hour": "4"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Buses an hour": "4"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "No"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Size": "2 acres"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Open hours a week": "48"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Vacant for": "9 years"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Vacant for": "7 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "n5",
+                "n11"
+              ],
+              [
+                "n8",
+                "n2"
+              ],
+              [
+                "n1",
+                "n6"
+              ],
+              [
+                "n8",
+                "n5"
+              ]
+            ]
+          },
+          "label": "higher"
+        },
+        {
+          "id": "s02",
+          "title": "School 2",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 2",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "317"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$2,126 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$1,928 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$1,722 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Buses an hour": "4"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Buses an hour": "2"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Size": "1 acres"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Size": "1 acres"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Open hours a week": "40"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Vacant for": "10 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n5"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "s",
+                "n12"
+              ],
+              [
+                "n8",
+                "n12"
+              ],
+              [
+                "n4",
+                "n7"
+              ],
+              [
+                "n8",
+                "n3"
+              ]
+            ]
+          },
+          "label": "lower"
+        },
+        {
+          "id": "s03",
+          "title": "School 3",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 3",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "389"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$2,177 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,819 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$2,183 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,638 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Buses an hour": "6"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Buses an hour": "4"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Fresh produce": "No"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Size": "5 acres"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Vacant for": "6 years"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Vacant for": "4 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "n5",
+                "n8"
+              ],
+              [
+                "n9",
+                "n11"
+              ],
+              [
+                "n4",
+                "n5"
+              ],
+              [
+                "n6",
+                "n10"
+              ],
+              [
+                "n4",
+                "n10"
+              ]
+            ]
+          },
+          "label": "lower",
+          "note": "This neighborhood looks more like the other group, so the picture and the data point in different directions."
+        },
+        {
+          "id": "s04",
+          "title": "School 4",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 4",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "395"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$857 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$921 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Typical rent": "$1,148 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$988 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Buses an hour": "2"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Buses an hour": "6"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Fresh produce": "No"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Vacant for": "4 years"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Vacant for": "7 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n5"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "s",
+                "n12"
+              ],
+              [
+                "n9",
+                "n7"
+              ],
+              [
+                "n12",
+                "n3"
+              ],
+              [
+                "n12",
+                "n1"
+              ],
+              [
+                "n3",
+                "n1"
+              ]
+            ]
+          },
+          "label": "higher"
+        },
+        {
+          "id": "s05",
+          "title": "School 5",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 5",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "518"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,574 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$1,688 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$2,301 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Typical rent": "$2,008 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Buses an hour": "3"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Buses an hour": "2"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Size": "2 acres"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Size": "5 acres"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Size": "1 acres"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Open hours a week": "40"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n5"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "n4",
+                "n10"
+              ],
+              [
+                "n6",
+                "n2"
+              ],
+              [
+                "n7",
+                "n4"
+              ],
+              [
+                "n10",
+                "n8"
+              ],
+              [
+                "n1",
+                "n3"
+              ]
+            ]
+          },
+          "label": "lower"
+        },
+        {
+          "id": "s06",
+          "title": "School 6",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 6",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "377"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$870 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$987 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,091 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$925 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Buses an hour": "2"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Buses an hour": "3"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Size": "2 acres"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Size": "2 acres"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Open hours a week": "40"
+                }
+              },
+              {
+                "id": "n13",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Vacant for": "5 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "s",
+                "n12"
+              ],
+              [
+                "n5",
+                "n7"
+              ],
+              [
+                "n9",
+                "n12"
+              ],
+              [
+                "n13",
+                "n12"
+              ],
+              [
+                "n5",
+                "n11"
+              ],
+              [
+                "n12",
+                "n8"
+              ]
+            ]
+          },
+          "label": "higher",
+          "note": "This neighborhood looks more like the other group, so the picture and the data point in different directions."
+        },
+        {
+          "id": "s07",
+          "title": "School 7",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 7",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "507"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Typical rent": "$1,669 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$1,708 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Typical rent": "$2,148 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$1,963 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Buses an hour": "4"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Size": "1 acres"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Size": "5 acres"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Size": "8 acres"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Open hours a week": "48"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Vacant for": "2 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n5"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "n3",
+                "n2"
+              ],
+              [
+                "n12",
+                "n9"
+              ],
+              [
+                "n5",
+                "n10"
+              ],
+              [
+                "n11",
+                "n5"
+              ]
+            ]
+          },
+          "label": "lower"
+        },
+        {
+          "id": "s08",
+          "title": "School 8",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 8",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "456"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$1,213 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,104 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$896 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Typical rent": "$1,161 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Buses an hour": "2"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Buses an hour": "6"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Open hours a week": "24"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Vacant for": "3 years"
+                }
+              },
+              {
+                "id": "n13",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Vacant for": "2 years"
+                }
+              },
+              {
+                "id": "n14",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Vacant for": "2 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "s",
+                "n12"
+              ],
+              [
+                "s",
+                "n13"
+              ],
+              [
+                "s",
+                "n14"
+              ],
+              [
+                "n4",
+                "n13"
+              ],
+              [
+                "n5",
+                "n9"
+              ],
+              [
+                "n6",
+                "n3"
+              ],
+              [
+                "n12",
+                "n14"
+              ],
+              [
+                "n13",
+                "n14"
+              ],
+              [
+                "n14",
+                "n8"
+              ]
+            ]
+          },
+          "label": "higher"
+        },
+        {
+          "id": "s09",
+          "title": "School 9",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 9",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "337"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Typical rent": "$2,258 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$2,234 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Typical rent": "$2,344 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Typical rent": "$1,696 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Buses an hour": "6"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Size": "3 acres"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Size": "1 acres"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Size": "2 acres"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Open hours a week": "48"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Vacant for": "5 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "n1",
+                "n5"
+              ],
+              [
+                "n4",
+                "n11"
+              ],
+              [
+                "n8",
+                "n1"
+              ],
+              [
+                "n12",
+                "n7"
+              ],
+              [
+                "n10",
+                "n8"
+              ],
+              [
+                "n8",
+                "n12"
+              ],
+              [
+                "n7",
+                "n2"
+              ],
+              [
+                "n9",
+                "n10"
+              ]
+            ]
+          },
+          "label": "lower"
+        },
+        {
+          "id": "s10",
+          "title": "School 10",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 10",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "318"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$996 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Typical rent": "$927 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Typical rent": "$927 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,137 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$950 a month"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Buses an hour": "4"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Fresh produce": "No"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Fresh produce": "No"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.5 mi",
+                  "Vacant for": "7 years"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Vacant for": "8 years"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Vacant for": "12 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n5"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n12"
+              ],
+              [
+                "n3",
+                "n8"
+              ],
+              [
+                "n7",
+                "n12"
+              ],
+              [
+                "n11",
+                "n12"
+              ],
+              [
+                "n9",
+                "n7"
+              ],
+              [
+                "n9",
+                "n5"
+              ],
+              [
+                "n1",
+                "n8"
+              ]
+            ]
+          },
+          "label": "higher"
+        },
+        {
+          "id": "s11",
+          "title": "School 11",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 11",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "351"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$1,751 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Typical rent": "$2,112 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Single-family homes",
+                "values": {
+                  "Distance from school": "0.3 mi",
+                  "Typical rent": "$1,644 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Townhouses",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Typical rent": "$1,750 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Buses an hour": "2"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "grocery",
+                "label": "Grocery store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Yes"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Size": "8 acres"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Size": "5 acres"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Open hours a week": "32"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Vacant for": "10 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n1"
+              ],
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n5"
+              ],
+              [
+                "s",
+                "n6"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n10"
+              ],
+              [
+                "s",
+                "n11"
+              ],
+              [
+                "n4",
+                "n10"
+              ],
+              [
+                "n8",
+                "n11"
+              ],
+              [
+                "n8",
+                "n7"
+              ],
+              [
+                "n1",
+                "n5"
+              ],
+              [
+                "n2",
+                "n6"
+              ]
+            ]
+          },
+          "label": "lower"
+        },
+        {
+          "id": "s12",
+          "title": "School 12",
+          "graph": {
+            "center": "s",
+            "nodes": [
+              {
+                "id": "s",
+                "type": "school",
+                "label": "School 12",
+                "values": {
+                  "Grades": "K-5",
+                  "Students": "487"
+                }
+              },
+              {
+                "id": "n1",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Typical rent": "$932 a month"
+                }
+              },
+              {
+                "id": "n2",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Typical rent": "$1,215 a month"
+                }
+              },
+              {
+                "id": "n3",
+                "type": "housing",
+                "label": "Apartment block",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Typical rent": "$888 a month"
+                }
+              },
+              {
+                "id": "n4",
+                "type": "housing",
+                "label": "Row houses",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Typical rent": "$1,153 a month"
+                }
+              },
+              {
+                "id": "n5",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Buses an hour": "6"
+                }
+              },
+              {
+                "id": "n6",
+                "type": "transit",
+                "label": "Bus stop",
+                "values": {
+                  "Distance from school": "0.8 mi",
+                  "Buses an hour": "3"
+                }
+              },
+              {
+                "id": "n7",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.6 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.4 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "corner",
+                "label": "Corner store",
+                "values": {
+                  "Distance from school": "0.2 mi",
+                  "Fresh produce": "Limited"
+                }
+              },
+              {
+                "id": "n10",
+                "type": "park",
+                "label": "Park",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Size": "5 acres"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "library",
+                "label": "Library",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Open hours a week": "32"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.7 mi",
+                  "Vacant for": "3 years"
+                }
+              },
+              {
+                "id": "n13",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.1 mi",
+                  "Vacant for": "10 years"
+                }
+              },
+              {
+                "id": "n14",
+                "type": "vacant",
+                "label": "Vacant lot",
+                "values": {
+                  "Distance from school": "0.9 mi",
+                  "Vacant for": "12 years"
+                }
+              }
+            ],
+            "edges": [
+              [
+                "s",
+                "n2"
+              ],
+              [
+                "s",
+                "n3"
+              ],
+              [
+                "s",
+                "n4"
+              ],
+              [
+                "s",
+                "n7"
+              ],
+              [
+                "s",
+                "n8"
+              ],
+              [
+                "s",
+                "n9"
+              ],
+              [
+                "s",
+                "n13"
+              ],
+              [
+                "n1",
+                "n7"
+              ],
+              [
+                "n5",
+                "n2"
+              ],
+              [
+                "n6",
+                "n3"
+              ],
+              [
+                "n10",
+                "n6"
+              ],
+              [
+                "n11",
+                "n2"
+              ],
+              [
+                "n12",
+                "n14"
+              ],
+              [
+                "n9",
+                "n2"
+              ],
+              [
+                "n6",
+                "n8"
+              ],
+              [
+                "n4",
+                "n6"
+              ]
+            ]
+          },
+          "label": "higher"
+        }
+      ]
+    }
+  ],
+  "debrief": "Example debrief text. Compare the rule you wrote with a classmate's. Which kinds of places did you rely on, and did any school break your rule?"
+}

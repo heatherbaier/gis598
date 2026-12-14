@@ -1,0 +1,50 @@
+---
+title: "5.2 Creating graph datasets"
+---
+
+<!--
+  PLACEHOLDER. Model pages in Parts 3 to 5 share one flow, so students see that every model follows the same process: the idea and how to read its diagram, the data and how it is loaded, training, evaluation, and explanation. Reuse the overview diagram from 3.1 at the top of each section with the current step highlighted. Replace the italic notes as each section is written.
+-->
+
+A graph does not fit in a table or an image tensor, so it needs its own data format. This chapter builds a graph dataset in PyTorch Geometric from the county data used earlier in the book and loads it for training.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this chapter you should be able to
+
+- build a PyTorch Geometric `Data` object from node features, an edge list, and labels
+- choose between adjacency, distance, and k-nearest-neighbor edges
+- split a single graph into training, validation, and test nodes
+- use a `DataLoader` and neighbor sampling for graphs too large to load at once
+:::
+
+## The `Data` object
+
+*To be written. Node features, edge index, labels, and masks.*
+
+## Building edges
+
+*To be written. Adjacency, distance threshold, and k nearest neighbors, and how each choice changes the model.*
+
+## Splitting a graph
+
+*To be written. Why a random split of nodes leaks information through edges, and spatial alternatives.*
+
+## Loaders and sampling
+
+*To be written. Mini-batches on a graph.*
+
+::: {.callout-tip title="Try it"}
+To be written.
+:::
+
+::: {.callout-note title="Frontier"}
+To be written.
+:::
+
+::: {.callout-warning title="What could go wrong"}
+To be written.
+:::
+
+## Summary
+
+*To be written.*
