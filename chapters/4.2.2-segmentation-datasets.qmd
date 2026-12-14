@@ -1,0 +1,140 @@
+---
+title: "4.2.2 Segmentation datasets"
+jupyter: python3
+---
+
+<!--
+  OUTLINE PAGE. To be expanded into a full walkthrough lab like 4.2.1 (search and download the data, explore it,
+  prepare it, test on a few chips, build the full set, explore the output). The text and the two code cells below are
+  the current draft.
+-->
+
+A segmentation model gives a class to every pixel, so its dataset pairs each image chip with a mask of the same size. This page builds a flood mapping dataset. It starts from a research question, and each part of the dataset follows from that question.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this page you should be able to
+
+- state how a research question sets the sensor, the dates, the label source and the split of a segmentation dataset
+- explain why flood mapping uses radar and why it needs a before and an after image
+- compare hand labels, labels from existing products, and labels made by a rule
+- cut a scene and its mask into aligned chips and choose which chips to keep
+:::
+
+## The research question
+
+::: {.keyidea}
+**Research question.** After a major river flood, how much of the flooded land lay outside the mapped 100-year floodplain, and which neighborhoods did it affect?
+:::
+
+Flood hazard maps are drawn from past data, and they can fall behind changes in rainfall and development. The **100-year floodplain**, which the Federal Emergency Management Agency (FEMA) calls the Special Flood Hazard Area, is the land that has a 1 percent chance of flooding in any year. Insurance requirements and building rules follow its boundary. Flooding outside it is a common concern, but measuring it after an event needs a map of where the water actually was.
+
+A segmentation model can produce that map from satellite imagery within days of an event. Then the research is a spatial comparison. Overlay the flood extent on the floodplain layer and on neighborhood boundaries, and measure the share that lies outside. The quality of that answer depends on how well the model finds flood water in an event that it has never seen, so the dataset is built around that test.
+
+| Decision | What the question needs | Why |
+|---|---|---|
+| Unit of observation | A pixel, within a chip | The result is a map |
+| Label | Flood water, with permanent water removed | The floodplain is compared with new water only |
+| Imagery | Radar during the event, plus a before image | Storms bring cloud, and a flood is a change |
+| Time | Within a few days of the peak | Flood water recedes |
+| Chip | 256 by 256 pixels at 10 m, 2.6 km on a side | Enough context to tell a flooded field from a lake |
+| Split | By flood event | The use is a new event, so the test is a new event |
+
+## The imagery side
+
+Floods occur during storms, and optical imagery is covered by cloud when it matters most. Radar passes through cloud and acquires at night. **Synthetic aperture radar** (SAR) sends a signal and records what comes back. Calm water reflects the signal away from the sensor, so flooded ground appears dark. Sentinel-1 is a radar satellite that gives free imagery at about 10 m, and it is the usual choice for flood mapping.
+
+Radar has weaknesses. Wind roughens a water surface and brightens it. Flooded buildings and flooded vegetation return the signal strongly and look bright, not dark, so floods in towns and forests are hard to see. Steep terrain casts radar shadows that look like water. Optical imagery separates water from land when it is available, so many datasets pair the two sensors.
+
+A flood is a change, so the dataset needs an image from before the event as well. A lake and a river look the same in both images. Only the new water is the flood. A global layer of permanent water, such as the JRC Global Surface Water dataset [@pekel2016], can be used to remove the water that is always there.
+
+## The label side
+
+A mask for a flood event comes from one of three places.
+
+1. **Hand labels.** An analyst draws the flood extent on the imagery. Quality is high and the cost per chip is high too, so there are few of them.
+2. **Existing products.** Rapid mapping services publish flood extents after major events, and these can be reused as labels.
+3. **Rules.** A threshold on the radar signal, or on a water index in optical imagery, marks the water pixels automatically. A rule can label any number of chips, but the model then learns the rule along with its mistakes.
+
+Sen1Floods11 is a public dataset that combines these sources. It has hand-labeled chips for a small set of events and many more chips labeled by rules [@bonafilia2020]. A model trained on the second kind can be only as good as the rule that produced the labels. A model for the research question has to be tested on events with trustworthy hand labels.
+
+Segmentation labels bring problems of their own.
+
+- **Classes are imbalanced.** Water covers a small share of most chips, so a model that predicts "dry" everywhere scores well on pixel accuracy.
+- **Some pixels have no label.** Clouds, radar shadow and gaps in the imagery cannot be labeled. They are given a reserved value, such as 255, that the loss function skips.
+- **The mask and the image must share a grid.** They need the same coordinate system, the same pixel size and the same alignment. A shift of one pixel moves every boundary.
+
+## Cutting the chips
+
+A scene is too large for a model, so it is cut into chips. The code below does this for the Landsat scene from 2.3. It uses the dark surface rule from that chapter as a stand-in label. The result is a rule-based mask and not ground truth, and it marks shadow and dense forest along with water.
+
+```{python}
+from pathlib import Path
+import numpy as np
+import rasterio
+from rasterio.windows import Window
+
+LOCAL = Path("../data")
+URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
+BASE = LOCAL if LOCAL.exists() else URL
+
+src = rasterio.open(f"{BASE}/landsat8_foz_do_iguacu.tif")
+refl = src.read().astype("float32") * 0.00002 - 0.1
+mask = (refl[2] < 0.03).astype("uint8")
+```
+
+A window selects one chip. The chip and the mask are cut from the same rows and columns, which keeps them aligned.
+
+```{python}
+size = 256
+chip = src.read(window=Window(256, 256, size, size))
+label = mask[256:256 + size, 256:256 + size]
+print(chip.shape, label.shape)
+```
+
+Looping over the scene gives every chip. Here is the share of each chip that the rule marked as water.
+
+```{python}
+share = []
+for row in range(0, src.height - size + 1, size):
+    share.append([mask[row:row + size, col:col + size].mean()
+                  for col in range(0, src.width - size + 1, size)])
+
+np.round(share, 2)
+```
+
+The scene is 800 by 900 pixels, so three chips fit across and three down, and the last 32 columns and 132 rows are left over. Chips with a stride of 128 pixels overlap by half and give 30 chips from the same scene.
+
+Each choice here changes the dataset. The chip in the lower left holds little water, and the chips in the upper right are mostly water. If the dataset keeps every chip, the model sees mostly empty chips in a large scene. If it keeps only chips with some water, the model never learns what an empty chip looks like, and it will find water in places that have none. For this research question the second choice is risky, because the map of a whole region is made mostly of chips with little or no flood water.
+
+::: {.yourturn}
+**Your turn.** Change `size` to 128 and rebuild the table. How many chips have no water at all? Then choose a rule for dropping chips and say how it would change the share of water pixels in the training set.
+
+```python
+# your code here
+```
+:::
+
+## Questions to consider
+
+1. Is water that has soaked into a field a flood? What about a flooded road, a flooded building, or a river at the top of its banks? Write the definition that your labels will use. How would the share of flooded land outside the floodplain change if you chose a different definition?
+2. Radar images are acquired on a fixed schedule, and flood water recedes. If the image was taken three days after the peak, what does the mask show, and which way does that bias the answer to the research question?
+3. A rule-based mask has errors. If the model reaches 95 percent agreement with the rule, how much of that is skill, and how would you find out?
+4. A flood dataset such as Sen1Floods11 covers 11 events. If the test set uses an event that the training set does not include, why is this a stronger test than a random split of chips?
+5. Floods in towns are hard to see in radar. If the model misses them, which neighborhoods will the study undercount?
+6. Dropping empty chips raises the share of flooded pixels in the data. What does this do to the loss, and what does it do to a map made over a whole region?
+
+::: {.callout-note title="Frontier"}
+Models that are pretrained on large collections of satellite imagery can map floods from few labeled examples. 4.6 covers them.
+:::
+
+::: {.callout-warning title="What could go wrong"}
+A flood map used for insurance or aid decisions affects real households, and an undercount in a neighborhood where flooding is hard to see is a harm that the accuracy number does not show. Report accuracy by land cover and by neighborhood and not only for the whole scene.
+:::
+
+## Summary
+
+- A segmentation dataset pairs each chip with a mask of the same size, and the mask is the label.
+- The research question sets the sensor, the dates and the split. Mapping a new flood needs radar, images close to the event, and a test on an event that the training set does not include.
+- Labels come from hands, from existing products or from rules, and a model learns the errors in its labels.
+- A chip and its mask must be cut from the same rows and columns on the same grid.
+- Which chips to keep changes the class balance that the model sees.
