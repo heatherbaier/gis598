@@ -2,6 +2,22 @@
 title: "Preface"
 ---
 
+```{=html}
+<div class="hero">
+  <p class="kicker">GIS 521 and 598 · Arizona State University</p>
+  <p class="headline">Learn to build and judge AI models for maps, images and places.</p>
+  <p class="lede">A hands-on textbook for readers who know GIS and want to use machine learning on spatial data. Each chapter explains an idea, runs it in Python, and asks where it could fail.</p>
+  <a class="start" href="chapters/01-gis-and-spatial-analysis.html">Start with chapter 1.1 &rarr;</a>
+</div>
+<div class="part-cards">
+  <a class="part-card" style="--pc:#534ab7" href="chapters/01-gis-and-spatial-analysis.html"><span class="num">Part 1</span><span class="name">Foundations</span><span class="what">GIS, AI and machine learning, and what GeoAI adds.</span></a>
+  <a class="part-card" style="--pc:#185fa5" href="chapters/2.1-hpc-and-class-setup.html"><span class="num">Part 2</span><span class="name">Environments and spatial data</span><span class="what">The class cluster, vector and raster data in Python, and building datasets.</span></a>
+  <a class="part-card" style="--pc:#0f6e56" href="chapters/3.1-supervised-learning-basics.html"><span class="num">Part 3</span><span class="name">Tabular models</span><span class="what">Supervised learning, trees, forests, neural networks and spatial validation.</span></a>
+  <a class="part-card" style="--pc:#ba7517" href="chapters/4.1-computer-vision-basics.html"><span class="num">Part 4</span><span class="name">Computer vision</span><span class="what">Imagery datasets, convolutional networks, transformers and pretrained models.</span></a>
+  <a class="part-card" style="--pc:#a32d2d" href="chapters/5.1-graph-basics.html"><span class="num">Part 5</span><span class="name">Graph neural networks</span><span class="what">Graphs from places, and models that learn on them.</span></a>
+</div>
+```
+
 This book teaches geospatial artificial intelligence (GeoAI) to readers who come to it from GIS, geography, and urban planning. It is written for a research-centered course that mixes upper-level undergraduates with graduate students, so every chapter is built to work at more than one depth.
 
 ## Who this book is for
