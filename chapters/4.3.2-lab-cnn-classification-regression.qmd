@@ -1,0 +1,499 @@
+---
+title: "4.3.2 Lab: Estimating income and density from satellite chips"
+jupyter: python3
+---
+
+<!--
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/4.3.2-lab-cnn-classification-regression.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
+  Lab for the lecture page 4.3.2. Uses the 100 Arizona block-group chips from 4.2.1. Runs when the book is built (several minutes on a CPU).
+-->
+
+This lab goes with the lecture page [4.3.2](4.3.2-cnn-classification-and-regression.qmd). It follows one image-level task from the loaders to the explanation. The data are the 100 chips of Arizona block groups from [4.2.1](4.2.1-classification-and-regression-datasets.qmd), and the labels are the log of median household income and the log of population density. You will build the loaders, train a small CNN, read the learning curves, evaluate it against baselines on a test set from separate places, fine-tune a pretrained network, and explain predictions.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this lab you should be able to
+
+- build a PyTorch `Dataset` and `DataLoader` with scaling and augmentation
+- write a training loop and monitor it with learning curves
+- evaluate a CNN against baselines on a test set that is spatially separate from training
+- fine-tune a pretrained network and compare it with a network trained from scratch
+- explain a prediction with saliency maps and Grad-CAM, and check the explanation
+:::
+
+## Data and loaders
+
+A network reads tensors, which are arrays with a fixed shape and type, and it reads them in batches. Between the chip files from 4.2 and a batch there are four steps. Read the chips into one array, scale the values, add random changes to the training chips, and wrap everything in an object that hands out batches. This chapter uses the Arizona block-group chips from 4.2.1, 100 chips of 128 by 128 pixels with four bands, and the label there, the log of median household income. Using a dataset that you have already inspected means any odd behavior of the network is more likely to come from the network than from the data.
+
+PyTorch is the library that the rest of the book uses for neural networks. It holds data in `torch.Tensor` objects, which behave like NumPy arrays and can also run on a GPU and keep track of gradients.
+
+### Reading the chips
+
+Load the table and the chips. The table has the block-group ID, the labels, and the split from 4.2.1.
+
+```{python}
+import copy
+import json
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import rasterio
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+from torch.utils.data import Dataset, DataLoader
+
+LOCAL = Path("../data")
+URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
+BASE = LOCAL if LOCAL.exists() else URL
+
+WORK = Path("az_blockgroups")          # the folder for your own files
+SAVED = f"{BASE}/az_blockgroups"       # the same files, already made
+
+def find(name):
+    """Your own copy of a file if you made it, otherwise the saved one."""
+    return str(WORK / name) if (WORK / name).exists() else f"{SAVED}/{name}"
+
+def read_json(name):
+    where = find(name)
+    if where.startswith("http"):
+        with urllib.request.urlopen(where) as reply:
+            return json.load(reply)
+    return json.load(open(where))
+
+blocks = pd.read_csv(find("blockgroups.csv"), dtype={"geoid": str})
+ids = sorted(Path(p).stem for p in read_json("imagery/az_bg_ys.json"))
+sample = blocks.set_index("geoid").loc[ids].reset_index()
+
+X = np.stack([rasterio.open(find(f"imagery/chips/{g}.tif")).read() for g in ids])
+print(X.shape, X.dtype)
+print(sample.split.value_counts().to_dict())
+```
+
+The array has the shape (chips, bands, rows, columns), which is the order that PyTorch expects and is called **channels first**. The chips are 16-bit integers. The split is the one that 4.2.1 made, by 0.25 degree block, so chips that are near each other are in the same group.
+
+### Scaling the bands
+
+Reflectance values near 1,000 to 3,000 are far from the range in which a network learns easily, and the bands have different ranges. Subtract the mean and divide by the standard deviation of each band. As with the labels in 4.2.1, compute these from the training chips only. The validation and test chips are scaled with the training numbers, the same as new chips would be.
+
+```{python}
+is_train = (sample.split == "train").to_numpy()
+band_mean = X[is_train].mean(axis=(0, 2, 3), keepdims=True)
+band_std = X[is_train].std(axis=(0, 2, 3), keepdims=True)
+Xn = ((X - band_mean) / band_std).astype("float32")
+
+print("band means (red, green, blue, near-infrared):", band_mean.ravel().round(0))
+print("scaled, training chips:", Xn[is_train].mean(axis=(0, 2, 3)).round(2), Xn[is_train].std(axis=(0, 2, 3)).round(2))
+print("scaled, test chips:    ", Xn[(sample.split == "test").to_numpy()].mean(axis=(0, 2, 3)).round(2))
+```
+
+The training chips have a mean of 0 and a standard deviation of 1 by construction. The test chips do not, and that is correct, since they are different places. A large difference would say that the test area looks unlike the training area.
+
+The labels get the same treatment. 4.2.1 saved the mean and standard deviation of the log income of all 2,089 training block groups. The chips are a sample of 60 training block groups, so their own numbers differ a little, as the cell shows. This chapter uses the numbers from the 60 chips, since the lab only has those, and it standardizes every label the same way.
+
+```{python}
+def standardize(target):
+    """Scale a label with the mean and standard deviation of the training chips."""
+    y = sample[target].to_numpy().astype("float32")
+    return (y - y[is_train].mean()) / y[is_train].std(), y[is_train].mean(), y[is_train].std()
+
+saved = read_json("label_scaling.json")
+_, mu, sd = standardize("log_inc")
+print("saved:", round(saved["log_inc_mean"], 3), round(saved["log_inc_std"], 3), "| recomputed:", round(float(mu), 3), round(float(sd), 3))
+```
+
+### Augmentation
+
+A network with thousands of parameters and 60 training chips will memorize the chips. **Data augmentation** gives it a different version of each chip every time it sees one, so that it cannot rely on the exact pixels. The versions must keep the label true. A chip of an aerial image has no up. A flip or a rotation by 90 degrees gives another valid view of the same neighborhood, and the income and the density are the same. A change in brightness is riskier, since brightness is part of the signal here, and a rotation by 20 degrees leaves empty corners. The eight combinations of flips and 90 degree rotations are enough for a start.
+
+```{python}
+def augment(x):
+    """A random flip and a random rotation by a multiple of 90 degrees. x has shape (bands, rows, columns)."""
+    if torch.rand(1) < 0.5:
+        x = x.flip(2)
+    return torch.rot90(x, int(torch.randint(0, 4, (1,))), dims=(1, 2))
+
+torch.manual_seed(0)
+chip = torch.from_numpy(Xn[0])
+fig, axes = plt.subplots(1, 6, figsize=(12, 2.3))
+for i, ax in enumerate(axes):
+    v = chip if i == 0 else augment(chip)
+    ax.imshow(np.clip(v[:3].permute(1, 2, 0).numpy() * 0.3 + 0.5, 0, 1))
+    ax.set_title("original" if i == 0 else f"version {i}", fontsize=9)
+    ax.axis("off")
+plt.tight_layout()
+```
+
+The augmentation is applied to the training chips only. The validation and test chips stay as they are, because they are the measurement.
+
+### Dataset and DataLoader
+
+A PyTorch `Dataset` is an object with two methods. `__len__` returns the number of items and `__getitem__` returns one item, here a chip and its label. A `DataLoader` wraps a dataset and returns batches, shuffled if you ask for it. The class below holds the scaled array and the standardized label.
+
+```{python}
+class ChipDataset(Dataset):
+    def __init__(self, rows, target, augment_chips=False):
+        y, _, _ = standardize(target)
+        self.x, self.y, self.augment_chips = Xn[rows], y[rows], augment_chips
+
+    def __len__(self):
+        return len(self.y)
+
+    def __getitem__(self, i):
+        x = torch.from_numpy(self.x[i])
+        if self.augment_chips:
+            x = augment(x)
+        return x, torch.tensor(self.y[i])
+
+def loaders(target, batch_size=12):
+    rows = {s: np.where(sample.split == s)[0] for s in ["train", "val", "test"]}
+    return (DataLoader(ChipDataset(rows["train"], target, augment_chips=True), batch_size=batch_size, shuffle=True),
+            DataLoader(ChipDataset(rows["val"], target), batch_size=64),
+            DataLoader(ChipDataset(rows["test"], target), batch_size=64))
+
+train_dl, val_dl, test_dl = loaders("log_inc")
+xb, yb = next(iter(train_dl))
+print("one batch:", tuple(xb.shape), xb.dtype, "| labels", tuple(yb.shape))
+print("batches per epoch:", len(train_dl), "| validation chips:", len(val_dl.dataset), "| test chips:", len(test_dl.dataset))
+```
+
+The training loader shuffles, so that each epoch sees the chips in a new order. The validation and test loaders do not, since the order does not matter for a measurement. A **batch** of 12 chips is the number of chips that the network sees before it updates its weights, and one pass through all of the training chips is an **epoch**. With 60 chips an epoch is five batches.
+
+::: {.callout-tip title="Try it"}
+Make a loader for the density label with `loaders("log_dens")`. Does the batch have the same shape? What differs in the labels, and why can the same chips serve both tasks?
+:::
+
+## Training
+
+A network learns by repeating one cycle. It predicts for a batch, a **loss function** scores how wrong the predictions are, the gradient of the loss with respect to every weight says which way to change each weight, and an **optimizer** takes a small step in that direction. The cycle is the same as for the neural network in 3.4, and the library does the gradient calculation.
+
+### The model
+
+The network below follows the pattern from the diagram section. Four blocks of convolution, ReLU and pooling halve the size of the maps and raise the number of channels. After the blocks, a **global average pooling** layer replaces the flatten step. It averages each channel's map into one number, so the output has one value for each channel whatever the chip size. Dropout, a layer that sets a random 30 percent of its inputs to zero during training, comes before the final linear layer to reduce overfitting [@srivastava2014]. The output is a single number, since the task is regression.
+
+```{python}
+def make_model():
+    def block(c_in, c_out):
+        return nn.Sequential(nn.Conv2d(c_in, c_out, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2))
+    return nn.Sequential(block(4, 16), block(16, 32), block(32, 64), block(64, 64),
+                         nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.3), nn.Linear(64, 1))
+
+model = make_model()
+x = torch.zeros(1, 4, 128, 128)
+for i, layer in enumerate(model):
+    x = layer(x)
+    n = sum(p.numel() for p in layer.parameters())
+    print(f"{i}  {layer.__class__.__name__:<18} output {tuple(x.shape)}  parameters {n}")
+print("total parameters:", sum(p.numel() for p in model.parameters()))
+```
+
+The network has 60,721 parameters. The largest block holds 36,928 of them, and the final linear layer holds 65, one weight for each channel and a bias. Pooling, ReLU, flatten and dropout hold none. There are about 1,000 parameters for each training chip, which is the setting in which a network memorizes its data, and the next sections show what that looks like.
+
+### The training loop
+
+The function below trains a model for a number of epochs. It uses the mean squared error as the loss, and the **Adam** optimizer, a version of gradient descent that adapts the step size of each weight [@kingma2015]. The learning rate sets the size of the steps. The weight decay shrinks the weights a little at every step, which acts against overfitting. After each epoch the function measures the loss on the validation chips and keeps a copy of the weights that did best. Two calls matter. `model.train()` turns dropout on, and `model.eval()` turns it off, and `torch.no_grad()` tells PyTorch not to track gradients when it is only predicting.
+
+```{python}
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+def evaluate(model, dl):
+    """Predictions and labels for every chip in a loader, in standardized units."""
+    model.eval()
+    preds, labels = [], []
+    with torch.no_grad():
+        for xb, yb in dl:
+            preds.append(model(xb.to(device)).squeeze(1).cpu())
+            labels.append(yb)
+    return torch.cat(preds).numpy(), torch.cat(labels).numpy()
+
+def train(target, seed, builder=None, epochs=60, lr=1e-3, weight_decay=1e-3):
+    torch.manual_seed(seed)
+    train_dl, val_dl, _ = loaders(target)
+    model = (builder or make_model)().to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    history, best = [], (np.inf, None, None)
+    for epoch in range(epochs):
+        model.train()
+        total = 0.0
+        for xb, yb in train_dl:
+            optimizer.zero_grad()
+            loss = ((model(xb.to(device)).squeeze(1) - yb.to(device)) ** 2).mean()
+            loss.backward()
+            optimizer.step()
+            total += loss.item() * len(yb)
+        p, t = evaluate(model, val_dl)
+        val_loss = float(((p - t) ** 2).mean())
+        history.append((total / len(train_dl.dataset), val_loss))
+        if val_loss < best[0]:
+            best = (val_loss, epoch, copy.deepcopy(model.state_dict()))
+    model.load_state_dict(best[2])
+    return model, pd.DataFrame(history, columns=["train", "val"]), best[1]
+
+runs = {}
+runs["log_inc", 0] = train("log_inc", seed=0)
+model_inc, history, best_epoch = runs["log_inc", 0]
+print("best epoch:", best_epoch, "| training loss at the end:", round(history.train.iloc[-1], 2), "| validation loss at the end:", round(history.val.iloc[-1], 2))
+```
+
+On a CPU this takes about ten seconds. On a larger dataset the same loop runs on a GPU, where the only change is `.to(device)`, which the code already has. Moving the data and the model to the GPU is the part that beginners forget, and the error message when only one of them is moved is short and clear. Section 2.1 covers the class cluster.
+
+### Learning curves
+
+A **learning curve** plots the loss on the training chips and on the validation chips after each epoch. It is the main tool for seeing what is happening during training.
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 3.6))
+ax.plot(history.train, label="training", color="#5b4fc4")
+ax.plot(history.val, label="validation", color="#d9534f")
+ax.axvline(best_epoch, color="gray", ls="--", lw=1)
+ax.text(best_epoch + 1, ax.get_ylim()[1] * 0.92, "best weights", fontsize=9, color="gray")
+ax.set(xlabel="Epoch", ylabel="Mean squared error, standardized label", title="Learning curves, log income")
+ax.legend()
+plt.tight_layout()
+```
+
+The two curves part ways. The training loss falls from about 0.95 to about 0.57, so the network is fitting the training chips. The validation loss does not fall. It stays between about 1.05 and 1.5, jumps from epoch to epoch, and ends above where it started. A loss near 1 is what predicting the training mean gives on data with the same spread as the training labels, so the validation chips are not being predicted better than that. A growing gap between the two curves is **overfitting**, and it is the usual pattern when a network is large for its data. The validation set has only 18 chips, which makes its curve noisy, and the epoch marked as best is one of several nearly equal points. Choosing the best epoch from so few chips partly fits noise, which is one more reason to judge the network on the separate test chips and not on the validation chips.
+
+## Evaluation
+
+Training loss tells how well a network fits chips it has seen. The test chips measure how it does on chips it has not. The metric depends on the task.
+
+| Task | Common metrics |
+|---|---|
+| Classification | Accuracy, precision, recall, F1 and the confusion matrix |
+| Regression | R², root mean squared error, mean absolute error |
+| Segmentation | Intersection over union for each class, and the Dice score |
+| Detection | Average precision at a chosen overlap threshold |
+
+For regression, R² compares the network's squared error with the error of always predicting the mean. A value of 1 is a perfect fit, 0 is no better than the mean, and a negative value is worse. The mean that matters is the mean of the training chips, since that is all that a user would know.
+
+### Baselines
+
+A score means little by itself. The cell below compares the network on the test chips with two simpler answers. The first predicts the training mean for every chip. The second is a ridge regression on nine summary numbers from each chip, the mean and spread of each band and the mean NDVI, which are some of the numbers from 4.2.1.
+
+```{python}
+from sklearn.linear_model import RidgeCV
+from sklearn.metrics import r2_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+Xf = X.astype("float32") / 10000
+ndvi = (Xf[:, 3] - Xf[:, 0]) / (Xf[:, 3] + Xf[:, 0] + 1e-6)
+feats = np.column_stack([Xf.mean(axis=(2, 3)), Xf.std(axis=(2, 3)), ndvi.mean(axis=(1, 2))])
+is_test = (sample.split == "test").to_numpy()
+
+def baselines(target):
+    y = sample[target].to_numpy()
+    mean_pred = np.full(is_test.sum(), y[is_train].mean())
+    ridge = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 11))).fit(feats[is_train], y[is_train])
+    return r2_score(y[is_test], mean_pred), r2_score(y[is_test], ridge.predict(feats[is_test]))
+
+for seed in range(1, 5):
+    runs["log_inc", seed] = train("log_inc", seed)
+for seed in range(5):
+    runs["log_dens", seed] = train("log_dens", seed)
+
+rows = []
+for target in ["log_inc", "log_dens"]:
+    scores = []
+    for seed in range(5):
+        p, t = evaluate(runs[target, seed][0], test_dl if target == "log_inc" else loaders(target)[2])
+        scores.append(r2_score(t, p))
+    mean_r2, ridge_r2 = baselines(target)
+    rows.append(dict(label=target, training_mean=mean_r2, ridge=ridge_r2, cnn_mean=np.mean(scores),
+                     cnn_min=np.min(scores), cnn_max=np.max(scores)))
+pd.DataFrame(rows).set_index("label").round(2)
+```
+
+Two results stand out. The first is that the training mean scores below zero on both labels. The test chips come from other blocks, and their average differs from the training average, and for density the difference is large, so that a model that always answers with the training mean has an R² of −0.83. The second is that the network is clearly better than both baselines for density, with a mean R² of 0.21 over five runs against −0.61 for the ridge regression. For income it is not distinguishable from the ridge regression. The network averages 0.08 and the ridge regression has 0.06, and the five runs range from 0.00 to 0.27, which is a larger spread than the gap between the methods. The five networks differ only in their random starting weights and the order of their batches, and that alone moves the R² by 0.1 to 0.3.
+
+### Predicted against observed
+
+A scatter plot of the predictions against the true values shows what a single number hides. Average the five networks for each target, which is a simple way to reduce the difference between runs.
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(9, 4))
+for ax, (target, title) in zip(axes, [("log_inc", "Log median income"), ("log_dens", "Log population density")]):
+    test_loader = loaders(target)[2]
+    preds = np.mean([evaluate(runs[target, s][0], test_loader)[0] for s in range(5)], axis=0)
+    truth = evaluate(runs[target, 0][0], test_loader)[1]
+    r = np.corrcoef(preds, truth)[0, 1]
+    ax.scatter(truth, preds, color="#5b4fc4", s=30)
+    lim = [min(truth.min(), preds.min()) - 0.2, max(truth.max(), preds.max()) + 0.2]
+    ax.plot(lim, lim, color="gray", lw=1, ls="--")
+    ax.set(xlabel="Observed (standardized)", ylabel="Predicted, average of five networks", title=f"{title}\ncorrelation {r:.2f}, R² {r2_score(truth, preds):.2f}")
+plt.tight_layout()
+```
+
+The predictions are compressed toward the middle. For income, the four chips with observed values above 2 in standardized units are all predicted at about 0.5 or lower, so the network does not separate the richest block groups from the typical ones. For density, the network ranks the chips in the right order more often than not. Its predictions for the two sparsest chips, at about −3.8 and −3.6, are −2.1 and −0.9, which is the right direction and far too modest. Averaging the five networks raises the R² a little, from a mean of 0.08 to 0.12 for income and from 0.21 to 0.24 for density.
+
+### Reading the result
+
+The test set is 22 chips from a few blocks. That is too few to rank methods that differ by a few hundredths of R², and a different choice of test blocks could move every number in the table. When a dataset is small, report the spread over several runs, as the table does, and say so. The split matters as well. The chips in each block are close together, so a random split of chips would put near-copies of a test chip in training, and the scores would be higher than any later use would give. The split from 4.2.1 keeps blocks together, which is why the numbers are modest.
+
+::: {.callout-tip title="Try it"}
+Train a network for income with `augment_chips=False` in the training loader and compare the learning curves and the test R². What changes first, the training loss or the validation loss?
+:::
+
+## Fine-tuning a pretrained network
+
+The CNN above overfits 60 chips. The usual response is to start from a network that was already trained, which the lecture page 4.3.1 describes. This section fine-tunes the ResNet-18 from the 4.3.1 lab on the same chips, with the same split and the same loop, and compares it with the network from scratch.
+
+The first layer is widened to take four bands, and the new output layer has one value. The learning rate is smaller than before, since the pretrained weights should change gently.
+
+```{python}
+import torchvision.models as models
+
+def make_resnet():
+    net = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+    old = net.conv1
+    net.conv1 = nn.Conv2d(4, 64, kernel_size=7, stride=2, padding=3, bias=False)
+    net.conv1.weight.data = torch.cat([old.weight.data, old.weight.data.mean(dim=1, keepdim=True)], dim=1)
+    net.fc = nn.Linear(512, 1)
+    return net
+
+print("parameters:", sum(p.numel() for p in make_resnet().parameters()), "| the CNN from scratch:", sum(p.numel() for p in make_model().parameters()))
+for target in ["log_inc", "log_dens"]:
+    for seed in range(5):
+        runs["resnet", target, seed] = train(target, seed, builder=make_resnet, epochs=25, lr=1e-4, weight_decay=1e-2)
+```
+
+The other way to use a pretrained network is to freeze it and use its output as features. Pass every chip through the network without its last layer, scale the three visible bands as ImageNet was scaled, and fit a ridge regression to the 512 numbers that result.
+
+```{python}
+import torch.nn.functional as F
+
+resnet_features = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+resnet_features.fc = nn.Identity()
+resnet_features.eval()
+imagenet_mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
+imagenet_std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
+rgb = torch.from_numpy(np.clip(X[:, :3] / 3000, 0, 1).astype("float32"))
+with torch.no_grad():
+    deep = torch.cat([resnet_features((rgb[i:i + 20] - imagenet_mean) / imagenet_std) for i in range(0, len(rgb), 20)]).numpy()
+
+def feature_probe(target):
+    y = sample[target].to_numpy()
+    fit = RidgeCV(alphas=np.logspace(-1, 4, 11)).fit(deep[is_train], y[is_train])
+    return r2_score(y[is_test], fit.predict(deep[is_test]))
+```
+
+Put all the methods in one table.
+
+```{python}
+rows = []
+for target in ["log_inc", "log_dens"]:
+    mean_r2, ridge_r2 = baselines(target)
+    test_loader = loaders(target)[2]
+    def test_r2(key):
+        p, t = evaluate(runs[key][0], test_loader)
+        return r2_score(t, p)
+    scratch = [test_r2((target, s)) for s in range(5)]
+    tuned = [test_r2(("resnet", target, s)) for s in range(5)]
+    rows += [dict(label=target, method="training mean", mean_r2=mean_r2),
+             dict(label=target, method="ridge on nine summary numbers", mean_r2=ridge_r2),
+             dict(label=target, method="CNN from scratch", mean_r2=np.mean(scratch), min_r2=np.min(scratch), max_r2=np.max(scratch)),
+             dict(label=target, method="ResNet-18 features and ridge", mean_r2=feature_probe(target)),
+             dict(label=target, method="ResNet-18 fine-tuned", mean_r2=np.mean(tuned), min_r2=np.min(tuned), max_r2=np.max(tuned))]
+pd.DataFrame(rows).set_index(["label", "method"]).round(2)
+```
+
+Pretraining did not help here. For income, the frozen ResNet features with a ridge regression reach an R² of 0.12, the best of the methods, but a single fit on 22 test chips cannot be told apart from the 0.08 of the CNN from scratch. The fine-tuned ResNet averages −0.04 over five runs and ranges from −0.21 to 0.12. For density, the CNN from scratch is clearly best at 0.21, the fine-tuned ResNet averages 0.05, and the frozen features score −0.34, which is below the CNN and below what it scored for income.
+
+Four things probably explain this. The pretrained filters were learned from photographs at a resolution where objects have shape, and a 10 m Sentinel-2 pixel is far coarser. The network has 11 million parameters and there are 60 training chips. The labels describe a whole block group and only weakly relate to what is visible. The test set has 22 chips, so differences of 0.1 are within the spread between runs. The lesson is a methodological one. A pretrained network is a candidate to compare against the baselines and a smaller network, and it does not replace that comparison. Pretraining on imagery from satellites, covered in 4.4, addresses the first of the four reasons.
+
+::: {.callout-tip title="Try it"}
+Change the fine-tuning to freeze every layer except the last block and the new output layer. Loop over `net.named_parameters()` and set `requires_grad = False` for the names that do not start with `layer4` or `fc`. Does it help on either label?
+:::
+
+## Explaining a CNN
+
+A prediction is more useful when you can see what in the image produced it. Two methods give a picture. Both use gradients, which tell how much the output changes when a part of the network or the input changes a little. The sections use the density network, because it has some skill. An explanation of a network that predicts nothing explains nothing.
+
+A **saliency map** is the absolute gradient of the output with respect to each input pixel [@simonyan2014]. A large value means that a small change in that pixel would change the prediction a lot. It has the resolution of the input, and it is often noisy.
+
+**Grad-CAM** works on a layer inside the network instead [@selvaraju2017]. It takes the maps of the last convolutional layer, weights each map by the average gradient of the output with respect to that map, adds them up and keeps the positive part. The result is a coarse map of the regions that raised the prediction, which is stretched to the size of the chip.
+
+```{python}
+def saliency(model, x):
+    """Absolute gradient of the output with respect to the input, largest over bands. x: (1, bands, rows, cols)."""
+    model.eval()
+    x = x.clone().requires_grad_(True)
+    model(x).sum().backward()
+    return x.grad.abs().max(dim=1)[0][0].numpy()
+
+def grad_cam(model, x):
+    """Grad-CAM on the last convolutional layer, resized to the chip."""
+    model.eval()
+    maps = model[3][1](model[3][0](model[:3](x)))              # maps after the last ReLU, before pooling
+    out = model[4:](model[3][2](maps))
+    grads = torch.autograd.grad(out.sum(), maps)[0]
+    weights = grads.mean(dim=(2, 3), keepdim=True)
+    cam = torch.relu((weights * maps).sum(dim=1, keepdim=True))
+    cam = torch.nn.functional.interpolate(cam, size=x.shape[2:], mode="bilinear", align_corners=False)
+    return cam[0, 0].detach().numpy()
+
+model_dens = runs["log_dens", 0][0]
+dens_test = loaders("log_dens")[2]
+pred, truth = evaluate(model_dens, dens_test)
+test_rows = np.where(is_test)[0]
+pick = [test_rows[i] for i in [np.argmin(pred), np.argsort(pred)[len(pred) // 2], np.argmax(pred)]]   # rows of the chips with the lowest, middle and highest prediction
+order = np.argsort(pred)
+for name, j in zip(["lowest", "middle", "highest"], [order[0], order[len(order) // 2], order[-1]]):
+    print(f"{name} predicted density: predicted {pred[j]:.2f}, observed {truth[j]:.2f} (standardized)")
+
+fig, axes = plt.subplots(3, 3, figsize=(8, 8))
+for r, i in enumerate(pick):
+    x = torch.from_numpy(Xn[i:i + 1])
+    rgb = np.clip(X[i, :3].transpose(1, 2, 0).astype("float32") / 3000, 0, 1)
+    cam = grad_cam(model_dens, x)
+    axes[r, 0].imshow(rgb)
+    axes[r, 1].imshow(saliency(model_dens, x), cmap="magma")
+    axes[r, 2].imshow(rgb)
+    axes[r, 2].imshow(cam, cmap="jet", alpha=0.45)
+    for c, name in enumerate(["Chip", "Saliency map", "Grad-CAM"]):
+        axes[r, c].axis("off")
+        if r == 0:
+            axes[r, c].set_title(name)
+plt.tight_layout()
+```
+
+The three rows are the chips that the network predicted to have the lowest, a middle and the highest density. For the first, the golf course, the network predicted −2.03 and the observed value is −3.83, the right direction. The saliency map is bright on the roofs at the left and dark inside the golf course, so the network responds to buildings, which is sensible for a model of density. For the third chip the network predicted the highest density of the 22, at 0.23, but the observed value is −1.23. This chip is mostly bare ground with a few houses at the top. Grad-CAM marks the housing area in the upper right as the reason for the high prediction, so the explanation shows what went wrong as well as what went right. The middle row is harder to read. The Grad-CAM map lights up one building and ignores the rest of the street grid. The saliency maps are speckled, and the Grad-CAM maps are smooth and coarse, because they come from a layer whose maps are 16 by 16. Neither says that the network is right. Each says what the prediction responded to.
+
+### A check on the explanation
+
+An explanation can look sensible and still say nothing about the network. A **sanity check** is to run the same method on a network whose weights have not been trained [@adebayo2018]. If the picture barely changes, the method is showing the image and not the model. The cell compares the Grad-CAM map of the trained network with the map of a network with random weights, for the 22 test chips.
+
+```{python}
+torch.manual_seed(123)
+random_model = make_model()
+same = []
+for i in test_rows:
+    x = torch.from_numpy(Xn[i:i + 1])
+    a, b = grad_cam(model_dens, x).ravel(), grad_cam(random_model, x).ravel()
+    same.append(np.corrcoef(a, b)[0, 1] if a.std() > 0 and b.std() > 0 else np.nan)
+print("correlation between the two maps, mean over test chips:", round(np.nanmean(same), 2), "| chips with a flat map:", int(np.isnan(same).sum()))
+```
+
+The correlation is −0.01, and two of the 22 chips had a map that was flat, with no positive values. The map of the trained network does not resemble the map of the random network, so it depends on the weights and is not only a picture of bright or edge-rich areas in the image. This is the weakest version of the check, since it shows that the weights matter and not that the map is correct. A stronger check compares the explanation with something that you know, such as buildings that you have mapped.
+
+::: {.callout-tip title="Try it"}
+Make the same three-row figure for the income network, `runs["log_inc", 0][0]`. Does it look at the same parts of the chips as the density network? What would you conclude if it did, and what if it did not?
+:::
+
+::: {.callout-warning title="What could go wrong"}
+Three mistakes cause most bad results. The first is a leak, such as scaling with the mean of all chips, or augmenting the test chips, or splitting chips at random when neighbors look alike. Each makes a test score look better than it is. The second is a test set too small to trust, so that a gap between two methods is only chance. The third is trusting a picture. A saliency map or a Grad-CAM map is the output of a method with its own assumptions, and a map that looks reasonable on a few chips is not evidence that the network works.
+:::
+
+## Summary
+
+- A loader reads chips as tensors with the shape (batch, bands, rows, columns). Scale bands and labels with the training chips only, and augment the training chips only.
+- Training repeats a cycle of predicting, scoring with a loss, and updating the weights. Learning curves of the training and validation loss show overfitting when the two part ways.
+- Judge a network on a test set from separate places, and compare it with simple baselines. With a small test set, report the spread over several runs.
+- A pretrained network is a candidate and not a guarantee. Compare it with a network trained from scratch.
+- Saliency maps and Grad-CAM show what a prediction responded to. Check them against a network with random weights before trusting them.
+
+Next, [4.3.3](4.3.3-image-segmentation.qmd) moves from one prediction for each image to one prediction for each pixel.

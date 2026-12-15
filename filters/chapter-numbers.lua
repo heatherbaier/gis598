@@ -3,6 +3,7 @@
 -- subsections 3.2.1.1 and so on. A title with no leading number (Preface, References)
 -- is left alone. Quarto's own numbering is turned off in _quarto.yml.
 local prefix = nil
+local is_lab = false
 local counters = { 0, 0, 0 }
 
 return {
@@ -10,6 +11,8 @@ return {
     Meta = function(meta)
       local title = meta.title and pandoc.utils.stringify(meta.title) or ""
       prefix = title:match("^(%d+[%.%d]*)%s")
+      -- A lab page ("4.3.2 Lab: ...") numbers its sections 4.3.2.L1, 4.3.2.L2, so they differ from its lecture page
+      is_lab = title:match("^%d+[%.%d]*%s+Lab[:%s]") ~= nil
       return nil
     end,
   },
@@ -22,7 +25,13 @@ return {
       counters[depth] = counters[depth] + 1
       for i = depth + 1, #counters do counters[i] = 0 end
       local number = prefix
-      for i = 1, depth do number = number .. "." .. counters[i] end
+      for i = 1, depth do
+        if is_lab and i == 1 then
+          number = number .. ".L" .. counters[i]
+        else
+          number = number .. "." .. counters[i]
+        end
+      end
       h.content:insert(1, pandoc.Space())
       h.content:insert(1, pandoc.Span(number, pandoc.Attr("", { "header-section-number" })))
       return h
