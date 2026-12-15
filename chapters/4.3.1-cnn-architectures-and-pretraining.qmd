@@ -333,6 +333,22 @@ print("input", tuple(x.shape), "-> output", tuple(ResidualBlock(16)(x).shape), "
 
 The shape does not change, which is what allows the output to be added to the input. When a block changes the number of channels or the size of the maps, the skip connection includes a 1 by 1 convolution that changes the input to the same shape.
 
+### Following an image through ResNet-18
+
+ResNet-18 has 18 layers with weights, grouped into a first convolution, a max pooling layer, four stages of residual blocks, and a final linear layer. The explorer below shows what each stage produces for a satellite chip. The network is the pretrained ResNet-18 from torchvision, and the chips are three of the Arizona chips from 4.2.1, at 128 by 128 pixels.
+
+On the left is the network. Click a stage to see its output on the right. Each stage turns the image into a stack of **feature maps**, one for each filter, and the grid shows the maps with the strongest average response. Click a map to enlarge it, then move the pointer over the enlarged map. A red box on the chip shows the region of the input that the cell under the pointer depends on, which is its receptive field.
+
+{{< explorer resnet-layers title="ResNet-18 layer explorer" height="1300" >}}
+
+Three patterns are worth finding in the explorer.
+
+- **The maps get smaller and more numerous.** The first stage has 64 maps of 64 by 64 cells. The last has 512 maps of 4 by 4. The network trades spatial detail for a longer description of each location.
+- **The maps look less like the chip.** In conv1, many maps are recognizable versions of the chip that emphasize edges in one direction, a color, or a bright surface. In layer3 and layer4 the maps no longer look like the chip. They record where some pattern was found, and a person cannot easily say what the pattern is.
+- **The receptive field grows.** One cell of conv1 sees a patch of 7 by 7 pixels. One cell of layer2 sees 99 by 99 pixels, and one cell of layer4 sees more than the whole chip. This is how a network built from small filters responds to large patterns.
+
+The receptive field in the explorer is the theoretical size, the largest region that could affect a cell. The pixels near the center of that region matter much more than those at its edge, so the region that effectively matters is smaller [@luo2016]. Switch Weights to Random to see the same network before training. The random filters in conv1 mostly produce smoothed copies of the chip, without the directional edge maps of the trained network, and by layer2 many maps are broad bright regions with strong effects at the border of the chip. The training is what turns the filters into detectors of edges and textures. The last stage turns the 512 numbers into scores for the 1,000 classes that ResNet-18 was trained on. None of those classes describes a neighborhood, which is why the guesses for these chips are objects such as a palace or a fountain.
+
 ### Efficient networks
 
 A network with fewer parameters and less arithmetic is easier to train on small datasets and cheaper to run on large areas. Two ideas account for most of the savings. A **1 by 1 convolution** has a filter of one pixel, so it combines the channels at each position and does not look at neighbors. It is used to reduce or expand the number of channels cheaply [@szegedy2015]. A **depthwise separable convolution** splits a convolution into a spatial filter applied to each channel alone and a 1 by 1 convolution that combines channels, which needs far fewer weights. MobileNet is built from these [@howard2019]. EfficientNet adds a rule for scaling a network up, by growing its depth, its width, and the size of its input images together [@tan2019].

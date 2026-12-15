@@ -111,6 +111,20 @@ pd.DataFrame([(name, sum(p.numel() for p in m.parameters())) for name, m in resn
 
 The last stages hold most of the parameters, since they have the most channels. The first convolution holds almost none. The final linear layer has 512 inputs and 1,000 outputs, one for each ImageNet class, which is the layer that is replaced when the network is used for another task.
 
+## Layers of ResNet-18
+
+Before loading the network in code, look at what it does to a chip. The explorer below shows the output of each stage of the pretrained ResNet-18 for three Arizona chips.
+
+{{< explorer resnet-layers title="ResNet-18 layer explorer" height="1300" >}}
+
+::: {.callout-tip title="Try it"}
+1. Select conv1 and click through the first ten maps. Which ones respond to edges, and in which direction? Which respond to bright roofs or to vegetation?
+2. Select layer2 and hover over a cell in the enlarged map. How large is the region of the chip that it depends on? Repeat for layer3 and layer4.
+3. Compare the Sparse and the Dense chip at layer3. Do any maps respond to one and not the other?
+4. Switch Weights to Random and repeat step 1. What is different about the maps?
+5. Open the last stage for each chip. What are the top five guesses, and what do they say about the task the network was trained for?
+:::
+
 ## Pretrained networks
 
 Load ResNet-18 with the weights that were trained on ImageNet. The weights are downloaded the first time and cached after that. The download is about 45 MB.
