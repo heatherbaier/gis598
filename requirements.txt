@@ -7,3 +7,8 @@ jupyter
 nbformat
 nbclient
 pyyaml
+numpy
+scikit-learn
+rasterio
+torch
+torchvision
