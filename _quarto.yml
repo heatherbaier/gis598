@@ -74,7 +74,10 @@ format:
     toc: true
     toc-depth: 3
     code-copy: true
-    include-after-body: includes/explorer-embed.html
+    include-in-header: includes/fonts.html
+    include-after-body:
+      - includes/explorer-embed.html
+      - includes/sidebar.html
     shortcodes:
       - shortcodes/explorer.lua
 

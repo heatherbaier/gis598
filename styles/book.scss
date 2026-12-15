@@ -32,14 +32,96 @@ strong { font-weight: 650; }
 .content a:not(.btn) { text-underline-offset: 0.18em; }
 
 // ---- Sidebar ----
-.sidebar-navigation .sidebar-item-section > .sidebar-item-container .menu-text {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  opacity: 0.75;
+#quarto-sidebar { border-right: 1px solid var(--box-border); font-family: var(--ui-font); }
+.sidebar-header .sidebar-title a { font-weight: 800; font-size: 1.12rem; line-height: 1.25; letter-spacing: -0.01em; color: var(--bs-body-color); }
+.sidebar-menu-container > ul { padding: 0 0.4rem 2rem 0; }
+.sidebar-navigation .sidebar-item { margin-top: 0; }
+.sidebar-navigation .sidebar-item-container { align-items: center; }
+.sidebar-navigation a.sidebar-link, .sidebar-navigation .sidebar-item-toggle {
+  font-size: 0.93rem; line-height: 1.35; padding: 0.32rem 0.6rem; margin: 1px 0; border-radius: 8px;
 }
-.sidebar-navigation .sidebar-item a.active { color: var(--accent); font-weight: 650; }
+.sidebar-navigation a.sidebar-link:hover { background: rgba(83, 74, 183, 0.09); color: var(--accent); }
+.sidebar-navigation a.sidebar-link.active { background: rgba(83, 74, 183, 0.14); color: var(--accent); font-weight: 650; }
+
+// Parts: a colored marker and small capitals, with the chapters indented beneath
+.sidebar-navigation .sidebar-item-section { margin-top: 0.85rem; }
+.sidebar-navigation .sidebar-item-section > .sidebar-item-container .sidebar-item-toggle { padding-left: 0.6rem; }
+.sidebar-navigation .sidebar-item-section > .sidebar-item-container .menu-text {
+  font-size: 0.74rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; opacity: 1; color: var(--accent);
+}
+.sidebar-navigation .sidebar-item-section > ul.sidebar-section {
+  margin-left: 0.95rem; padding-left: 0.35rem; border-left: 2px solid rgba(83, 74, 183, 0.22);
+}
+.sidebar-navigation .sidebar-item-section > ul.sidebar-section > .sidebar-item > .sidebar-item-container > a.sidebar-link { padding-left: 0.65rem; }
+
+// Pages under a chapter, such as 4.2.1 under 4.2, are one more level in and fold under a chevron
+.sidebar-navigation li.has-nest > .sidebar-item-container { display: flex; align-items: center; }
+.sidebar-navigation li.has-nest > .sidebar-item-container > a.sidebar-link { flex: 1 1 auto; }
+.nest-toggle {
+  flex: 0 0 auto; width: 1.7rem; height: 1.7rem; margin-right: 0.15rem; padding: 0; border: none; border-radius: 6px;
+  background: transparent; color: var(--bs-body-color); opacity: 0.6; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.nest-toggle:hover { background: rgba(83, 74, 183, 0.12); opacity: 1; }
+.nest-toggle .bi { font-size: 0.72rem; transition: transform 0.18s ease; }
+li.nest-open > .sidebar-item-container > .nest-toggle .bi { transform: rotate(90deg); }
+ul.sidebar-nest { display: none; margin: 0.1rem 0 0.35rem 0.85rem; padding-left: 0.35rem; border-left: 2px solid rgba(83, 74, 183, 0.18); }
+li.nest-open > ul.sidebar-nest { display: block; }
+.sidebar-sub a.sidebar-link { font-size: 0.87rem; padding: 0.26rem 0.6rem; }
+
+// ---- A thin color bar across the top, and a part label above each chapter title ----
+body::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 2000;
+  background: linear-gradient(90deg, #534ab7 0%, #7a6fe0 45%, #1d9e75 100%);
+}
+.eyebrow {
+  display: inline-block; margin-bottom: 0.9rem; padding: 0.22rem 0.7rem; border-radius: 999px;
+  font-family: var(--ui-font); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); background: rgba(83, 74, 183, 0.12);
+}
+#title-block-header { margin-bottom: 1.6rem; }
+
+// ---- Reading text: a serif for body text, sans for headings and interface ----
+:root { --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --serif: "Source Serif 4", Charter, "Iowan Old Style", Georgia, serif; }
+main.content p, main.content li, main.content blockquote, main.content dd, main.content .callout-body { font-family: var(--serif); }
+main.content { font-size: 1.06rem; }
+main.content h1, main.content h2, main.content h3, main.content h4, main.content table, main.content figcaption, main.content .figcap,
+main.content .callout-title, main.content .nb-bar, main.content .yourturn > p { font-family: var(--ui-font); }
+main.content table td, main.content table th { font-family: var(--ui-font); }
+main.content ul li::marker { color: var(--accent); }
+h2 { margin-top: 3rem; padding-top: 0.2rem; }
+h2::before { content: none; }
+h3 { color: var(--bs-body-color); }
+
+// ---- Previous and next page as cards ----
+.nav-page { padding-top: 2.2rem; }
+.nav-page a { display: block; padding: 0.8rem 1.1rem; border: 1px solid var(--box-border); border-radius: 12px; background: var(--card-bg); transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+.nav-page a:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(83, 74, 183, 0.14); text-decoration: none; }
+.nav-page .nav-page-text { font-family: var(--ui-font); font-weight: 650; }
+
+// ---- Home page ----
+.hero {
+  position: relative; overflow: hidden; margin: 0 0 2.4rem; padding: 2.4rem 2.2rem 2.3rem; border-radius: 20px; color: #fff;
+  background: radial-gradient(120% 140% at 0% 0%, #6a5fd6 0%, #534ab7 45%, #2d7f6a 120%);
+  box-shadow: 0 14px 34px rgba(83, 74, 183, 0.28);
+}
+.hero::after {
+  content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+}
+.hero .kicker { font-family: var(--ui-font); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; margin: 0 0 0.6rem; }
+.hero .headline { font-family: var(--ui-font); font-size: 2.1rem; font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 0.8rem; max-width: 34rem; }
+.hero .lede { font-family: var(--serif); font-size: 1.12rem; line-height: 1.6; margin: 0 0 1.3rem; max-width: 36rem; opacity: 0.95; }
+.hero a.start { display: inline-block; font-family: var(--ui-font); font-weight: 700; font-size: 0.95rem; padding: 0.6rem 1.2rem; border-radius: 10px; background: #fff; color: #534ab7 !important; text-decoration: none !important; }
+.hero a.start:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22); }
+.part-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.2rem 0 2.2rem; }
+.part-card {
+  display: block; padding: 1rem 1.15rem 1.1rem; border: 1px solid var(--box-border); border-top: 4px solid var(--pc, var(--accent)); border-radius: 14px;
+  background: var(--card-bg); color: var(--bs-body-color) !important; text-decoration: none !important; transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.part-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1); }
+.part-card .num { display: block; font-family: var(--ui-font); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; color: var(--pc, var(--accent)); }
+.part-card .name { display: block; font-family: var(--ui-font); font-size: 1.08rem; font-weight: 750; margin: 0.15rem 0 0.35rem; }
+.part-card .what { display: block; font-family: var(--serif); font-size: 0.92rem; line-height: 1.5; opacity: 0.85; }
 
 // ---- Built-in callouts (objectives, Try it, Frontier, What could go wrong) ----
 .callout.callout-style-default {

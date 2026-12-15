@@ -1,0 +1,55 @@
+<script>
+/* Sidebar and title extras: nests pages like 4.2.1 under 4.2 with a chevron, and adds a "Part" label above chapter titles. */
+(function () {
+  function init() {
+    var side = document.getElementById('quarto-sidebar');
+    if (!side) return;
+    function num(li) {
+      var t = li.querySelector('.chapter-title');
+      var m = t && t.textContent.trim().match(/^(\d+(?:\.\d+)+)\s/);
+      return m ? m[1] : null;
+    }
+    var items = Array.prototype.slice.call(side.querySelectorAll('li.sidebar-item:not(.sidebar-item-section)'));
+    items.forEach(function (parent) {
+      var n = num(parent);
+      if (!n || n.split('.').length !== 2) return;
+      var kids = [], s = parent.nextElementSibling;
+      while (s && num(s) && num(s).indexOf(n + '.') === 0) { kids.push(s); s = s.nextElementSibling; }
+      if (!kids.length) return;
+      var list = document.createElement('ul');
+      list.className = 'sidebar-nest list-unstyled';
+      kids.forEach(function (k) { k.classList.add('sidebar-sub'); list.appendChild(k); });
+      parent.appendChild(list);
+      parent.classList.add('has-nest');
+      var open = parent.querySelector('a.active') || list.querySelector('a.active');
+      if (open) parent.classList.add('nest-open');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'nest-toggle';
+      btn.setAttribute('aria-label', 'Show or hide the pages under ' + n);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<i class="bi bi-chevron-right" aria-hidden="true"></i>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var o = parent.classList.toggle('nest-open');
+        btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      parent.querySelector('.sidebar-item-container').appendChild(btn);
+    });
+
+    var active = side.querySelector('a.sidebar-link.active');
+    var header = document.getElementById('title-block-header');
+    if (active && header && !header.querySelector('.eyebrow')) {
+      var section = active.closest('li.sidebar-item-section');
+      var label = section && section.querySelector('.menu-text');
+      var m = label && label.textContent.trim().match(/^(\d+)\s+(.*)$/);
+      if (m) {
+        var e = document.createElement('div');
+        e.className = 'eyebrow';
+        e.textContent = 'Part ' + m[1] + ' · ' + m[2];
+        header.insertBefore(e, header.firstChild);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
