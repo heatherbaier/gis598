@@ -1,0 +1,391 @@
+---
+title: "4.4.1 Lab: A vision transformer on satellite chips"
+jupyter: python3
+---
+
+<!--
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/4.4.1-lab-vision-transformers.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
+  Lab for the lecture page 4.4.1. Uses the 100 Arizona block-group chips from 4.2.1 and the same split, loaders and training loop as 4.3.2,
+  so that the two models can be compared. Runs when the book is built (about four minutes on a CPU).
+-->
+
+This lab goes with the lecture page [4.4.1](4.4.1-attention-and-vision-transformers.qmd). You will build a small vision transformer from its parts, train it on the Arizona chips from [4.2.1](4.2.1-classification-and-regression-datasets.qmd) with the same loaders and split as the CNN in [4.3.2](4.3.2-lab-cnn-classification-regression.qmd), compare the two, and look at what the attention maps show.
+
+::: {.callout-note title="Learning objectives"}
+By the end of this lab you should be able to
+
+- cut images into patches and embed them with a convolution
+- show that attention without position information ignores the order of the tokens
+- build attention, a transformer block, and a vision transformer in PyTorch, and count their parameters
+- train a vision transformer with the same loaders and split as a CNN, and compare the two over several runs
+- visualize attention, and check what the maps do and do not show
+:::
+
+## Patches
+
+Load the chips and cut one into patches.
+
+```{python}
+import copy
+import json
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import rasterio
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+from torch.utils.data import Dataset, DataLoader
+
+LOCAL = Path("../data")
+URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
+BASE = LOCAL if LOCAL.exists() else URL
+
+WORK = Path("az_blockgroups")          # the folder for your own files
+SAVED = f"{BASE}/az_blockgroups"       # the same files, already made
+
+def find(name):
+    """Your own copy of a file if you made it, otherwise the saved one."""
+    return str(WORK / name) if (WORK / name).exists() else f"{SAVED}/{name}"
+
+def read_json(name):
+    where = find(name)
+    if where.startswith("http"):
+        with urllib.request.urlopen(where) as reply:
+            return json.load(reply)
+    return json.load(open(where))
+
+blocks = pd.read_csv(find("blockgroups.csv"), dtype={"geoid": str})
+ids = sorted(Path(p).stem for p in read_json("imagery/az_bg_ys.json"))
+sample = blocks.set_index("geoid").loc[ids].reset_index()
+X = np.stack([rasterio.open(find(f"imagery/chips/{g}.tif")).read() for g in ids])
+print(X.shape)
+```
+```{python}
+def patchify(x, p):
+    """Cut a batch of images (batch, bands, rows, columns) into flattened patches (batch, patches, bands * p * p)."""
+    b, c, h, w = x.shape
+    x = x.reshape(b, c, h // p, p, w // p, p).permute(0, 2, 4, 1, 3, 5)
+    return x.reshape(b, (h // p) * (w // p), c * p * p)
+
+chip = torch.from_numpy(X[:1].astype("float32"))
+for p in [32, 16, 8, 4]:
+    tokens = patchify(chip, p)
+    n = tokens.shape[1]
+    print(f"patch {p:>2} x {p:<2} -> {n:>4} patches of {tokens.shape[2]:>4} numbers, attention matrix {n} x {n} = {n * n:>9,} entries")
+```
+Halving the patch size quadruples the tokens and multiplies the attention matrix by sixteen, as the lecture page explained. For the chips here, a patch of 16 pixels gives 64 tokens, which is cheap.
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(9, 4.4), gridspec_kw={"width_ratios": [1, 1]})
+rgb = np.clip(X[0, :3].transpose(1, 2, 0).astype("float32") / 3000, 0, 1)
+axes[0].imshow(rgb)
+for k in range(0, 129, 16):
+    axes[0].axhline(k - 0.5, color="white", lw=0.8)
+    axes[0].axvline(k - 0.5, color="white", lw=0.8)
+axes[0].add_patch(plt.Rectangle((47.5, 31.5), 16, 16, fill=False, ec="#d9534f", lw=2.5))
+axes[0].set_title("A chip cut into 64 patches"); axes[0].axis("off")
+axes[1].imshow(rgb[32:48, 48:64], interpolation="nearest")
+axes[1].set_title("One patch, 16 x 16 pixels,\nflattened to 1,024 numbers"); axes[1].axis("off")
+plt.tight_layout()
+```
+
+## Patch embedding
+
+One linear layer applied to every patch turns the 1,024 numbers into a vector of 64 learned features, a token. This step is a convolution with a 16 by 16 filter and a stride of 16, which computes the same thing as flattening each patch and applying a linear layer. The cell below checks that the two agree.
+
+```{python}
+torch.manual_seed(0)
+linear = nn.Linear(4 * 16 * 16, 64)
+conv = nn.Conv2d(4, 64, kernel_size=16, stride=16)
+conv.weight.data = linear.weight.data.reshape(64, 4, 16, 16)
+conv.bias.data = linear.bias.data
+
+x = torch.randn(2, 4, 128, 128)
+a = linear(patchify(x, 16))                       # (2, 64 patches, 64 features)
+b = conv(x).flatten(2).transpose(1, 2)            # the same thing from the convolution
+print(a.shape, "| largest difference between the two:", float((a - b).abs().max().detach()))
+```
+
+## Position
+
+Attention treats its input as a set. The cell below defines multi-head self-attention, which the lecture page described, and shows that shuffling the tokens only shuffles the output.
+
+```{python}
+class Attention(nn.Module):
+    """Multi-head self-attention."""
+    def __init__(self, dim, heads):
+        super().__init__()
+        self.heads = heads
+        self.qkv = nn.Linear(dim, 3 * dim)       # one layer makes the queries, keys and values
+        self.out = nn.Linear(dim, dim)
+
+    def forward(self, x):
+        b, n, d = x.shape
+        q, k, v = self.qkv(x).reshape(b, n, 3, self.heads, d // self.heads).permute(2, 0, 3, 1, 4)
+        weights = (q @ k.transpose(-2, -1) / (d // self.heads) ** 0.5).softmax(dim=-1)    # (batch, heads, n, n)
+        self.last = weights                         # kept so that we can look at it later
+        return self.out((weights @ v).transpose(1, 2).reshape(b, n, d))
+
+torch.manual_seed(0)
+attn = Attention(64, 4)
+tokens = torch.randn(1, 10, 64)
+order = torch.randperm(10)
+same = torch.allclose(attn(tokens)[:, order], attn(tokens[:, order]), atol=1e-5)
+print("shuffling the tokens only shuffles the output:", same)
+```
+
+The output of each token is the same wherever it sits, so the network cannot tell that one patch is above another. A learned **position embedding**, one vector for each of the 64 positions, is added to each token to fix this.
+
+## Building the network
+
+The cell below assembles a transformer block and then the whole network, following the diagrams on the lecture page. It adds a class token, and the vector of that token after the last block is passed to the final linear layer.
+
+```{python}
+class Block(nn.Module):
+    def __init__(self, dim, heads, dropout):
+        super().__init__()
+        self.norm1, self.attn, self.norm2 = nn.LayerNorm(dim), Attention(dim, heads), nn.LayerNorm(dim)
+        self.mlp = nn.Sequential(nn.Linear(dim, 2 * dim), nn.GELU(), nn.Dropout(dropout), nn.Linear(2 * dim, dim))
+
+    def forward(self, x):
+        x = x + self.attn(self.norm1(x))
+        return x + self.mlp(self.norm2(x))
+
+class ViT(nn.Module):
+    def __init__(self, bands=4, size=128, patch=16, dim=64, depth=4, heads=4, dropout=0.1):
+        super().__init__()
+        n = (size // patch) ** 2
+        self.embed = nn.Conv2d(bands, dim, kernel_size=patch, stride=patch)
+        self.cls = nn.Parameter(torch.zeros(1, 1, dim))
+        self.pos = nn.Parameter(torch.randn(1, n + 1, dim) * 0.02)
+        self.blocks = nn.Sequential(*[Block(dim, heads, dropout) for _ in range(depth)])
+        self.norm = nn.LayerNorm(dim)
+        self.head = nn.Linear(dim, 1)
+
+    def forward(self, x):
+        t = self.embed(x).flatten(2).transpose(1, 2)                  # (batch, 64, dim)
+        t = torch.cat([self.cls.expand(len(t), -1, -1), t], dim=1) + self.pos
+        return self.head(self.norm(self.blocks(t))[:, 0])             # read the class token
+
+vit = ViT()
+x = torch.zeros(2, 4, 128, 128)
+print("tokens after the embedding:", tuple(vit.embed(x).flatten(2).transpose(1, 2).shape), "plus one class token")
+print("output shape:", tuple(vit(x).shape))
+pd.Series({
+    "patch embedding": sum(p.numel() for p in vit.embed.parameters()),
+    "class token and positions": vit.cls.numel() + vit.pos.numel(),
+    "four blocks": sum(p.numel() for p in vit.blocks.parameters()),
+    "final norm and linear": sum(p.numel() for p in list(vit.norm.parameters()) + list(vit.head.parameters())),
+    "total": sum(p.numel() for p in vit.parameters()),
+}, name="parameters")
+```
+
+The network has 203,905 parameters, more than three times the 60,721 of the CNN in 4.3.2.2. Two thirds of them, 133,888, are in the four blocks, 33,472 in each. The patch embedding holds 65,600, which is 1,024 weights for each of 64 features and 64 biases. The class token and the table of position embeddings hold 4,224, which is 65 positions of 64 numbers and the class token. The final layers hold 193. Attention itself has no weights for the comparison of tokens. The weights are in the layers that make the queries, keys and values.
+
+::: {.callout-tip title="Try it"}
+Change `patch=16` to `patch=8` and run the cell again. How many tokens are there now, and what happens to the number of parameters in the position table and in the blocks? Why does the count in the blocks not change?
+:::
+
+## Data and loaders
+
+The loaders are those of 4.3.2.2, and the reasoning is the same. The bands and the labels are scaled with the training chips only, the training chips are augmented with flips and rotations of 90 degrees, and the validation and test chips are left as they are. The split is the one from 4.2.1, by 0.25 degree block, so a test chip is never next to a training chip. The code is repeated here so that the page runs on its own.
+
+```{python}
+is_train = (sample.split == "train").to_numpy()
+Xn = ((X - X[is_train].mean(axis=(0, 2, 3), keepdims=True)) / X[is_train].std(axis=(0, 2, 3), keepdims=True)).astype("float32")
+
+def standardize(target):
+    y = sample[target].to_numpy().astype("float32")
+    return (y - y[is_train].mean()) / y[is_train].std()
+
+def augment(x):
+    if torch.rand(1) < 0.5:
+        x = x.flip(2)
+    return torch.rot90(x, int(torch.randint(0, 4, (1,))), dims=(1, 2))
+
+class ChipDataset(Dataset):
+    def __init__(self, rows, target, augment_chips=False):
+        self.x, self.y, self.augment_chips = Xn[rows], standardize(target)[rows], augment_chips
+    def __len__(self):
+        return len(self.y)
+    def __getitem__(self, i):
+        x = torch.from_numpy(self.x[i])
+        return (augment(x) if self.augment_chips else x), torch.tensor(self.y[i])
+
+def loaders(target, batch_size=12):
+    rows = {s: np.where(sample.split == s)[0] for s in ["train", "val", "test"]}
+    return (DataLoader(ChipDataset(rows["train"], target, True), batch_size=batch_size, shuffle=True),
+            DataLoader(ChipDataset(rows["val"], target), batch_size=64),
+            DataLoader(ChipDataset(rows["test"], target), batch_size=64))
+
+xb, yb = next(iter(loaders("log_inc")[0]))
+print("one batch:", tuple(xb.shape), "| split:", sample.split.value_counts().to_dict())
+```
+
+Three things differ from a CNN. The patch size has to divide the chip size, so a chip of 128 pixels works with patches of 16 or 8 but not with 20. The position table is fixed in length, so every chip has to be the same size, or the table has to be resized. The number of bands is a setting of the patch embedding, `bands=4` in the code above, so a transformer takes four bands as easily as three. That matters because pretrained transformers are usually built for three-band photographs, and 4.4.2 shows how to deal with it.
+
+## Training and evaluation
+
+The training loop is the one from 4.3.2 with the model passed in as a function, so that the same code trains a CNN and a transformer. The optimizer is AdamW with a learning rate of 0.001, and the weights with the best validation loss are kept. The weight decay is larger than for the CNN, which is common for transformers. The CNN is the network from 4.3.2, with the same four blocks and a global average pooling layer.
+
+```{python}
+def make_cnn():
+    def block(c_in, c_out):
+        return nn.Sequential(nn.Conv2d(c_in, c_out, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2))
+    return nn.Sequential(block(4, 16), block(16, 32), block(32, 64), block(64, 64),
+                         nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.3), nn.Linear(64, 1))
+
+def evaluate(model, dl):
+    model.eval()
+    preds, labels = [], []
+    with torch.no_grad():
+        for xb, yb in dl:
+            preds.append(model(xb).squeeze(1))
+            labels.append(yb)
+    return torch.cat(preds).numpy(), torch.cat(labels).numpy()
+
+def r2(pred, truth):
+    return 1 - ((pred - truth) ** 2).sum() / ((truth - truth.mean()) ** 2).sum()
+
+def train(make_model, target, seed, epochs=60, lr=1e-3, weight_decay=1e-3):
+    torch.manual_seed(seed)
+    train_dl, val_dl, test_dl = loaders(target)
+    model = make_model()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    history, best = [], (np.inf, None)
+    for epoch in range(epochs):
+        model.train()
+        total = 0.0
+        for xb, yb in train_dl:
+            optimizer.zero_grad()
+            loss = ((model(xb).squeeze(1) - yb) ** 2).mean()
+            loss.backward()
+            optimizer.step()
+            total += loss.item() * len(yb)
+        p, t = evaluate(model, val_dl)
+        history.append((total / len(train_dl.dataset), float(((p - t) ** 2).mean())))
+        if history[-1][1] < best[0]:
+            best = (history[-1][1], copy.deepcopy(model.state_dict()))
+    model.load_state_dict(best[1])
+    p, t = evaluate(model, test_dl)
+    return model, pd.DataFrame(history, columns=["train", "val"]), float(r2(p, t))
+
+runs = {}
+for name, make_model, wd in [("CNN", make_cnn, 1e-3), ("ViT", ViT, 1e-2)]:
+    for target in ["log_inc", "log_dens"]:
+        for seed in range(5):
+            runs[name, target, seed] = train(make_model, target, seed, weight_decay=wd)
+
+rows = []
+for target in ["log_inc", "log_dens"]:
+    for name in ["CNN", "ViT"]:
+        s = [runs[name, target, seed][2] for seed in range(5)]
+        rows.append(dict(label=target, model=name, mean_r2=np.mean(s), min_r2=np.min(s), max_r2=np.max(s)))
+pd.DataFrame(rows).set_index(["label", "model"]).round(2)
+```
+
+The CNN rows reproduce the numbers in 4.3.2, since the code is the same. The transformer is better on income and worse on density. On income its mean R² is 0.30 against 0.08 for the CNN, and also above the ridge regression's 0.06 in 4.3.2. On density its mean is −0.13 against 0.21 for the CNN, and its best run, 0.04, is below the CNN's worst, 0.11. The order flips between the two labels, so neither design is better on these chips overall. One guess is that income depends more on the layout of a neighborhood, such as the curve of streets and the size of lots, which attention over the whole chip can use, and that density depends more on the local texture of roofs, which convolution finds easily. The data here cannot test that guess.
+
+### Learning curves
+
+Plot the loss on the training and validation chips for the first run of each model, on the income label.
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+for ax, name in zip(axes, ["CNN", "ViT"]):
+    history = runs[name, "log_inc", 0][1]
+    ax.plot(history.train, label="training", color="#5b4fc4")
+    ax.plot(history.val, label="validation", color="#d9534f")
+    ax.set(title=f"{name}, log income", xlabel="Epoch")
+axes[0].set_ylabel("Mean squared error, standardized label")
+axes[0].legend()
+plt.tight_layout()
+```
+
+The two networks fit the training chips very differently. The CNN's training loss falls to about 0.57, and the transformer's falls to about 0.03, so it has memorized the 60 chips. The validation loss does not benefit. It stays between about 0.9 and 1.5 for both networks and is no lower at the end than at the start. The extra capacity of the transformer went into remembering the training chips. This is the usual picture of a model with few built-in assumptions on little data. Dropout, weight decay and augmentation slow it down and do not stop it.
+
+### What to conclude
+
+The comparison does not rank the two designs. Each is better on one label, the runs of one design differ from each other by 0.1 to 0.3, and the test set holds 22 chips. What the experiment does show is smaller and still useful. A small transformer trained from scratch on 60 chips is not hopeless, since it matches or beats the CNN on one label. It memorizes its training data much faster, and its validation curve gives no warning of which label it will do well on. Before saying that transformers suit one kind of target and CNNs another, repeat the comparison on more chips from more blocks. The larger lesson is that the usual way to use a transformer on a small dataset is to start from a network that was already trained on millions of images, which is the subject of 4.4.2 and 4.4.3.
+
+::: {.callout-tip title="Try it"}
+Train the transformer with `patch=8` and with `depth=2` for the density label over five seeds. Which change helps, and is the gain larger than the spread between seeds?
+:::
+
+## Explaining a transformer
+
+Attention gives a picture for free. The weights of the class token tell how much it listens to each patch, and the weights can be drawn on the chip. In the last block, take the row of the attention matrix that belongs to the class token, drop its entry for itself, average over the four heads, and lay the 64 remaining numbers out as the 8 by 8 grid of patches.
+
+```{python}
+def class_attention(model, x):
+    """Attention from the class token to each patch in the last block, averaged over heads, as an 8 x 8 grid."""
+    model.eval()
+    with torch.no_grad():
+        model(x)
+    w = model.blocks[-1].attn.last[:, :, 0, 1:].mean(dim=1)        # (batch, 64)
+    return w.reshape(len(x), 8, 8)
+
+vit_inc = runs["ViT", "log_inc", 0][0]
+test_rows = np.where((sample.split == "test").to_numpy())[0]
+pred, truth = evaluate(vit_inc, loaders("log_inc")[2])
+order = np.argsort(pred)
+picks = [order[0], order[len(order) // 2], order[-1]]
+
+fig, axes = plt.subplots(2, 3, figsize=(9, 6))
+for col, j in enumerate(picks):
+    i = test_rows[j]
+    rgb = np.clip(X[i, :3].transpose(1, 2, 0).astype("float32") / 3000, 0, 1)
+    att = class_attention(vit_inc, torch.from_numpy(Xn[i:i + 1]))[0]
+    axes[0, col].imshow(rgb)
+    axes[0, col].set_title(f"predicted {pred[j]:.2f}, observed {truth[j]:.2f}", fontsize=9)
+    axes[1, col].imshow(rgb)
+    axes[1, col].imshow(att, extent=(0, 128, 128, 0), cmap="jet", alpha=0.5, interpolation="bilinear")
+    axes[0, col].axis("off"); axes[1, col].axis("off")
+axes[0, 0].set_ylabel("Chip"); axes[1, 0].set_ylabel("Attention")
+plt.tight_layout()
+```
+
+The color scale is set for each chip, so the colors show which patches get more or less attention within that chip, and not how large the weights are. The maps are smooth because the 8 by 8 grid is stretched to the size of the chip. For the third chip, a subdivision on bare desert, the highest weights are on the subdivision and the road beside it, and the lowest are on the open ground at the right, which is a sensible place for a model of income to look. The other two chips have more scattered maps that are harder to tie to features such as parks or large roofs. For the two chips with the most extreme observed values, −1.97 and 1.53, the predictions of −0.72 and 0.29 are much closer to zero. This is the compression toward the middle that the CNN showed in 4.3.2.
+
+### Checks on the attention map
+
+Attention weights are not a measure of how much a patch affected the prediction. A patch can get a high weight and carry a value that changes little, and a patch with a low weight can still matter through the other layers [@jain2019]. The map from one layer is also only part of what happens, since the earlier layers have already mixed the tokens. Two simple checks show how much a map can be trusted. The first is whether the maps depend on the chip. If the transformer attended to the same patches on every chip, the map would reflect the learned position embedding and not the image. The second is whether the trained maps differ from those of a network with random weights.
+
+```{python}
+x_test = torch.from_numpy(Xn[test_rows])
+maps = class_attention(vit_inc, x_test).reshape(len(test_rows), -1).numpy()
+corr = np.corrcoef(maps)
+print("mean correlation between the maps of different test chips:", round(corr[np.triu_indices(len(maps), 1)].mean(), 2))
+
+torch.manual_seed(123)
+random_vit = ViT()
+random_maps = class_attention(random_vit, x_test).reshape(len(test_rows), -1).numpy()
+same = [np.corrcoef(a, b)[0, 1] for a, b in zip(maps, random_maps)]
+print("mean correlation between trained and random-weight maps, same chip:", round(float(np.mean(same)), 2))
+print("share of attention in the most-attended patch, trained vs random:", round(float(maps.max(axis=1).mean()), 3), "vs", round(float(random_maps.max(axis=1).mean()), 3), "| uniform would be", round(1 / 64, 3))
+```
+
+The correlation between the maps of different chips is −0.01, so the maps depend on the chip and are not a copy of the position embedding. The correlation between the trained and the random network on the same chip is 0.09, so the trained maps differ from those of random weights. The third line is the caution. The most-attended patch gets on average 0.018 of the attention, against 0.016 if the 64 patches were treated equally, and 0.020 for the network with random weights. The class token spreads its attention almost evenly, and the colors in the figure stretch small differences. Attention in the last layer of this small network is a weak guide to what drove the prediction, and a trained network that looks no more peaked than a random one should make you careful about reading the picture.
+
+::: {.callout-tip title="Try it"}
+Plot the four heads of the last block for one chip, from `model.blocks[-1].attn.last[0, h, 0, 1:]` with `h` from 0 to 3. Do the heads look at the same patches? What would it mean if they did?
+:::
+
+::: {.callout-warning title="What could go wrong"}
+A transformer trained from scratch on a small dataset is easy to misjudge. Its score can be higher or lower than a CNN's by chance, as the table shows, and a comparison on 22 test chips does not say which design is better. Its attention maps look like explanations and are not. The fixed patch grid cuts objects in arbitrary places and ties the network to one chip size. Finally, the cost of attention grows quickly with image size, so a model that works on chips of 128 pixels can be impractical on scenes.
+:::
+
+## Summary
+
+- A vision transformer is built from a patch embedding, position embeddings, and blocks of attention and MLPs. Every part of the network can be written in a few lines of PyTorch.
+- The network here has 203,905 parameters, about three times as many as the CNN, and most of them are in the blocks.
+- On 60 training chips neither the transformer nor the CNN wins reliably. Report the spread over several runs.
+- The transformer memorizes the training chips much faster than the CNN, and its validation curve gives no warning about which label it will do well on.
+- Attention maps show where the class token looked and not why the network made its prediction. Check them against a random network and across chips.
+
+Next, [4.4.2](4.4.2-self-supervised-pretraining.qmd) covers how transformers are pretrained on unlabeled imagery.

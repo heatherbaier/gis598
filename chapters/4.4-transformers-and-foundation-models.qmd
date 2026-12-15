@@ -1,0 +1,18 @@
+---
+title: "4.4 Transformers and foundation models"
+---
+
+CNNs are the standard architecture for the tasks in 4.3. This chapter covers the second family of models in computer vision, transformers, and the large pretrained models that are built from them. Most people do not train these models from scratch. They choose a pretrained model and decide how to use it, so the chapter moves from the architecture to how such models are trained and then to how they are used.
+
+Each section has a lecture page that is read before class and a lab page that is worked in class, as in 4.3.
+
+## Sections
+
+| Section | Idea | Lecture | Lab |
+|---|---|---|---|
+| 4.4.1 Attention and vision transformers | A model can relate every part of an image to every other part | [Attention, tokens, blocks, comparison with CNNs](4.4.1-attention-and-vision-transformers.qmd) | [A vision transformer on satellite chips](4.4.1-lab-vision-transformers.qmd) |
+| 4.4.2 Self-supervised pretraining | A model can learn from unlabeled imagery | Masked autoencoding, contrastive learning, scale | In preparation |
+| 4.4.3 Foundation models and embeddings | One pretrained model serves many tasks | What they are, how to use and choose one | In preparation |
+| 4.4.4 Multimodal and location models | Images, text, and locations can share one embedding space | CLIP-style alignment, location encoders, promptable models | In preparation |
+
+The embedding, the vector that a model produces for an image, is the thread through the chapter. 4.4.1 builds the model that produces it, 4.4.2 trains it without labels, 4.4.3 reuses it for new tasks, and 4.4.4 aligns it with text and location.

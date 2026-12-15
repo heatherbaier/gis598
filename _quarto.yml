@@ -51,7 +51,9 @@ book:
         - chapters/4.3.1-lab-cnn-architectures.qmd
         - chapters/4.3.2-cnn-classification-and-regression.qmd
         - chapters/4.3.2-lab-cnn-classification-regression.qmd
-        - chapters/4.4-vision-transformers.qmd
+        - chapters/4.4-transformers-and-foundation-models.qmd
+        - chapters/4.4.1-attention-and-vision-transformers.qmd
+        - chapters/4.4.1-lab-vision-transformers.qmd
     - part: "5 Graph neural networks"
       chapters:
         - chapters/5.1-graph-basics.qmd
