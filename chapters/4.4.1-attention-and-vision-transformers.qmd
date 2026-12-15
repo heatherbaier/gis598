@@ -5,34 +5,110 @@ jupyter: python3
 
 <!--
   LECTURE PAGE. Students read this before class. The lab is 4.4.1 Lab, which builds and trains a small vision transformer.
+  Two explorers are embedded: vit-patches (cutting an image into patches, tokens, and position) and vit-attention (what attention computes).
+  Both are built by scripts/build_vit_assets.py from scripts/templates.
+  Written for students who have not seen a transformer. Every term is defined where it first appears.
 -->
 
-A **transformer** is a neural network that relates every part of its input to every other part through a mechanism called **attention**. Transformers were designed for text [@vaswani2017] and now drive most large language models. A **vision transformer** (ViT) applies the same design to images by cutting an image into patches and treating the patches the way a language model treats words [@dosovitskiy2021]. This page explains how attention works, how a vision transformer is put together, and how it differs from a CNN. The lab is [4.4.1 Lab](4.4.1-lab-vision-transformers.qmd).
+The convolutional networks in 4.3 were the standard tool for imagery for about a decade. Since 2020, a second design has become just as important, the **transformer**. Almost every large model in the rest of this chapter is a transformer, including the models that are pretrained on millions of satellite images. This page explains what a transformer is and how one reads an image, one step at a time, with two interactive explorers and a small amount of code. The lab that follows is [4.4.1 Lab](4.4.1-lab-vision-transformers.qmd).
 
 ::: {.callout-note title="Learning objectives"}
 By the end of this page you should be able to
 
-- explain what self-attention computes, and what queries, keys, and values are
-- describe how an image is cut into patches, embedded, and passed through transformer blocks
+- say what a transformer is and what problem attention solves
+- describe the five steps that turn an image into a prediction in a vision transformer
+- explain how an image is cut into patches and why each patch becomes a token
+- explain why position information has to be added
+- describe what self-attention computes, in terms of queries, keys, values, and weights
 - compute the number of tokens and the size of the attention matrix for a given patch size
-- explain why a vision transformer needs position information
 - compare a CNN and a vision transformer on assumptions, data requirements, and cost
 - say how transformers are used as backbones for segmentation and detection
 :::
 
-## Assumptions in CNNs and transformers
+## What a transformer is
 
-A convolutional layer looks at a small neighborhood, and it takes many layers before a pixel can be related to a pixel far away. That design builds in two assumptions. Nearby pixels belong together, and a pattern means the same thing wherever it appears. Both suit images, and they are the reason a CNN can learn from a modest amount of data.
+A **transformer** is a neural network that handles its input as a list of pieces and lets every piece collect information from every other piece. The mechanism that does this is called **attention**. Everything else in the network is built around it.
 
-A transformer builds in much less. In its first layer, every patch of the image can look at every other patch, near or far, and the network learns which patches matter to which. A patch that holds a road can be related to a patch that holds a distant building in one step. The cost of this freedom is that the network has to learn from data what a CNN is given by its design, so transformers usually need more data. They are most successful when they are trained on very large collections of images and then adapted to a task, which is the subject of the rest of this chapter.
+### Origin in language
 
-## Tokens
+Transformers were designed to process text [@vaswani2017]. A sentence is a list of words, and the meaning of a word depends on the others. In "She sat on the bank of the river" and "She deposited the check at the bank", the word *bank* is the same, and its meaning comes from the words around it. A model that reads a sentence has to let each word look at the other words and decide which ones matter. Attention does this. The word *bank* gives more weight to *river* in the first sentence and to *deposited* and *check* in the second.
 
-A transformer reads a sequence of vectors called **tokens**. For text, a token is a word or a piece of a word. For an image, a token is a patch.
+Earlier models read text one word at a time, in order. A transformer reads all of the words at once, and every word can look at every other word in a single step. This made transformers faster to train on large amounts of text, and it is the design behind modern large language models.
 
-### Patches
+### The same idea for images
 
-Cut the image into square **patches** and flatten each patch into a vector. A chip of 4 bands and 128 by 128 pixels cut into patches of 16 by 16 pixels gives an 8 by 8 grid of 64 patches, and each patch holds 4 × 16 × 16 = 1,024 numbers.
+Pixels have the same property. A gray patch of image is a road, a roof, or a parking lot, depending on what is around it. A patch of green is a park next to a street and a field next to an irrigation canal. To label a piece of an image correctly, a model has to look at its context. A vision transformer applies the language design to images by cutting the image into patches and treating the patches the way a language model treats words [@dosovitskiy2021].
+
+Geographers already have a tool with the same purpose. A **spatial weights matrix**, used in spatial statistics, says how much each place should be influenced by each other place, usually based on distance, following Tobler's first law that near things are more related than distant things [@tobler1970]. Attention builds a matrix of the same kind for the patches of an image. The difference is that the weights are not set by distance. They are computed from the content of the image, and the network learns how to compute them.
+
+### Why it matters for GeoAI
+
+The pretrained models that are now common in Earth observation are mostly transformers. Understanding the architecture is the first step to understanding how those models are trained, what they can and cannot do, and how to use them. The next three sections of this chapter build on this page.
+
+## Architecture overview
+
+A vision transformer turns an image into a prediction in five steps.
+
+```{=html}
+<div class="wf">
+<svg viewBox="0 0 780 250" role="img" aria-label="Overview of a vision transformer in five steps. Step 1 cuts the image into patches. Step 2 turns each patch into a token. Step 3 adds position information to each token. Step 4 passes the tokens through a stack of transformer blocks, each made of attention and an MLP. Step 5 reads out a prediction from the tokens.">
+  <defs>
+    <marker id="ov-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"/>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#ov-head)" d="M146,90 L168,90"/>
+  <path class="arr" marker-end="url(#ov-head)" d="M296,90 L318,90"/>
+  <path class="arr" marker-end="url(#ov-head)" d="M446,90 L468,90"/>
+  <path class="arr" marker-end="url(#ov-head)" d="M606,90 L628,90"/>
+  <rect x="6" y="50" width="140" height="80" rx="8"/>
+  <rect class="set" x="168" y="50" width="128" height="80" rx="8"/>
+  <rect class="set" x="318" y="50" width="128" height="80" rx="8"/>
+  <rect class="set" x="468" y="50" width="138" height="80" rx="8"/>
+  <rect class="touch" x="628" y="50" width="146" height="80" rx="8"/>
+  <text class="small" x="76" y="30">Input</text>
+  <text class="small" x="232" y="30">Step 1</text>
+  <text class="small" x="382" y="30">Step 2 and 3</text>
+  <text class="small" x="537" y="30">Step 4</text>
+  <text class="small" x="701" y="30">Step 5</text>
+  <text x="76" y="86">Image</text><text class="small" x="76" y="106">one chip</text>
+  <text x="232" y="86">Patches</text><text class="small" x="232" y="106">cut into a grid</text>
+  <text x="382" y="86">Tokens</text><text class="small" x="382" y="106">embed, add position</text>
+  <text x="537" y="86">Blocks</text><text class="small" x="537" y="106">attention, MLP, repeat</text>
+  <text x="701" y="86">Output</text><text class="small" x="701" y="106">a prediction</text>
+  <text class="small" x="232" y="160">Each patch is a</text>
+  <text class="small" x="232" y="176">small piece</text>
+  <text class="small" x="232" y="192">of the image</text>
+  <text class="small" x="382" y="160">Each patch becomes</text>
+  <text class="small" x="382" y="176">a vector that knows</text>
+  <text class="small" x="382" y="192">where it came from</text>
+  <text class="small" x="537" y="160">Tokens exchange</text>
+  <text class="small" x="537" y="176">information with</text>
+  <text class="small" x="537" y="192">one another</text>
+  <text class="small" x="701" y="160">A number or class</text>
+  <text class="small" x="701" y="176">for the image, or</text>
+  <text class="small" x="701" y="192">one per patch</text>
+</svg>
+</div>
+```
+
+1. **Cut the image into patches.** The image is divided into a grid of equal squares.
+2. **Embed each patch.** Each patch is turned into a vector of numbers, called a token.
+3. **Add position.** Each token receives information about where its patch came from.
+4. **Apply blocks.** The tokens pass through a stack of transformer blocks. Each block has an attention layer, in which every token gathers information from the others, and a small network that processes each token separately.
+5. **Read out a prediction.** One token, or the average of the tokens, is passed to a final layer that gives the prediction.
+
+The sections below take the steps in order. Two explorers let you try the first four steps on real chips from 4.2.1. After the steps, a second diagram shows the same network with the shapes of the data at each stage.
+
+## Step 1. Patches
+
+A transformer reads a list, so the first step turns the image into one. The image is cut into square **patches**, and each patch is flattened into a single row of numbers. A chip with 4 bands and 128 by 128 pixels, cut into patches of 16 by 16 pixels, gives a grid of 8 by 8, which is 64 patches. Each patch holds 4 × 16 × 16 = 1,024 numbers.
+
+The explorer below cuts three of the chips from 4.2.1. Choose a patch size, move the pointer over the chip, and watch the numbers change.
+
+{{< explorer vit-patches title="Patch explorer" height="1150" >}}
+
+The patch size is a trade between detail and cost. Smaller patches keep more detail and give more tokens. The cell below shows the numbers for one chip.
 
 ```{python}
 import torch
@@ -49,23 +125,48 @@ for p in [32, 16, 8, 4]:
     print(f"patch {p:>2} x {p:<2} -> {n:>4} tokens, attention matrix {n} x {n} = {n * n:>9,} entries")
 ```
 
-The patch size is a trade. Smaller patches keep more detail and give more tokens. Attention compares every token with every other, so the size of the attention matrix grows with the square of the number of tokens. Halving the patch size quadruples the tokens and multiplies the attention matrix by sixteen. A large image of 1,024 pixels at a patch size of 16 gives 4,096 tokens and an attention matrix of 16.8 million entries for every head in every layer, which is why large images are usually cut into smaller windows first, as in 4.2.
+The last number in each line is the cost of attention. Attention compares every token with every other token, so the size of the attention matrix grows with the square of the number of tokens. Halving the patch size quadruples the tokens and multiplies the attention matrix by sixteen. A large image of 1,024 pixels at a patch size of 16 gives 4,096 tokens and an attention matrix of 16.8 million entries for every head in every layer, which is why large images are usually cut into smaller windows first, as in 4.2.
 
-### Embedding
+## Step 2. Tokens
 
-A patch of 1,024 raw numbers is a poor input for a network. A linear layer applied to every patch turns the numbers into a shorter vector of learned features, which is the token. The length of the token is the width of the network. The same weights are used for every patch, as a convolution reuses its filter. In fact this step is a convolution with a filter the size of the patch and a stride equal to the patch size, and libraries compute it that way because it is faster.
+A patch of 1,024 raw numbers is a poor input for a network, since neighboring pixels in a patch are highly correlated and the numbers are in the order of the pixels. A single linear layer is applied to every patch. It multiplies the 1,024 numbers by a matrix of learned weights and gives a shorter vector, for example 64 numbers. This vector is the **token**, and its length is the **width** of the network. The same weights are used for every patch, as a convolution reuses its filter.
 
-### Position
+This step is a convolution in disguise. A convolution with a filter the size of a patch and a stride equal to the patch size applies one set of weights to each patch and nothing else, and libraries compute the embedding that way because it is faster. The lab checks that the two give the same numbers.
 
-Attention looks at the content of the tokens and has no sense of where a token sits in the image. It would give the same answer if the patches were shuffled. To give the network that information, a **position embedding**, a vector of numbers for each patch location, is added to each token. The vectors are learned along with the other weights. Because the position embedding is a table with one row for each patch location, a network trained on chips of 128 pixels expects 64 patches, and a larger image needs the table to be resized.
+The word **embedding** appears throughout this chapter. An embedding is a vector that represents something, here a patch, in a form that a network can work with. Patches that look alike should end up with vectors that are close together, and the network learns the weights that make this happen.
 
-## Self-attention
+## Step 3. Position
 
-**Self-attention** lets each token collect information from the other tokens. It works in three steps for every token.
+The attention mechanism, described next, looks only at the content of the tokens. It has no sense of where a token came from, so it would give the same answer if the patches were shuffled. The bottom panel of the explorer shows the problem. The shuffled picture is not an image of anything, and a transformer without position information cannot tell the two pictures apart, because both contain the same set of patches.
 
-1. The token is turned into three vectors by three learned linear layers. The **query** says what this token is looking for. The **key** says what this token offers. The **value** is the information that it passes on.
-2. The query of the token is compared with the key of every token by a dot product. The scores are scaled by the square root of the vector length and turned into weights that add to one with the softmax function from 3.4.
-3. The new token is the sum of all the values, each multiplied by its weight.
+To fix this, a **position embedding** is added to each token. It is a vector of the same length as the token, with a separate vector for each of the 64 positions. The position vectors are learned along with the other weights, so the network decides what to encode about a position. After the addition, two patches that look the same but sit in different places have different tokens.
+
+Because the position embeddings form a table with one row for each patch location, a network trained on chips of 128 pixels expects exactly 64 patches. A chip of a different size needs the table to be resized, which is one of the practical limits of the design.
+
+## Step 4. Self-attention
+
+**Self-attention** is the mechanism at the center of the network. It lets each token collect information from all of the tokens, including itself, and it makes the amount that it takes from each one depend on the content of both.
+
+### Intuition
+
+Take one token, the one for a patch of gray. To decide what the patch is, it helps to look at other patches. The token asks a question, something like "who around here is relevant to me?". Every token has an answer, something like "this is what I contain". Attention compares the question of one token with the answer of every token, and a good match means high relevance. The token then builds a new version of itself as a blend of all of the tokens, weighted by relevance. A gray patch that is surrounded by rows of small roofs ends up with a token that is mixed with the roofs, which helps the network to see that it is a street.
+
+### Queries, keys, and values
+
+Each token is turned into three different vectors by three learned linear layers. A search engine works in a similar way.
+
+- The **query** is what this token is looking for.
+- The **key** is what this token offers to others, the label that a query is matched against.
+- The **value** is the information that this token passes on if it is chosen.
+
+### Computing the weights
+
+The steps for a single token are as follows.
+
+1. Compare the query of the token with the key of every token. The comparison is a dot product, which is large when two vectors point in the same direction. This gives one score for each token.
+2. Divide the scores by the square root of the vector length. This keeps them from becoming too large.
+3. Apply the **softmax** function from 3.4 to the scores. It turns them into **attention weights** that are positive and add to one.
+4. The new token is the sum of the values of all the tokens, each multiplied by its weight.
 
 In symbols, with the queries, keys, and values of all tokens stacked as matrices $Q$, $K$, and $V$, and $d$ the length of a key,
 
@@ -73,24 +174,57 @@ $$
 \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^{\top}}{\sqrt{d}}\right) V .
 $$
 
-The matrix inside the softmax has one row and one column for every token. Its entry in row $i$ and column $j$ says how much token $i$ listens to token $j$. The cell below computes it for four tokens.
+The matrix inside the softmax has one row and one column for every token. Its entry in row $i$ and column $j$ is the weight that token $i$ gives to token $j$, which is the attention weight that the explorer below shows.
+
+### A worked example
+
+The cell below does the calculation by hand for three tokens of two numbers each, so that every step can be seen. To keep the arithmetic simple, the queries, keys, and values are the tokens themselves. A real network computes them with learned layers.
 
 ```{python}
-torch.manual_seed(1)
-x = torch.randn(4, 8)                                   # four tokens of eight numbers
-Wq, Wk, Wv = (torch.randn(8, 8) / 8 ** 0.5 for _ in range(3))
-q, k, v = x @ Wq, x @ Wk, x @ Wv
-weights = (q @ k.T / 8 ** 0.5).softmax(dim=-1)
-print("attention weights, one row for each token:")
-print(weights.round(decimals=2).numpy())
-print("each row adds to", weights.sum(dim=-1).numpy().round(2), "| new tokens:", tuple((weights @ v).shape))
+import numpy as np
+
+tokens = np.array([[1.0, 0.0],      # token A
+                   [0.0, 1.0],      # token B
+                   [1.0, 1.0]])     # token C
+d = tokens.shape[1]
+
+scores = tokens @ tokens.T / np.sqrt(d)                       # query of one token against the key of every token
+weights = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)   # softmax of each row
+new_tokens = weights @ tokens                                 # weighted sum of the values
+
+print("scores (row = the token that asks, column = the token that answers):")
+print(scores.round(2))
+print("attention weights, each row adds to 1:")
+print(weights.round(2))
+print("new tokens:")
+print(new_tokens.round(2))
 ```
 
-A **head** is one set of queries, keys, and values. A layer runs several heads side by side, each on a slice of the token, so that different heads can attend to different things, and then joins their results. The attention weights are computed from the data for every image, which is why a transformer can relate any two patches without a parameter for each pair. The learned weights are in the layers that make the queries, keys, and values.
+Read the first row of the weights. Token A has the same score against itself and against token C, since both have a 1 in the first position, and a lower score against token B, which shares nothing with it. So the new token A is a blend that leans toward A and C and takes less from B. Each token has been rewritten using the others, and the rewrite depends on what the tokens contain.
 
-## The transformer block and the network
+### Attention explorer
 
-A **transformer block** wraps attention with three more parts. A layer normalization rescales each token. An MLP, a small two-layer network applied to each token separately, adds capacity. A residual connection adds the input of each part to its output, the same trick that lets very deep CNNs train [@he2016]. The output of a block has the same shape as its input, so the block can be repeated.
+The explorer below does the same thing on the 8 by 8 patches of a chip. To keep it readable, the queries and keys are simple properties of each patch, its average color, its texture, or its brightness, and each "head" compares a different property. In a trained network the queries and keys are learned vectors, and what they compare is not something that a person chose. Click a patch to make it the query. The shading shows how much attention it gives to every patch, and the colors at the bottom show how the token changes.
+
+{{< explorer vit-attention title="Attention explorer" height="800" >}}
+
+Try the following. Select a patch on a road and compare the heads. Move the Sharpness slider to zero, where every patch gets the same weight and the new token is the average of the whole chip, and to its maximum, where almost all of the weight goes to a few patches. Increase Position to see what happens when closeness is added to the score.
+
+### Heads
+
+A **head** is one set of queries, keys, and values. A layer runs several heads side by side, each on a slice of the token, so that different heads can attend to different things, and then joins their results. The explorer's three heads show the idea. One looks for patches that look alike, one for patches with similar texture, and one for patches that are brighter. A network does not have heads with names like these, since each head learns its own comparison from the data.
+
+### What the network learns
+
+The attention weights are computed from the data, separately for every image. The learned parameters are in the layers that make the queries, keys, and values. This is why a transformer can relate any two patches without a separate parameter for each pair of positions.
+
+## Step 5. The transformer block
+
+Attention is one part of a **transformer block**. The block has three other parts.
+
+- A **layer normalization** rescales the values of each token so that they have a stable range. Training is slow and unstable without it.
+- An **MLP**, a small two-layer network, is applied to each token separately. Attention moves information between tokens, and the MLP processes the information inside each token.
+- A **residual connection** adds the input of each part to its output, the same trick that lets very deep CNNs train [@he2016]. It lets the network keep what a token already knows and add changes to it, instead of rewriting it at every layer.
 
 ```{=html}
 <div class="wf">
@@ -125,7 +259,21 @@ A **transformer block** wraps attention with three more parts. A layer normaliza
 </div>
 ```
 
-A vision transformer adds a **class token**, an extra learned token at the front of the sequence that takes part in attention like the others and has no patch of its own. After the last block, its vector is read as a summary of the whole image and passed to the final layer. An average of all the tokens is a common alternative. The diagram shows the path of a chip through a small vision transformer.
+The output of a block has the same shape as its input, so blocks can be stacked. A network typically has between 4 and 24 blocks. After many blocks, each token has been mixed with the others many times. Early blocks tend to combine nearby patches and later blocks combine information from across the whole image.
+
+## Step 6. The output
+
+After the last block, the network has one token for each patch. What it does with them depends on the task.
+
+- For **one prediction for the whole image**, as in classification or regression, the network needs a single vector. A **class token**, an extra learned token added at the front of the sequence, takes part in attention like the others and has no patch of its own. After the last block, its vector is read as a summary of the whole image. An average of all of the tokens is a common alternative.
+- For **one prediction for each pixel**, as in segmentation, the tokens themselves are used. Each patch token is mapped back to a small piece of the image, and the pieces are assembled into a map.
+- For **boxes**, as in detection, the tokens are decoded into a set of boxes and classes.
+
+A final linear layer turns the vector into the prediction, one number for regression or one score per class for classification.
+
+### The shapes in a small network
+
+The diagram shows the network that the lab builds. Read it from left to right and track the shape of the data, as with a CNN. The shape goes from an image to a table of tokens, and from then on it does not change. Every block takes 65 tokens of 64 numbers, the 64 patches and the class token, and returns the same.
 
 ```{=html}
 <div class="wf">
@@ -156,18 +304,18 @@ A vision transformer adds a **class token**, an extra learned token at the front
 </div>
 ```
 
-Read it from left to right and track the shape, as with a CNN. The shape goes from an image to a table of tokens, and from then on it does not change. Every block takes 65 tokens of 64 numbers and returns the same.
-
 ## Comparison with CNNs
 
 | | CNN | Vision transformer |
 |---|---|---|
-| Built-in assumptions | Locality and the same filter everywhere | Few. Position is added, and relations are learned |
+| Built-in assumptions | Nearby pixels belong together, and the same filter is used everywhere | Few. Position is added, and relations are learned |
 | Data needed | Modest | Large, unless the model is pretrained |
 | Reach of one layer | A small neighborhood | The whole image |
 | Cost as the image grows | Grows with the number of pixels | Grows with the square of the number of tokens |
 | Input size | Any size | A fixed grid, unless the position table is resized |
 | Output | A feature map at each scale | One token for each patch, at a single scale |
+
+A convolutional layer looks at a small neighborhood, and it takes many layers before a pixel can be related to a pixel far away. The two assumptions of a CNN, that nearby pixels belong together and that a pattern means the same thing wherever it appears, suit images and are the reason a CNN can learn from a modest amount of data. A transformer builds in much less, so it has to learn from the data what a CNN is given by its design. The original vision transformer paper found that on mid-sized datasets a ViT scored a few points below a comparable CNN, and that with very large datasets it matched or beat the CNN [@dosovitskiy2021]. This is why pretraining on large collections of images is central to transformers, and it is the subject of 4.4.2.
 
 The choice depends on the data and on the starting point. With a small dataset, limited computing, or a task that depends on fine local detail, a CNN is the safer default. With a large pretrained model, or when context from across the image matters, a transformer is often better. Since most people reuse a pretrained model, the decision usually comes down to which pretrained model is best for the task. 4.4.3 covers how to choose one.
 
@@ -181,19 +329,38 @@ Transformers are used as backbones in the segmentation and detection models of 4
 
 Attention gives a picture for free, since the weights of the class token say how much it listens to each patch. Attention weights are not a measure of how much a patch affected the prediction. A patch can get a high weight and carry a value that changes little, and a patch with a low weight can still matter through the other layers [@jain2019]. The lab applies the same checks as 4.3.2 to the attention maps.
 
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Patch | A square piece of the image |
+| Token | The vector that represents one patch, or the class token |
+| Embedding | A vector that represents something in a form that a network can use |
+| Position embedding | A learned vector added to each token to say where its patch came from |
+| Query, key, value | The three vectors made from each token. A query is matched against keys, and the matching values are passed on |
+| Attention weight | How much one token takes from another. The weights of a token are positive and add to one |
+| Head | One set of queries, keys, and values. A layer runs several |
+| MLP | A small network applied to each token separately |
+| Residual connection | The input of a part is added to its output |
+| Class token | An extra token whose final vector summarizes the image |
+| Block | Attention and an MLP with normalization and residual connections. A network stacks several |
+
 ## Review questions
 
 1. A chip of 256 by 256 pixels is cut into patches of 16 by 16. How many tokens are there, and how many entries does the attention matrix have?
-2. Why does shuffling the patches of an image not change the output of an attention layer without position embeddings?
-3. What does the query of a token represent, and what does the softmax do to the scores?
-4. A network trained on 128 by 128 chips is given a 256 by 256 chip. What breaks, and how can it be fixed?
-5. You have 60 labeled chips and no pretrained model. Would you start with a CNN or a vision transformer, and why?
+2. Why does shuffling the patches of an image not change what an attention layer sees, and how does the network tell the difference?
+3. In the worked example, why does token A give the least weight to token B?
+4. What do the query and the key of a token represent, and what does the softmax do to the scores?
+5. A network trained on 128 by 128 chips is given a 256 by 256 chip. What breaks, and how can it be fixed?
+6. You have 60 labeled chips and no pretrained model. Would you start with a CNN or a vision transformer, and why?
 
 ## Summary
 
-- A vision transformer cuts an image into patches, turns each patch into a token with one linear layer, adds position information, and passes the tokens through blocks of attention and MLPs.
-- Self-attention compares every token with every other token, so its cost grows with the square of the number of tokens. The patch size sets the number of tokens.
+- A transformer lets every part of its input collect information from every other part through attention.
+- A vision transformer cuts an image into patches, turns each patch into a token, adds position information, and passes the tokens through blocks of attention and MLPs. A final layer gives the prediction.
+- Self-attention compares the query of each token with the key of every token, turns the scores into weights with a softmax, and builds a new token as a weighted sum of the values.
 - Attention cannot tell where a token is, so a position embedding is added, and it ties the network to one input size.
+- The cost of attention grows with the square of the number of tokens, and the patch size sets that number.
 - A transformer builds in fewer assumptions than a CNN and usually needs more data. It is most useful when it has been pretrained on a large collection of images.
 - Transformers serve as backbones in segmentation and detection models, with the same heads, losses, and metrics as CNNs.
 - Attention weights show where the class token looked, not why the network made its prediction.

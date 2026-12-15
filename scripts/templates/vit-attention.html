@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention explorer</title>
+<style>
+/*__BASE_CSS__*/
+  .stack > * + * { margin-top: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 6px 12px; font-size: 13px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: inherit; }
+  .chip:hover { background: var(--border); }
+  .chip.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .top .gname { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
+  .desc { margin-top: 10px; font-size: 13px; background: var(--purple-bg); border: 1px solid var(--purple-bd); color: var(--purple-txt); border-radius: 8px; padding: 8px 12px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  canvas.px { image-rendering: pixelated; touch-action: none; cursor: pointer; }
+  .ctl { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--text2); margin-top: 10px; }
+  .ctl output { font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+  table.w { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  table.w td { padding: 3px 4px; border-top: 1px solid var(--border); }
+  table.w td:nth-child(2) { width: 34%; }
+  table.w td:last-child { text-align: right; width: 56px; }
+  .bar { height: 8px; background: var(--purple); border-radius: 4px; }
+  .sw { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--text2); }
+  .sw i { display: inline-block; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border2); }
+</style>
+</head>
+<body>
+<div class="wrap stack">
+  <div class="panel">
+    <div class="top">
+      <div><div class="gname">Chip</div><div class="chips" id="imgpick"></div></div>
+      <div><div class="gname">Attention head</div><div class="chips" id="headpick"></div></div>
+    </div>
+    <div class="desc" id="desc"></div>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-title">Where the selected patch looks</div>
+      <canvas id="cimg" class="px" width="384" height="384" aria-label="A chip cut into 8 by 8 patches. Click a patch to choose the query. The other patches are shaded by how much attention the query gives them."></canvas>
+      <div class="note" style="margin-top:8px">Click a patch. The red outline is the query. The purple shading shows the attention weight on every patch, which includes the query itself.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Weights</div>
+      <div class="ctl">
+        <span>Sharpness</span><input id="sharp" type="range" min="0" max="100" value="45"><output id="sharpv"></output>
+        <span>Position</span><input id="pos" type="range" min="0" max="100" value="0"><output id="posv"></output>
+      </div>
+      <div class="note" style="margin-top:6px">Sharpness is the inverse of the softmax temperature. At 0 the weights are all equal. Position adds a bonus for patches that are close to the query.</div>
+      <div class="panel-title" style="margin-top:14px">Five largest weights</div>
+      <table class="w" id="top"></table>
+      <div class="sw"><i id="old"></i> the patch's own average color <span style="flex:1"></span> <i id="new"></i> the new token, a weighted mix</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMAGES = /*__IMAGES__*/[];
+const G = 8, N = 128, P = 16;
+const HEADS = [
+  { name: "Looks alike", desc: "The score of a patch is high when its average color is close to the query's. In a trained network each head learns what to compare. This head has learned to compare appearance." },
+  { name: "Texture", desc: "The score is high when a patch has about the same amount of variation inside it as the query, so busy patches look at busy patches and smooth patches look at smooth ones." },
+  { name: "Brighter", desc: "The score is high for patches that are brighter than the query. This head ignores what the patch looks like and notices only how bright it is." }
+];
+let img = 0, head = 0, q = [3, 3], feats = [];
+const imgs = IMAGES.map(d => { const i = new Image(); i.src = d.src; return i; });
+const off = document.createElement("canvas"); off.width = N; off.height = N;
+const octx = off.getContext("2d", { willReadFrequently: true });
+const $ = id => document.getElementById(id);
+
+function chips(el, items, get, set) {
+  el.innerHTML = "";
+  items.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (get() === i ? " on" : ""); b.textContent = t;
+    b.onclick = () => { set(i); chips(el, items, get, set); update(); };
+    el.appendChild(b);
+  });
+}
+function computeFeatures() {
+  octx.clearRect(0, 0, N, N); octx.drawImage(imgs[img], 0, 0, N, N);
+  feats = [];
+  for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+    const d = octx.getImageData(c * P, r * P, P, P).data;
+    let R = 0, Gc = 0, B = 0, L = [], n = P * P;
+    for (let k = 0; k < n; k++) { R += d[k * 4]; Gc += d[k * 4 + 1]; B += d[k * 4 + 2]; L.push((d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2]) / 3); }
+    const m = L.reduce((a, b) => a + b, 0) / n;
+    const sd = Math.sqrt(L.reduce((a, b) => a + (b - m) * (b - m), 0) / n);
+    feats.push({ rgb: [R / n, Gc / n, B / n], bright: m, tex: sd });
+  }
+}
+function weights() {
+  const T = 1 / (0.02 + $("sharp").value / 10);        // softmax temperature from the slider
+  const lam = $("pos").value / 100 * 6;                 // weight of the position bonus
+  const f = feats[q[0] * G + q[1]], s = [];
+  for (let j = 0; j < G * G; j++) {
+    const g = feats[j];
+    let score;
+    if (head === 0) score = -Math.sqrt(g.rgb.reduce((a, v, i) => a + (v - f.rgb[i]) ** 2, 0)) / 25;
+    else if (head === 1) score = -Math.abs(g.tex - f.tex) / 8;
+    else score = (g.bright - f.bright) / 30;
+    const dr = Math.floor(j / G) - q[0], dc = (j % G) - q[1];
+    score += lam * (-Math.sqrt(dr * dr + dc * dc) / 3);
+    s.push(score / T * 2.2);
+  }
+  const mx = Math.max(...s), e = s.map(v => Math.exp(v - mx)), sum = e.reduce((a, b) => a + b, 0);
+  return e.map(v => v / sum);
+}
+function update() {
+  $("desc").textContent = HEADS[head].desc;
+  $("sharpv").textContent = $("sharp").value; $("posv").textContent = $("pos").value;
+  const w = weights(), W = 384, s = W / G, c = $("cimg").getContext("2d");
+  c.imageSmoothingEnabled = false; c.drawImage(off, 0, 0, W, W);
+  const mx = Math.max(...w);
+  for (let j = 0; j < G * G; j++) {
+    c.fillStyle = "rgba(83,74,196," + (0.78 * w[j] / mx).toFixed(3) + ")";
+    c.fillRect((j % G) * s, Math.floor(j / G) * s, s, s);
+  }
+  c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 1;
+  for (let k = 0; k <= G; k++) { c.beginPath(); c.moveTo(k * s, 0); c.lineTo(k * s, W); c.stroke(); c.beginPath(); c.moveTo(0, k * s); c.lineTo(W, k * s); c.stroke(); }
+  c.strokeStyle = "#d9534f"; c.lineWidth = 3; c.strokeRect(q[1] * s + 1.5, q[0] * s + 1.5, s - 3, s - 3);
+  const order = w.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+  $("top").innerHTML = order.map(([v, j]) =>
+    "<tr><td>row " + (Math.floor(j / G) + 1) + ", column " + (j % G + 1) + (j === q[0] * G + q[1] ? " (itself)" : "") +
+    "</td><td><div class='bar' style='width:" + (100 * v / order[0][0]).toFixed(0) + "%'></div></td><td>" + (100 * v).toFixed(1) + "%</td></tr>").join("");
+  const f = feats[q[0] * G + q[1]].rgb, mix = [0, 1, 2].map(i => w.reduce((a, v, j) => a + v * feats[j].rgb[i], 0));
+  $("old").style.background = "rgb(" + f.map(Math.round).join(",") + ")";
+  $("new").style.background = "rgb(" + mix.map(Math.round).join(",") + ")";
+}
+$("cimg").addEventListener("pointerdown", e => {
+  const r = e.target.getBoundingClientRect();
+  q = [Math.min(G - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * G))), Math.min(G - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * G)))];
+  update();
+});
+$("sharp").oninput = update; $("pos").oninput = update;
+let ready = 0;
+function start() {
+  chips($("imgpick"), IMAGES.map(d => d.name), () => img, i => { img = i; computeFeatures(); });
+  chips($("headpick"), HEADS.map(h => h.name), () => head, i => { head = i; });
+  computeFeatures(); update();
+}
+imgs.forEach(i => { i.onload = () => { if (++ready === imgs.length) start(); }; if (i.complete) i.onload(); });
+/*__BRIDGE__*/
+</script>
+</body>
+</html>
