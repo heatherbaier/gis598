@@ -282,7 +282,7 @@ Change the loop to `for filters in (16, 32, 64):` and run the cell again. What i
 :::
 
 ::: {.callout-note title="Other layers you will see"}
-Real networks include a few layers that this chapter does not cover in detail. **Batch normalization** rescales the values in each feature map during training, which makes training faster and more stable [@ioffe2015]. **Dropout** sets a random share of values to zero during training, which reduces overfitting [@srivastava2014]. **Residual connections** add the input of a block to its output, which lets very deep networks train [@he2016]. They are used in most of the networks in 4.6.
+Real networks include a few layers that this chapter does not cover in detail. **Batch normalization** rescales the values in each feature map during training, which makes training faster and more stable [@ioffe2015]. **Dropout** sets a random share of values to zero during training, which reduces overfitting [@srivastava2014]. **Residual connections** add the input of a block to its output, which lets very deep networks train [@he2016]. They are used in most of the networks in the table above.
 :::
 
 ## Common architectures

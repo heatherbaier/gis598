@@ -103,7 +103,7 @@ Choose a research question in your own field that could use imagery. Write a one
 :::
 
 ::: {.callout-note title="Frontier"}
-Models that were pretrained on very large collections of satellite imagery need far fewer labeled chips than a model trained from scratch, and some need only a handful of labeled examples. These models shift the work from building large labeled datasets to choosing the right model and checking it. 4.6 covers them.
+Models that were pretrained on very large collections of satellite imagery need far fewer labeled chips than a model trained from scratch, and some need only a handful of labeled examples. These models shift the work from building large labeled datasets to choosing the right model and checking it. 4.4 covers them.
 :::
 
 ::: {.callout-warning title="What could go wrong"}

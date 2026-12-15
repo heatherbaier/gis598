@@ -1,0 +1,199 @@
+---
+title: "4.4.1 Attention and vision transformers"
+jupyter: python3
+---
+
+<!--
+  LECTURE PAGE. Students read this before class. The lab is 4.4.1 Lab, which builds and trains a small vision transformer.
+-->
+
+A **transformer** is a neural network that relates every part of its input to every other part through a mechanism called **attention**. Transformers were designed for text [@vaswani2017] and now drive most large language models. A **vision transformer** (ViT) applies the same design to images by cutting an image into patches and treating the patches the way a language model treats words [@dosovitskiy2021]. This page explains how attention works, how a vision transformer is put together, and how it differs from a CNN. The lab is [4.4.1 Lab](4.4.1-lab-vision-transformers.qmd).
+
+::: {.callout-note title="Learning objectives"}
+By the end of this page you should be able to
+
+- explain what self-attention computes, and what queries, keys, and values are
+- describe how an image is cut into patches, embedded, and passed through transformer blocks
+- compute the number of tokens and the size of the attention matrix for a given patch size
+- explain why a vision transformer needs position information
+- compare a CNN and a vision transformer on assumptions, data requirements, and cost
+- say how transformers are used as backbones for segmentation and detection
+:::
+
+## Assumptions in CNNs and transformers
+
+A convolutional layer looks at a small neighborhood, and it takes many layers before a pixel can be related to a pixel far away. That design builds in two assumptions. Nearby pixels belong together, and a pattern means the same thing wherever it appears. Both suit images, and they are the reason a CNN can learn from a modest amount of data.
+
+A transformer builds in much less. In its first layer, every patch of the image can look at every other patch, near or far, and the network learns which patches matter to which. A patch that holds a road can be related to a patch that holds a distant building in one step. The cost of this freedom is that the network has to learn from data what a CNN is given by its design, so transformers usually need more data. They are most successful when they are trained on very large collections of images and then adapted to a task, which is the subject of the rest of this chapter.
+
+## Tokens
+
+A transformer reads a sequence of vectors called **tokens**. For text, a token is a word or a piece of a word. For an image, a token is a patch.
+
+### Patches
+
+Cut the image into square **patches** and flatten each patch into a vector. A chip of 4 bands and 128 by 128 pixels cut into patches of 16 by 16 pixels gives an 8 by 8 grid of 64 patches, and each patch holds 4 × 16 × 16 = 1,024 numbers.
+
+```{python}
+import torch
+
+def patchify(x, p):
+    """Cut images (batch, bands, rows, columns) into flattened patches (batch, patches, bands * p * p)."""
+    b, c, h, w = x.shape
+    x = x.reshape(b, c, h // p, p, w // p, p).permute(0, 2, 4, 1, 3, 5)
+    return x.reshape(b, (h // p) * (w // p), c * p * p)
+
+chip = torch.randn(1, 4, 128, 128)
+for p in [32, 16, 8, 4]:
+    n = patchify(chip, p).shape[1]
+    print(f"patch {p:>2} x {p:<2} -> {n:>4} tokens, attention matrix {n} x {n} = {n * n:>9,} entries")
+```
+
+The patch size is a trade. Smaller patches keep more detail and give more tokens. Attention compares every token with every other, so the size of the attention matrix grows with the square of the number of tokens. Halving the patch size quadruples the tokens and multiplies the attention matrix by sixteen. A large image of 1,024 pixels at a patch size of 16 gives 4,096 tokens and an attention matrix of 16.8 million entries for every head in every layer, which is why large images are usually cut into smaller windows first, as in 4.2.
+
+### Embedding
+
+A patch of 1,024 raw numbers is a poor input for a network. A linear layer applied to every patch turns the numbers into a shorter vector of learned features, which is the token. The length of the token is the width of the network. The same weights are used for every patch, as a convolution reuses its filter. In fact this step is a convolution with a filter the size of the patch and a stride equal to the patch size, and libraries compute it that way because it is faster.
+
+### Position
+
+Attention looks at the content of the tokens and has no sense of where a token sits in the image. It would give the same answer if the patches were shuffled. To give the network that information, a **position embedding**, a vector of numbers for each patch location, is added to each token. The vectors are learned along with the other weights. Because the position embedding is a table with one row for each patch location, a network trained on chips of 128 pixels expects 64 patches, and a larger image needs the table to be resized.
+
+## Self-attention
+
+**Self-attention** lets each token collect information from the other tokens. It works in three steps for every token.
+
+1. The token is turned into three vectors by three learned linear layers. The **query** says what this token is looking for. The **key** says what this token offers. The **value** is the information that it passes on.
+2. The query of the token is compared with the key of every token by a dot product. The scores are scaled by the square root of the vector length and turned into weights that add to one with the softmax function from 3.4.
+3. The new token is the sum of all the values, each multiplied by its weight.
+
+In symbols, with the queries, keys, and values of all tokens stacked as matrices $Q$, $K$, and $V$, and $d$ the length of a key,
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^{\top}}{\sqrt{d}}\right) V .
+$$
+
+The matrix inside the softmax has one row and one column for every token. Its entry in row $i$ and column $j$ says how much token $i$ listens to token $j$. The cell below computes it for four tokens.
+
+```{python}
+torch.manual_seed(1)
+x = torch.randn(4, 8)                                   # four tokens of eight numbers
+Wq, Wk, Wv = (torch.randn(8, 8) / 8 ** 0.5 for _ in range(3))
+q, k, v = x @ Wq, x @ Wk, x @ Wv
+weights = (q @ k.T / 8 ** 0.5).softmax(dim=-1)
+print("attention weights, one row for each token:")
+print(weights.round(decimals=2).numpy())
+print("each row adds to", weights.sum(dim=-1).numpy().round(2), "| new tokens:", tuple((weights @ v).shape))
+```
+
+A **head** is one set of queries, keys, and values. A layer runs several heads side by side, each on a slice of the token, so that different heads can attend to different things, and then joins their results. The attention weights are computed from the data for every image, which is why a transformer can relate any two patches without a parameter for each pair. The learned weights are in the layers that make the queries, keys, and values.
+
+## The transformer block and the network
+
+A **transformer block** wraps attention with three more parts. A layer normalization rescales each token. An MLP, a small two-layer network applied to each token separately, adds capacity. A residual connection adds the input of each part to its output, the same trick that lets very deep CNNs train [@he2016]. The output of a block has the same shape as its input, so the block can be repeated.
+
+```{=html}
+<div class="wf">
+<svg viewBox="0 0 780 150" role="img" aria-label="Diagram of one transformer block. The input tokens go through layer normalization and attention, and the result is added to the input. That sum goes through layer normalization and an MLP, and the result is added to the sum. The output has the same shape as the input.">
+  <defs>
+    <marker id="blk-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"/>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#blk-head)" d="M95,60 L125,60"/>
+  <path class="arr" marker-end="url(#blk-head)" d="M235,60 L265,60"/>
+  <path class="arr" marker-end="url(#blk-head)" d="M375,60 L405,60"/>
+  <path class="arr" marker-end="url(#blk-head)" d="M490,60 L520,60"/>
+  <path class="arr" marker-end="url(#blk-head)" d="M630,60 L660,60"/>
+  <path class="arr" marker-end="url(#blk-head)" d="M740,60 L770,60"/>
+  <path class="arr" d="M105,60 L105,120 L447,120 L447,82"/>
+  <path class="arr" d="M500,60 L500,120 L700,120 L700,82"/>
+  <rect x="10" y="38" width="85" height="44" rx="8"/>
+  <rect class="set" x="125" y="38" width="110" height="44" rx="8"/>
+  <rect class="set" x="265" y="38" width="110" height="44" rx="8"/>
+  <rect x="405" y="38" width="85" height="44" rx="22"/>
+  <rect class="set" x="520" y="38" width="110" height="44" rx="8"/>
+  <rect class="set" x="660" y="38" width="80" height="44" rx="8"/>
+  <text x="52" y="65">Tokens</text>
+  <text x="180" y="65">LayerNorm</text>
+  <text x="320" y="65">Attention</text>
+  <text x="447" y="65">Add</text>
+  <text x="575" y="65">LayerNorm</text>
+  <text x="700" y="65">MLP</text>
+  <text class="small" x="590" y="142">the second residual connection adds the sum back in after the MLP</text>
+</svg>
+</div>
+```
+
+A vision transformer adds a **class token**, an extra learned token at the front of the sequence that takes part in attention like the others and has no patch of its own. After the last block, its vector is read as a summary of the whole image and passed to the final layer. An average of all the tokens is a common alternative. The diagram shows the path of a chip through a small vision transformer.
+
+```{=html}
+<div class="wf">
+<svg viewBox="0 0 780 210" role="img" aria-label="Diagram of a vision transformer. A chip of 4 bands and 128 by 128 pixels is cut into 64 patches of 16 by 16 pixels. Each patch is flattened to 1024 numbers and linearly projected to 64 numbers, called a token. A class token is added at the front and position information is added to every token, giving 65 tokens of 64 numbers. Four transformer blocks keep that shape. The class token is read out and a linear layer gives one number.">
+  <defs>
+    <marker id="vit-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"/>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#vit-head)" d="M120,70 L150,70"/>
+  <path class="arr" marker-end="url(#vit-head)" d="M270,70 L300,70"/>
+  <path class="arr" marker-end="url(#vit-head)" d="M430,70 L460,70"/>
+  <path class="arr" marker-end="url(#vit-head)" d="M590,70 L620,70"/>
+  <path class="arr" marker-end="url(#vit-head)" d="M700,100 L700,140"/>
+  <rect x="10" y="40" width="110" height="60" rx="8"/>
+  <rect class="set" x="150" y="40" width="120" height="60" rx="8"/>
+  <rect class="set" x="300" y="40" width="130" height="60" rx="8"/>
+  <rect x="460" y="40" width="130" height="60" rx="8"/>
+  <rect x="620" y="40" width="160" height="60" rx="8"/>
+  <rect class="touch" x="620" y="140" width="160" height="50" rx="8"/>
+  <text x="65" y="66">Chip</text><text class="small" x="65" y="86">4 x 128 x 128</text>
+  <text x="210" y="62">Patches</text><text class="small" x="210" y="80">64 x 1,024</text><text class="small" x="210" y="95">cut and flatten</text>
+  <text x="365" y="62">Tokens</text><text class="small" x="365" y="80">65 x 64</text><text class="small" x="365" y="95">project, add class and position</text>
+  <text x="525" y="62">Blocks x 4</text><text class="small" x="525" y="80">65 x 64</text><text class="small" x="525" y="95">attention and MLP</text>
+  <text x="700" y="62">Class token</text><text class="small" x="700" y="80">64</text>
+  <text x="700" y="162">Linear</text><text class="small" x="700" y="180">one number</text>
+</svg>
+</div>
+```
+
+Read it from left to right and track the shape, as with a CNN. The shape goes from an image to a table of tokens, and from then on it does not change. Every block takes 65 tokens of 64 numbers and returns the same.
+
+## Comparison with CNNs
+
+| | CNN | Vision transformer |
+|---|---|---|
+| Built-in assumptions | Locality and the same filter everywhere | Few. Position is added, and relations are learned |
+| Data needed | Modest | Large, unless the model is pretrained |
+| Reach of one layer | A small neighborhood | The whole image |
+| Cost as the image grows | Grows with the number of pixels | Grows with the square of the number of tokens |
+| Input size | Any size | A fixed grid, unless the position table is resized |
+| Output | A feature map at each scale | One token for each patch, at a single scale |
+
+The choice depends on the data and on the starting point. With a small dataset, limited computing, or a task that depends on fine local detail, a CNN is the safer default. With a large pretrained model, or when context from across the image matters, a transformer is often better. Since most people reuse a pretrained model, the decision usually comes down to which pretrained model is best for the task. 4.4.3 covers how to choose one.
+
+## Variants for imagery
+
+The plain vision transformer has two weaknesses for imagery. Its cost grows with the square of the number of patches, and it produces one map at one scale. The **Swin transformer** limits attention to local windows that shift from layer to layer, and it builds features at several scales, as a CNN does [@liu2021].
+
+Transformers are used as backbones in the segmentation and detection models of 4.3, with the same task heads. **SegFormer** pairs a multi-scale transformer with a light decoder to label every pixel [@xie2021]. **DETR** treats detection as predicting a set of boxes directly, with no anchors [@carion2020]. The task, the loss, and the metrics from 4.3.3 and 4.3.4 do not change when the backbone changes.
+
+## Interpreting attention
+
+Attention gives a picture for free, since the weights of the class token say how much it listens to each patch. Attention weights are not a measure of how much a patch affected the prediction. A patch can get a high weight and carry a value that changes little, and a patch with a low weight can still matter through the other layers [@jain2019]. The lab applies the same checks as 4.3.2 to the attention maps.
+
+## Review questions
+
+1. A chip of 256 by 256 pixels is cut into patches of 16 by 16. How many tokens are there, and how many entries does the attention matrix have?
+2. Why does shuffling the patches of an image not change the output of an attention layer without position embeddings?
+3. What does the query of a token represent, and what does the softmax do to the scores?
+4. A network trained on 128 by 128 chips is given a 256 by 256 chip. What breaks, and how can it be fixed?
+5. You have 60 labeled chips and no pretrained model. Would you start with a CNN or a vision transformer, and why?
+
+## Summary
+
+- A vision transformer cuts an image into patches, turns each patch into a token with one linear layer, adds position information, and passes the tokens through blocks of attention and MLPs.
+- Self-attention compares every token with every other token, so its cost grows with the square of the number of tokens. The patch size sets the number of tokens.
+- Attention cannot tell where a token is, so a position embedding is added, and it ties the network to one input size.
+- A transformer builds in fewer assumptions than a CNN and usually needs more data. It is most useful when it has been pretrained on a large collection of images.
+- Transformers serve as backbones in segmentation and detection models, with the same heads, losses, and metrics as CNNs.
+- Attention weights show where the class token looked, not why the network made its prediction.
