@@ -27,8 +27,8 @@ The three tasks in this chapter differ in what the label looks like.
 | Task | The model predicts | The label is | Example |
 |---|---|---|---|
 | Classification or regression | One value for the whole chip | A class or a number | Median income of a block group |
-| Segmentation | A class for every pixel | A mask | Which pixels are flooded |
-| Detection | The location and class of each object | A list of bounding boxes | Where the trees are |
+| Segmentation | A class for every pixel | A mask | Which pixels are tree canopy |
+| Detection | The location and class of each object | A list of bounding boxes | Where each tree is |
 
 Every dataset goes through the same steps. State the research question. Choose the unit. Choose the imagery and the time it was taken. Find or make the labels. Cut and align the chips and labels. Split the data into training, validation, and test sets. Document what was done. 
 
@@ -80,19 +80,19 @@ A dataset is built to answer a question, so each of the next three pages starts 
 | Page | Research question | Task | Data |
 |---|---|---|---|
 | 4.2.1 | Can satellite imagery estimate the median household income of an Arizona block group, and where do the imagery-based estimates disagree with ACS estimates that have large margins of error? | Regression, one number for each image | Sentinel-2 chips and American Community Survey estimates |
-| 4.2.2 | After a major river flood, how much of the flooded land lay outside the mapped 100-year floodplain? | Segmentation, one class for each pixel | Radar imagery and flood masks |
-| 4.2.3 | How many individual trees stand in each residential neighborhood of Phoenix, and is their density lower where incomes are lower? | Detection, one box for each tree | NAIP aerial imagery and tree boxes |
+| 4.2.2 | How much cooler are block groups with more tree canopy in Boyle Heights and City Terrace, and does the number of trees or the area of canopy explain the difference better? | Segmentation, one class for each pixel | NAIP aerial imagery, hand-drawn tree outlines and Landsat temperature |
+| 4.2.3 | The same question, answered with the number of trees | Detection, one box for each tree | The same imagery and outlines, turned into boxes |
 
-The three differ in what the label looks like, and they also differ in what can go wrong. For the first, the label is a survey estimate, and the risk is that it has its own error and describes a different period from the image. For the second, the label is a mask drawn by a person or a rule, and the risk is that the model learns the rule. For the third, the label is a list of boxes, and the risk is that the labels miss a whole group of objects.
+The three differ in what the label looks like, and they also differ in what can go wrong. For the first, the label is a survey estimate, and the risk is that it has its own error and describes a different period from the image. For the second, the label is a mask drawn by a person, and the risk is that the people left parts of the area unlabeled or missed small objects. For the third, the label is a list of boxes, and the risk is that one box stands for several objects, so that a count is not a count of trees. The last two pages share one question and one set of labels, so the same trees are measured as an area and as a number and the two can be compared.
 
-| | Income | Flooding | Trees |
+| | Income | Canopy | Trees |
 |---|---|---|---|
-| Unit | Block group | Pixel, within a chip | Object |
-| Imagery | Optical, 10 m | Radar, 10 m, before and after | Aerial optical, 0.6 to 1 m |
+| Unit | Block group | Pixel, within a tile | Object, within a window |
+| Imagery | Optical, 10 m | Aerial color-infrared, 0.6 m | Aerial color-infrared, 0.6 m |
 | Label | A survey estimate with a margin of error | A mask | Boxes |
-| Label source | A sample survey | Hand drawn or rule based | Hand drawn, inventory or lidar |
-| Cutting chips | A square centered on each block group | A grid over a scene | Overlapping windows over a scene |
-| Split | By location | By event | By neighborhood and by city |
+| Label source | A sample survey | Hand-drawn polygons | The same polygons, as boxes |
+| Cutting chips | A square centered on each block group | A grid of tiles | Overlapping windows |
+| Split | By location | By neighborhood | By neighborhood |
 
 ## Documenting a dataset
 
