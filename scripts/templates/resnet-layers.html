@@ -7,15 +7,15 @@
 <style>
 /*__BASE_CSS__*/
   .stack > * + * { margin-top: 12px; }
+  .wrap { max-width: 1060px; margin: 0 auto; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { padding: 6px 12px; font-size: 13px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: inherit; }
   .chip:hover { background: var(--border); }
   .chip.on { background: var(--purple); border-color: var(--purple); color: #fff; }
-  .top { display: flex; flex-wrap: wrap; gap: 10px 28px; }
-  .top .gname { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
-  .cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 12px; align-items: start; }
-  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
-  .net { display: flex; flex-direction: column; gap: 0; }
+  .gname { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
+  .cols { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .net { display: flex; flex-direction: column; }
   .stage { border: 1px solid var(--border2); border-radius: 9px; background: var(--surface); padding: 7px 10px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); width: 100%; }
   .stage:hover { background: var(--surface2); }
   .stage.on { background: var(--purple-bg); border-color: var(--purple); color: var(--purple-txt); }
@@ -25,25 +25,30 @@
   .stage .d { font-size: 11.5px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
   .stage.on .d { color: var(--purple-txt); }
   .arrow { text-align: center; color: var(--text3); font-size: 12px; line-height: 1; padding: 2px 0; }
-  canvas.px { image-rendering: pixelated; touch-action: none; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .pair canvas { width: 100%; max-width: 288px; }
-  .cap { font-size: 12px; color: var(--text2); margin-top: 4px; }
-  .facts { margin-top: 10px; padding: 8px 10px; background: var(--surface2); border-radius: 8px; font-size: 12.5px; line-height: 1.65; font-variant-numeric: tabular-nums; color: var(--text2); }
+  canvas.px { image-rendering: pixelated; touch-action: none; display: block; }
+  .explain { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+  .explain p + p { margin-top: 8px; }
+  .explain b { color: var(--purple); }
+  .pair { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: center; }
+  .pair canvas { width: 256px; height: 256px; }
+  .cap { font-size: 12px; color: var(--text2); margin-top: 5px; max-width: 256px; line-height: 1.45; }
+  .facts { margin-top: 12px; padding: 8px 10px; background: var(--surface2); border-radius: 8px; font-size: 12.5px; line-height: 1.65; font-variant-numeric: tabular-nums; color: var(--text2); }
   .facts b { color: var(--purple); }
-  #grid { width: 100%; cursor: pointer; }
+  .kerns { display: flex; flex-wrap: wrap; gap: 14px 18px; margin-top: 8px; }
+  .kern .kt { font-size: 11.5px; color: var(--text2); margin-bottom: 3px; }
+  .kgrid { display: grid; gap: 2px; }
+  .kc { display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-variant-numeric: tabular-nums; border-radius: 3px; color: var(--text); }
   .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-  .pred { display: grid; grid-template-columns: 1fr 120px 52px; gap: 4px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pred { display: grid; grid-template-columns: 150px 140px 56px; gap: 5px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
   .pred .bar { height: 9px; background: var(--purple); border-radius: 5px; }
 </style>
 </head>
 <body>
 <div class="wrap stack">
   <div class="panel">
-    <div class="top">
-      <div><div class="gname">Chip</div><div class="chips" id="imgpick"></div></div>
-      <div><div class="gname">Weights</div><div class="chips" id="wpick"></div></div>
-      <div><div class="gname">Show</div><div class="chips" id="vpick"></div></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="gname">Image from UC Merced</div><div class="chips" id="imgpick"></div></div>
+      <div class="note" style="max-width:470px" id="modelnote"></div>
     </div>
   </div>
 
@@ -55,23 +60,38 @@
 
     <div class="stack">
       <div class="panel">
-        <div class="pair">
-          <div><div class="panel-title">Input chip</div><canvas id="cin" class="px" width="256" height="256" aria-label="The input chip. A red box shows the region that a pointed-at cell of the selected map depends on."></canvas>
-            <div class="cap" id="incap">Move the pointer over the selected map to see which part of the chip it depends on.</div></div>
-          <div><div class="panel-title" id="seltitle">Selected map</div><canvas id="csel" class="px" width="256" height="256" aria-label="The selected feature map, enlarged"></canvas>
-            <div class="cap" id="selcap"></div></div>
-        </div>
+        <div class="panel-title" id="exptitle">What this stage does</div>
+        <div class="explain" id="explain"></div>
         <div class="facts" id="facts"></div>
       </div>
+
+      <div class="panel" id="vispanel">
+        <div class="pair">
+          <div><div class="panel-title">Input image</div><canvas id="cin" class="px" width="256" height="256" aria-label="The input image. A red box shows the region of the image that a pointed-at cell of the selected feature map depends on."></canvas>
+            <div class="cap" id="incap"></div></div>
+          <div><div class="panel-title" id="seltitle">Selected feature map</div><canvas id="csel" class="px" width="256" height="256" aria-label="The selected feature map, enlarged"></canvas>
+            <div class="cap" id="selcap"></div></div>
+        </div>
+      </div>
+
+      <div class="panel" id="kernpanel">
+        <div class="panel-title" id="kerntitle">Kernel weights</div>
+        <div class="explain" id="kerntext"></div>
+        <div class="kerns" id="kerns"></div>
+      </div>
+
       <div class="panel" id="gridpanel">
-        <div class="panel-title" id="gridtitle">Feature maps</div>
-        <canvas id="grid" class="px" aria-label="Feature maps of the selected stage. Click one to enlarge it."></canvas>
+        <div class="row" style="justify-content:space-between">
+          <div class="panel-title" id="gridtitle" style="margin-bottom:0">Feature maps</div>
+          <div class="chips" id="vpick"></div>
+        </div>
+        <canvas id="grid" class="px" style="margin-top:10px;max-width:100%" aria-label="Feature maps of the selected stage. Click one to select it."></canvas>
         <div class="note" style="margin-top:8px" id="gridnote"></div>
       </div>
+
       <div class="panel" id="predpanel" style="display:none">
-        <div class="panel-title">The network's guess, among 1,000 ImageNet classes</div>
+        <div class="panel-title">The network's prediction, among the 21 land use classes</div>
         <div class="pred" id="pred"></div>
-        <div class="note" style="margin-top:8px">The network was trained on photographs, and none of its 1,000 classes is a neighborhood or a land use. The guess shows what it knows how to say, which is why 4.3.2 replaces the last layer.</div>
       </div>
     </div>
   </div>
@@ -79,22 +99,32 @@
 
 <script>
 const DATA = /*__DATA__*/{};
+const IMGS = DATA.images, KERN = DATA.kernels;
 const STAGES = [
-  { id: "input", name: "Input", shape: "3 × 128 × 128", d: "The chip's red, green, and blue bands, scaled the way ImageNet photographs were." },
-  { id: "conv1", name: "conv1", d: "64 filters of 7 × 7 pixels, then batch norm and ReLU. Typically finds edges, colors, and bright spots.", r: 7, step: 2 },
-  { id: "maxpool", name: "Max pool", d: "Keeps the largest value in each 3 × 3 window and halves the size.", r: 11, step: 4 },
-  { id: "layer1", name: "layer1", d: "Two residual blocks of 3 × 3 convolutions, 64 filters. Combines edges into corners and textures.", r: 43, step: 4 },
-  { id: "layer2", name: "layer2", d: "Two residual blocks with 128 filters. The first halves the size.", r: 99, step: 8 },
-  { id: "layer3", name: "layer3", d: "Two residual blocks with 256 filters. The first halves the size.", r: 211, step: 16 },
-  { id: "layer4", name: "layer4", d: "Two residual blocks with 512 filters. The first halves the size.", r: 435, step: 32 },
-  { id: "output", name: "Average pool and linear", shape: "1,000 scores", d: "Averages each of the 512 maps to one number, then a linear layer scores 1,000 classes." }
+  { id: "input", name: "Input", shape: "3 × 128 × 128", d: "Three bands, 128 × 128 pixels.",
+    long: "<p>The network reads the image as <b>three grids of numbers</b>, one for each band (red, green, and blue), each with 128 rows and 128 columns. The original 256 × 256 image was shrunk to 128 × 128 to make the page small.</p><p>Before the first layer, each band is rescaled by subtracting the mean and dividing by the standard deviation of the ImageNet photographs that the network was first trained on. This puts the numbers in the range that the network's first layer expects.</p>" },
+  { id: "conv1", name: "conv1", d: "64 filters of 7 × 7, stride 2.", r: 7, step: 2,
+    long: "<p>The first layer applies <b>64 filters</b> to the image. Each filter is a small grid of weights, 7 × 7 for each of the three bands, which is 147 weights. The filter slides across the image. At every position it multiplies its weights by the pixels under it and adds the products, which gives one number.</p><p>The filter moves 2 pixels at a time. The number of pixels that it moves each step is the <b>stride</b>. With a stride of 2, the result has 64 rows and 64 columns instead of 128. The grid of numbers that one filter produces is a <b>feature map</b>, so this layer produces 64 feature maps.</p><p>Batch normalization then rescales each map, and a ReLU sets negative values to zero. In the pictures below, a bright cell means that the filter's pattern was found at that position.</p>" },
+  { id: "maxpool", name: "Max pool", d: "Keeps the largest of each 3 × 3 window.", r: 11, step: 4, nok: true,
+    long: "<p>Max pooling makes each feature map smaller. It has no weights. A window of 3 × 3 cells slides over the map, and at each position only the <b>largest of the nine values</b> is kept.</p><p>The window moves 2 cells at a time, so there is one output for every 2 input cells along each side. A map of 64 × 64 cells becomes 32 × 32, which is half as many rows, half as many columns, and a quarter of the cells. The number of maps stays at 64.</p><p>Keeping the largest value means that a pattern is still detected if it shifts by a cell or two. It also means that the layers after it have fewer cells to process.</p>" },
+  { id: "layer1", name: "layer1", d: "Two residual blocks, 64 filters.", r: 43, step: 4,
+    long: "<p>This stage has two <b>residual blocks</b>. A residual block has two convolutional layers with 3 × 3 filters, and its output is the result of those layers added to the block's own input. The added input is called a <b>skip connection</b>.</p><p>Every convolution here has 64 filters and moves one cell at a time, with a border of zeros around the map, so the maps stay at 32 × 32. Each convolution reads a 3 × 3 neighborhood of the maps before it, so a cell now depends on a larger region of the image than in conv1. The maps typically respond to combinations of edges, such as corners and simple textures.</p>" },
+  { id: "layer2", name: "layer2", d: "Two residual blocks, 128 filters, half the size.", r: 99, step: 8,
+    long: "<p>Two more residual blocks. The first convolution of the first block moves <b>2 cells at a time</b>, which halves the maps from 32 × 32 to 16 × 16. The stage uses 128 filters, so it produces 128 maps. The skip connection of that block uses a 1 × 1 convolution so that its shape matches the new size and number of maps.</p><p>Compared with layer1 there are fewer cells and more maps. The network describes each part of the image with more numbers and keeps less detail about exactly where things are.</p>" },
+  { id: "layer3", name: "layer3", d: "Two residual blocks, 256 filters, half the size.", r: 211, step: 16,
+    long: "<p>The same pattern again. The maps are halved to 8 × 8 and the number of filters doubles to 256. Each cell now describes a square of 16 × 16 pixels of the image, and it depends on a region of 211 × 211 pixels, which is more than the whole image.</p><p>The maps here usually stop looking like the image. They record where a pattern was found, such as a repeating texture or a kind of surface, and a person cannot always say what the pattern is.</p>" },
+  { id: "layer4", name: "layer4", d: "Two residual blocks, 512 filters, half the size.", r: 435, step: 32,
+    long: "<p>The last stage halves the maps to 4 × 4 and uses 512 filters. Each of the 16 cells describes a square of 32 × 32 pixels with 512 numbers, and each cell depends on the whole image.</p><p>These maps carry the information that the last layer uses to decide on a class, so they respond to complex patterns that were useful for telling the land uses apart.</p>" },
+  { id: "output", name: "Average pool and linear", shape: "21 scores", d: "512 averages, then one score per class.",
+    long: "<p>The last stage turns the maps into a prediction. <b>Global average pooling</b> replaces each of the 512 maps by its average, which gives 512 numbers that summarize the whole image. A <b>linear layer</b> multiplies these numbers by a matrix of weights and gives one score for each class. The softmax function turns the scores into probabilities that add to one.</p><p>The original ResNet-18 had 1,000 scores, one for each ImageNet class. For this explorer, the linear layer was replaced by one with 21 scores, one for each UC Merced land use class, and the network was trained on the UC Merced images. The rest of the network started from the ImageNet weights and was adjusted slightly.</p>" }
 ];
-let img = 0, wts = "pre", view = "maps", stage = 1, chan = 0, hover = null;
+let img = 0, view = "maps", stage = 1, chan = 0, hover = null;
 const $ = id => document.getElementById(id);
 const cache = {};
 function pic(src) { if (!cache[src]) { const i = new Image(); i.src = src; i.onload = render; cache[src] = i; } return cache[src]; }
 function ok(i) { return i.complete && i.naturalWidth > 0; }
-function cur() { const s = STAGES[stage]; return s.id === "input" || s.id === "output" ? null : DATA[img][wts][s.id]; }
+function cur() { const s = STAGES[stage]; return s.id === "input" || s.id === "output" ? null : IMGS[img].stages[s.id]; }
+function origChannel() { const m = cur(); return m.order[chan]; }
 
 function chips(el, items, get, set) {
   el.innerHTML = "";
@@ -109,8 +139,8 @@ function buildNet() {
   const el = $("net"); el.innerHTML = "";
   STAGES.forEach((s, i) => {
     if (i) { const a = document.createElement("div"); a.className = "arrow"; a.textContent = "▼"; el.appendChild(a); }
-    const b = document.createElement("button"); b.className = "stage" + (i === stage ? " on" : ""); b.dataset.i = i;
-    const m = DATA[img].pre[s.id];
+    const b = document.createElement("button"); b.className = "stage" + (i === stage ? " on" : "");
+    const m = IMGS[img].stages[s.id];
     const shape = s.shape || (m ? m.c + " × " + m.h + " × " + m.w : "");
     b.innerHTML = "<div class='n'><span>" + s.name + "</span><span class='s'>" + shape + "</span></div><div class='d'>" + s.d + "</div>";
     b.onclick = () => { stage = i; chan = 0; hover = null; buildNet(); render(); };
@@ -119,63 +149,97 @@ function buildNet() {
 }
 function drawInput() {
   const c = $("cin"), x = c.getContext("2d"); x.imageSmoothingEnabled = false;
-  const im = pic(DATA[img].input); if (ok(im)) x.drawImage(im, 0, 0, 256, 256);
+  const im = pic(IMGS[img].input); if (ok(im)) x.drawImage(im, 0, 0, 256, 256);
   const s = STAGES[stage], m = cur();
   if (hover && m && s.r) {
-    const sc = 2, cx = 0.5 + hover[1] * s.step, cy = 0.5 + hover[0] * s.step, h = s.r / 2;
-    const x0 = Math.max(0, cx - h) * sc, y0 = Math.max(0, cy - h) * sc, x1 = Math.min(128, cx + h) * sc, y1 = Math.min(128, cy + h) * sc;
-    x.fillStyle = "rgba(0,0,0,0.35)"; x.fillRect(0, 0, 256, 256);
+    const cx = 0.5 + hover[1] * s.step, cy = 0.5 + hover[0] * s.step, h = s.r / 2;
+    const x0 = Math.max(0, cx - h) * 2, y0 = Math.max(0, cy - h) * 2, x1 = Math.min(128, cx + h) * 2, y1 = Math.min(128, cy + h) * 2;
+    x.fillStyle = "rgba(0,0,0,0.4)"; x.fillRect(0, 0, 256, 256);
     if (ok(im)) x.drawImage(im, x0 / 2, y0 / 2, (x1 - x0) / 2, (y1 - y0) / 2, x0, y0, x1 - x0, y1 - y0);
     x.strokeStyle = "#ff4d4d"; x.lineWidth = 2.5; x.strokeRect(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2);
-    $("incap").textContent = "The cell at row " + (hover[0] + 1) + ", column " + (hover[1] + 1) + " depends on the lit region, " + Math.min(128, s.r) + " × " + Math.min(128, s.r) + " pixels of the chip" + (s.r > 128 ? " (its full reach is " + s.r + " pixels, so it covers the whole chip)." : ".");
+    $("incap").textContent = "The cell at row " + (hover[0] + 1) + ", column " + (hover[1] + 1) + " depends on the lit region of the image, " + Math.min(128, s.r) + " × " + Math.min(128, s.r) + " pixels" + (s.r > 128 ? " (its full reach is " + s.r + " pixels, so it covers the whole image)." : ".");
   } else {
-    $("incap").textContent = s.r ? "Move the pointer over the selected map to see which part of the chip it depends on." : "";
+    $("incap").textContent = m ? "Move the pointer over the selected feature map to see which part of the image each cell depends on." : "";
   }
 }
 function drawSel() {
   const c = $("csel"), x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 256, 256);
-  const m = cur(); if (!m) { $("seltitle").textContent = "Selected map"; $("selcap").textContent = ""; return; }
+  const m = cur(); if (!m) { return; }
   const sp = pic(m.sprite), av = pic(m.avg);
   if (view === "avg") {
     if (ok(av)) x.drawImage(av, 0, 0, m.w, m.h, 0, 0, 256, 256);
-    $("seltitle").textContent = "Average of all " + m.c + " maps"; $("selcap").textContent = "";
+    $("seltitle").textContent = "Average of all " + m.c + " feature maps"; $("selcap").textContent = "";
   } else {
     const r = Math.floor(chan / m.cols), q = chan % m.cols;
     if (ok(sp)) x.drawImage(sp, q * m.w, r * m.h, m.w, m.h, 0, 0, 256, 256);
-    $("seltitle").textContent = "Selected map";
-    $("selcap").textContent = "Map " + (chan + 1) + " of " + m.c + " (ranked by average activation), " + m.h + " × " + m.w + " cells.";
+    $("seltitle").textContent = "Selected feature map";
+    $("selcap").textContent = "Feature map " + (chan + 1) + " of " + m.c + ", ranked by average activation (filter " + (origChannel() + 1) + "). It has " + m.h + " × " + m.w + " cells.";
   }
   if (hover) { const k = 256 / m.w; x.strokeStyle = "#ff4d4d"; x.lineWidth = 2; x.strokeRect(hover[1] * k + 1, hover[0] * k + 1, k - 2, k - 2); }
 }
+const CELL = 62, GAP = 4, PER = 10;
 function drawGrid() {
-  const m = cur(), gp = $("gridpanel"), pp = $("predpanel"), s = STAGES[stage];
-  pp.style.display = s.id === "output" ? "" : "none"; gp.style.display = m ? "" : "none";
+  const m = cur(), s = STAGES[stage];
+  $("predpanel").style.display = s.id === "output" ? "" : "none";
+  $("gridpanel").style.display = m ? "" : "none";
   if (s.id === "output") {
-    $("pred").innerHTML = wts === "pre" ? DATA[img].top5.map(([n, p]) => "<span>" + n + "</span><div class='bar' style='width:" + Math.max(2, p * 120) + "px'></div><span>" + (p * 100).toFixed(1) + "%</span>").join("")
-      : "<span style='grid-column:1/4;color:var(--text2)'>A network with random weights has nothing to say. Switch Weights to Pretrained.</span>";
+    $("pred").innerHTML = IMGS[img].top5.map(([n, p]) => "<span>" + n + "</span><div class='bar' style='width:" + Math.max(2, p * 140) + "px'></div><span>" + (p * 100).toFixed(1) + "%</span>").join("");
     return;
   }
   if (!m) return;
-  const n = Math.min(64, m.c), per = 8, rows = Math.ceil(n / per), cell = 56, gap = 3;
-  const c = $("grid"), W = per * (cell + gap) - gap, H = rows * (cell + gap) - gap;
-  c.width = W; c.height = H; c.style.aspectRatio = W + " / " + H;
+  const n = Math.min(60, m.c), rows = Math.ceil(n / PER);
+  const c = $("grid"), W = PER * (CELL + GAP) - GAP, H = rows * (CELL + GAP) - GAP;
+  c.width = W; c.height = H; c.style.width = W + "px"; c.style.height = H + "px";
   const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H);
   const sp = pic(m.sprite);
   for (let k = 0; k < n; k++) {
-    const r = Math.floor(k / m.cols), q = k % m.cols, gx = (k % per) * (cell + gap), gy = Math.floor(k / per) * (cell + gap);
-    if (ok(sp)) x.drawImage(sp, q * m.w, r * m.h, m.w, m.h, gx, gy, cell, cell);
-    if (view === "maps" && k === chan) { x.strokeStyle = "#7c6df0"; x.lineWidth = 3; x.strokeRect(gx + 1.5, gy + 1.5, cell - 3, cell - 3); }
+    const r = Math.floor(k / m.cols), q = k % m.cols, gx = (k % PER) * (CELL + GAP), gy = Math.floor(k / PER) * (CELL + GAP);
+    if (ok(sp)) x.drawImage(sp, q * m.w, r * m.h, m.w, m.h, gx, gy, CELL, CELL);
+    if (view === "maps" && k === chan) { x.strokeStyle = "#7c6df0"; x.lineWidth = 3; x.strokeRect(gx + 1.5, gy + 1.5, CELL - 3, CELL - 3); }
   }
-  $("gridtitle").textContent = STAGES[stage].name + ": " + (n < m.c ? "the " + n + " strongest of " + m.c + " maps" : "all " + m.c + " maps");
-  $("gridnote").textContent = "Each map shows where one filter responds in the chip. Bright is a strong response. Maps are ranked by average activation, and all maps in a stage share one brightness scale. Click a map to enlarge it.";
+  $("gridtitle").textContent = s.name + ": " + (n < m.c ? "the " + n + " strongest of " + m.c + " feature maps" : "all " + m.c + " feature maps");
+  $("gridnote").textContent = "Each feature map shows where one filter responds in the image. Bright is a strong response. The maps are ranked by their average response, and all maps in a stage share one brightness scale. Click a map to select it.";
 }
-function drawFacts() {
+function heat(v, mx) {
+  const a = Math.min(1, Math.abs(v) / (mx || 1));
+  return v >= 0 ? "rgba(217,83,79," + (0.12 + 0.78 * a).toFixed(2) + ")" : "rgba(59,130,214," + (0.12 + 0.78 * a).toFixed(2) + ")";
+}
+function kgrid(vals, n, mx, size, parent, title) {
+  const w = document.createElement("div"); w.className = "kern";
+  const t = document.createElement("div"); t.className = "kt"; t.textContent = title; w.appendChild(t);
+  const g = document.createElement("div"); g.className = "kgrid"; g.style.gridTemplateColumns = "repeat(" + n + ", " + size + "px)";
+  vals.forEach(v => { const c = document.createElement("div"); c.className = "kc"; c.style.height = size + "px"; c.style.background = heat(v, mx); c.textContent = v.toFixed(2); g.appendChild(c); });
+  w.appendChild(g); parent.appendChild(w);
+}
+function drawKernel() {
+  const s = STAGES[stage], m = cur(), el = $("kerns"); el.innerHTML = "";
+  const kt = $("kerntext"), kp = $("kernpanel");
+  kp.style.display = "";
+  if (!m) { kp.style.display = "none"; return; }
+  if (s.nok) { $("kerntitle").textContent = "Kernel weights"; kt.innerHTML = "<p>Max pooling has no weights. For each window of 3 × 3 cells it keeps the largest value.</p>"; return; }
+  const o = origChannel();
+  if (s.id === "conv1") {
+    const w = KERN.conv1[o], mx = Math.max(...w.map(Math.abs));
+    $("kerntitle").textContent = "Kernel weights of filter " + (o + 1);
+    kt.innerHTML = "<p>The selected feature map was made by this filter. It has one <b>kernel</b> of 7 × 7 weights for each band. To get one cell of the map, multiply each kernel by the 7 × 7 pixels of its band under the window, add all 147 products, and apply batch normalization and ReLU. Red cells are positive weights and blue cells are negative weights. A cell of the map is large where bright pixels fall under red weights and dark pixels fall under blue weights, so the pattern of colors in the kernels describes what the filter looks for.</p>";
+    ["Red band", "Green band", "Blue band"].forEach((nm, b) => kgrid(w.slice(b * 49, b * 49 + 49), 7, mx, 34, el, nm + " kernel, 7 × 7"));
+  } else {
+    const e = KERN[s.id][o];
+    const mx = Math.max(...e.w.flat().map(Math.abs));
+    $("kerntitle").textContent = "Kernel weights for feature map " + (o + 1);
+    kt.innerHTML = "<p>This map comes out of the last convolution in the stage, plus the skip connection. That convolution has one 3 × 3 kernel for <b>each</b> of the " + m.c + " maps that enter it, and it adds the results. The six kernels with the largest weights are shown, with the number of the map that each one reads. The maps that enter this convolution are inside the block and are not shown. Batch normalization rescales the sum afterwards.</p>";
+    e.in.forEach((i, k) => kgrid(e.w[k], 3, mx, 42, el, "Reads map " + (i + 1)));
+  }
+}
+function drawText() {
   const s = STAGES[stage], m = cur();
-  if (!m) { $("facts").innerHTML = s.id === "input" ? "The chip has <b>3 bands</b> and <b>128 × 128</b> pixels. The network turns this into numbers in the stages below." : "The last stage has no maps. It turns <b>512 numbers</b> into <b>1,000 scores</b>."; return; }
-  const side = Math.min(128, s.r);
-  $("facts").innerHTML = "Output: <b>" + m.c + " maps</b> of <b>" + m.h + " × " + m.w + "</b> cells, " + (m.c * m.h * m.w).toLocaleString() + " numbers in all.<br>Each cell depends on a region of <b>" + s.r + " × " + s.r + "</b> pixels of the input" + (s.r > 128 ? ", more than the whole chip." : ".");
+  $("exptitle").textContent = s.name;
+  $("explain").innerHTML = s.long;
+  if (!m) { $("facts").innerHTML = s.id === "input" ? "Input: <b>3 bands</b> of <b>128 × 128</b> pixels, " + (3 * 128 * 128).toLocaleString() + " numbers in all." : "Output: <b>512 numbers</b>, then <b>21 scores</b>."; $("vispanel").style.display = "none"; return; }
+  $("vispanel").style.display = "";
+  $("facts").innerHTML = "Output: <b>" + m.c + " feature maps</b> of <b>" + m.h + " × " + m.w + "</b> cells, " + (m.c * m.h * m.w).toLocaleString() + " numbers in all. Each cell depends on a region of <b>" + s.r + " × " + s.r + "</b> pixels of the input" + (s.r > 128 ? ", more than the whole image." : ".");
 }
-function render() { drawInput(); drawSel(); drawGrid(); drawFacts(); }
+function render() { drawText(); drawInput(); drawSel(); drawKernel(); drawGrid(); }
 
 $("csel").addEventListener("pointermove", e => {
   const m = cur(); if (!m) return;
@@ -187,18 +251,18 @@ $("csel").addEventListener("pointermove", e => {
 $("csel").addEventListener("pointerleave", () => { hover = null; drawInput(); drawSel(); });
 $("grid").addEventListener("pointerdown", e => {
   const m = cur(); if (!m) return;
-  const r = e.target.getBoundingClientRect(), n = Math.min(64, m.c), per = 8, cell = 56, gap = 3;
+  const r = e.target.getBoundingClientRect(), n = Math.min(60, m.c);
   const px = (e.clientX - r.left) / r.width * e.target.width, py = (e.clientY - r.top) / r.height * e.target.height;
-  const k = Math.floor(py / (cell + gap)) * per + Math.floor(px / (cell + gap));
+  const k = Math.floor(py / (CELL + GAP)) * PER + Math.floor(px / (CELL + GAP));
   if (k >= 0 && k < n) { chan = k; view = "maps"; chips($("vpick"), [["maps", "One map"], ["avg", "Average"]], () => view, v => { view = v; }); render(); }
 });
 
 function start() {
-  chips($("imgpick"), DATA.map((d, i) => [i, d.name]), () => img, v => { img = v; hover = null; buildNet(); });
-  chips($("wpick"), [["pre", "Pretrained"], ["rand", "Random"]], () => wts, v => { wts = v; });
+  $("modelnote").textContent = "The network is a ResNet-18 that was pretrained on ImageNet and then trained on the UC Merced land use dataset (21 classes, 1 foot imagery). It classified " + (DATA.accuracy * 100).toFixed(0) + "% of 420 held-out images correctly. These images were not used in training.";
+  chips($("imgpick"), IMGS.map((d, i) => [i, d.name]), () => img, v => { img = v; hover = null; buildNet(); });
   chips($("vpick"), [["maps", "One map"], ["avg", "Average"]], () => view, v => { view = v; });
   buildNet(); render();
-  DATA.forEach(d => { pic(d.input); ["pre", "rand"].forEach(k => Object.values(d[k]).forEach(m => { pic(m.sprite); pic(m.avg); })); });
+  IMGS.forEach(d => { pic(d.input); Object.values(d.stages).forEach(m => { pic(m.sprite); pic(m.avg); }); });
 }
 start();
 /*__BRIDGE__*/
