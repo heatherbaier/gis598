@@ -9,6 +9,18 @@
       var m = t && t.textContent.trim().match(/^(\d+(?:\.\d+)+)\s/);
       return m ? m[1] : null;
     }
+    side.querySelectorAll('li.sidebar-item .chapter-title').forEach(function (t) {
+      var m = t.textContent.match(/^(\d+(?:\.\d+)+)\s+Lab:\s*(.*)$/);
+      if (m) {
+        t.textContent = '';
+        t.appendChild(document.createTextNode(m[1] + ' '));
+        var tag = document.createElement('span');
+        tag.className = 'lab-tag'; tag.textContent = 'Lab';
+        t.appendChild(tag);
+        t.appendChild(document.createTextNode(' ' + m[2]));
+        t.closest('li.sidebar-item').classList.add('is-lab');
+      }
+    });
     var items = Array.prototype.slice.call(side.querySelectorAll('li.sidebar-item:not(.sidebar-item-section)'));
     items.forEach(function (parent) {
       var n = num(parent);

@@ -68,6 +68,12 @@ ul.sidebar-nest { display: none; margin: 0.1rem 0 0.35rem 0.85rem; padding-left:
 li.nest-open > ul.sidebar-nest { display: block; }
 .sidebar-sub a.sidebar-link { font-size: 0.87rem; padding: 0.26rem 0.6rem; }
 
+// Lab pages are marked with a small tag in the sidebar
+.lab-tag {
+  display: inline-block; margin: 0 0.1rem; padding: 0 0.4rem; border-radius: 999px; font-size: 0.68rem; font-weight: 750;
+  letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 0.08em; color: #fff; background: var(--accent-2, #1d9e75);
+}
+
 // ---- A thin color bar across the top, and a part label above each chapter title ----
 body::before {
   content: ""; position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 2000;
