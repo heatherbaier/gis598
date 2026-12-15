@@ -4,156 +4,446 @@ jupyter: python3
 ---
 
 <!--
-  OUTLINE PAGE. To be expanded into a full walkthrough lab like 4.2.1 (search and download the data, explore it,
-  prepare it, test on a few chips, build the full set, explore the output). The text and the code cells below are
-  the current draft. The cells use made-up coordinates, since no NAIP chips or tree labels have been downloaded yet.
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/4.2.3-detection-datasets.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
+
+  Cells marked "eval: false" write files, so they do not run when the page is built.
+  This page continues 4.2.2 and uses the same files in data/la_trees.
 -->
 
-An object detection model finds each object in an image and draws a box around it. Its dataset pairs each chip with a list of boxes. This page builds a dataset of individual trees in aerial imagery. It starts from a research question, and each part of the dataset follows from that question.
+An object detection model finds objects in an image and returns a box around each one. Its dataset pairs each image tile with a list of boxes. This lab builds such a dataset from the tree outlines that 4.2.2 turned into masks. You will turn the same polygons into boxes, cut overlapping windows, decide what to do with a tree that a window cuts in half, split by place, and write the boxes in the format that detection models read. The last part counts trees in each block group and compares the count with canopy area as a predictor of heat.
 
 ::: {.callout-note title="Learning objectives"}
-By the end of this page you should be able to
+By the end of this lab you should be able to
 
-- state how a research question sets the imagery, the chip size, the label source and the split of a detection dataset
-- match the pixel size of an image to the size of the objects in it
-- convert a bounding box from map coordinates to chip coordinates
-- cut a large scene into overlapping chips and decide what to do with objects at a chip's edge
+- convert polygons to bounding boxes and check their sizes
+- convert map coordinates to pixel coordinates
+- write boxes in the YOLO format and read them back to check them
+- cut overlapping windows and set a rule for objects that a window cuts
+- explain how that rule changes the number of boxes in the dataset
+- compare two measures of the same thing, a count and an area, as predictors of an outcome
 :::
 
 ## The research question
 
+This page continues the question from 4.2.2.
+
 ::: {.keyidea}
-**Research question.** How many individual trees stand in each residential neighborhood of Phoenix, and is the number of trees per hectare lower in lower-income neighborhoods?
+**Research question.** How much cooler are block groups with more tree canopy in Boyle Heights and City Terrace, and does the number of trees or the area of canopy explain the difference better?
 :::
 
-Trees cool streets, and the neighborhoods with fewer of them are hotter in summer. City tree programs plan where to plant and how to care for the trees they have. They often work from a **canopy map**, a map of the share of ground that trees cover. A canopy map merges neighboring crowns, so it cannot say how many trees there are, how large each one is, or how many would need to be planted to reach a target. A count needs a detection model, because the unit is a single tree.
+The last page measured canopy area with masks. Here the measure is the number of trees, which needs one box for each tree. A city forester usually thinks in trees, because a tree is what gets planted, watered and removed. Canopy area is what a satellite sees, and tree count is what a budget is written in. If the two measures explain heat equally well, either dataset will do. If they do not, the choice of label matters.
 
-The research is then a comparison. Count the trees in each neighborhood, divide by its area, and compare the density with the neighborhood's median income from the American Community Survey. Both sides of that comparison matter. A model that misses small trees, or misses trees in shade, would undercount most in the neighborhoods that already have the fewest.
-
-| Decision | What the question needs | Why |
+| Decision | What we chose | Why |
 |---|---|---|
-| Unit of observation | One tree crown | The result is a count |
-| Label | A bounding box around each crown | Counts and sizes need separate objects |
-| Imagery | NAIP aerial imagery, 0.6 to 1 m, with red, green, blue and near-infrared bands | A crown is several meters across, and NAIP is free |
-| Time | One growing season | Leaves are on, and the crowns are clear |
-| Chip | 512 by 512 pixels, about 300 m on a side | A few city blocks, with room for hundreds of trees |
-| Split | By neighborhood, and by city for a final test | The use is a new neighborhood, and later a new city |
+| Unit of observation | One window of 320 by 320 pixels, holding a list of boxes | The same size as the mask tiles, so the two datasets can be compared |
+| Label | One box for each tree polygon | A tree count is a count of boxes |
+| Windows | Overlapping, with a step of 160 pixels | An object near an edge appears whole in another window |
+| Edge rule | Keep a box if at least half of it is inside the window | Windows cut objects, and the rule sets how many |
+| Split | The same as 4.2.2, with City Terrace for testing | Both datasets answer the same question in the same places |
 
-## The imagery side
-
-The **National Agriculture Imagery Program** (NAIP) is run by the United States Department of Agriculture. It photographs the lower 48 states from aircraft during the growing season and releases the images into the public domain. The pixels are 0.6 to 1 m, depending on the state and the year, and each pixel has red, green, blue and near-infrared values. Each state is flown every two to three years. The imagery is also served through Microsoft Planetary Computer.
-
-The pixel size is chosen to fit the objects. A tree crown in a city is roughly 3 to 15 m across, which is 5 to 25 pixels at 0.6 m. That is enough to see a crown and to tell two neighbors apart. With Sentinel-2 at 10 m, a tree would be a single pixel and could not be counted. Aerial imagery of 0.1 m would show every branch, and it would also cost much more storage than the question needs. The question set the pixel size.
-
-A model must also handle the way a tree looks. Crowns are round from above, and a tree on a sunny side casts a shadow that falls across its neighbor. Crowns of different species differ in color. In a dense neighborhood the crowns touch, and it is hard to tell where one tree ends. These are properties of the objects, and they will be in the labels.
-
-## The label side
-
-A label for a detection dataset is a bounding box for each tree, usually with a class, which is "tree" here. There are three ways to get boxes.
-
-1. **Hand annotation.** A person draws a box around each crown in the chip. The boxes follow what is visible, and the cost is high.
-2. **City tree inventories.** Many cities publish a list of the trees that they manage. These are points and not boxes, and they include only public trees along streets and in parks. A tree in a backyard, which is most of the trees in a residential neighborhood, is not in them. A box can be made by placing a square of a typical crown size around each point.
-3. **Lidar.** A lidar survey measures the height of everything on the ground. Local peaks in the height are tree tops, and the surface around a peak outlines the crown. The boxes are cheap to make and they can be wrong where trees touch.
-
-Each source misses a different group of trees, and a model learns the pattern of what it was shown. A model trained on street trees would find them well and miss backyard trees, so the count in a neighborhood with many yards would be too low.
-
-Boxes have a few conventions. COCO stores the left, top, width and height of the box in pixels. Pascal VOC stores the left, top, right and bottom. YOLO stores the center and the size as fractions of the chip width and height. They hold the same information.
-
-## Boxes in chip coordinates
-
-Labels from a file are in map coordinates, in meters. A model needs them in pixels, counted from the top left of the chip. The conversion uses the **affine transform** of the image, which says where the top left corner is and how large a pixel is. The cell below builds the transform for a made-up NAIP chip at 0.6 m, and converts one made-up crown box.
+Load the libraries and the files. The cells are the same as on the last page, in shorter form.
 
 ```{python}
-from rasterio.transform import from_origin, rowcol
+import json
+from pathlib import Path
 
-x0, y0, pixel = 400000.0, 3700000.0, 0.6            # UTM coordinates of the top left corner, in meters
-transform = from_origin(x0, y0, pixel, pixel)
-
-crown = {"xmin": 400120.0, "ymin": 3699820.0, "xmax": 400126.5, "ymax": 3699826.0}
-rows, cols = rowcol(transform, [crown["xmin"], crown["xmax"]], [crown["ymax"], crown["ymin"]])
-col_left, col_right = (int(c) for c in cols)
-row_top, row_bottom = (int(r) for r in rows)
-print("left, top, right, bottom:", col_left, row_top, col_right, row_bottom)
-```
-
-The box is 10 by 10 pixels, which is a crown of about 6 m. Now write it in the COCO and YOLO forms for a chip that is 512 pixels wide.
-
-```{python}
-w, h = col_right - col_left, row_bottom - row_top
-print("COCO [x, y, width, height]:", [col_left, row_top, w, h])
-print("YOLO [x center, y center, width, height]:",
-      [round(float((col_left + w / 2) / 512), 4), round(float((row_top + h / 2) / 512), 4), round(w / 512, 4), round(h / 512, 4)])
-```
-
-## Cutting the chips
-
-A NAIP image is much larger than a chip, so it is cut into windows. A tree that falls on the boundary between two windows would be cut in half, so the windows overlap. The cell below makes windows of 512 pixels with a stride of 448, which is an overlap of 64 pixels, roughly the width of a large crown.
-
-```{python}
 import numpy as np
-
-scene = 2000                                          # a made-up scene, 2,000 pixels on a side
-size, stride = 512, 448
-starts = list(range(0, scene - size + 1, stride))
-if starts[-1] + size < scene:
-    starts.append(scene - size)                        # a last window flush with the edge
-windows = [(r, c) for r in starts for c in starts]
-print(len(starts), "windows in each direction,", len(windows), "chips")
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import rasterio
+from rasterio.features import rasterize
+from shapely.geometry import Point
 ```
-
-Some trees will still sit on a window's edge. A rule decides what to do with them. This one keeps a box if at least half of its area is inside the window, and clips it to the window.
 
 ```{python}
-def boxes_in_window(boxes, r0, c0, size=512, keep=0.5):
-    """boxes are (left, top, right, bottom) in scene pixels. Returns boxes in chip pixels."""
-    kept = []
-    for left, top, right, bottom in boxes:
-        il, it = max(left, c0), max(top, r0)
-        ir, ib = min(right, c0 + size), min(bottom, r0 + size)
-        if ir <= il or ib <= it:
-            continue
-        inside = (ir - il) * (ib - it) / ((right - left) * (bottom - top))
-        if inside >= keep:
-            kept.append((il - c0, it - r0, ir - c0, ib - r0))
-    return kept
+LOCAL = Path("../data")
+URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
+BASE = LOCAL if LOCAL.exists() else URL
 
-trees = [(100, 100, 112, 111), (500, 300, 520, 318), (508, 400, 528, 410)]    # made-up crowns
-print(boxes_in_window(trees, r0=0, c0=0))
-print(boxes_in_window(trees, r0=0, c0=448))
+WORK = Path("la_trees")          # the folder for your own files
+SAVED = f"{BASE}/la_trees"       # the same files, already made
+
+def find(name):
+    """Your own copy of a file if you made it, otherwise the saved one."""
+    return str(WORK / name) if (WORK / name).exists() else f"{SAVED}/{name}"
+
+def stretch(a, low=2, high=98):
+    """Scale each band to 0-1 between two percentiles so the picture has good contrast."""
+    out = np.empty(a.shape, dtype="float32")
+    for i in range(a.shape[0]):
+        lo, hi = np.percentile(a[i], [low, high])
+        out[i] = np.clip((a[i] - lo) / (hi - lo), 0, 1)
+    return out.transpose(1, 2, 0)
+
+imgs = {}
+for nb in ["BH", "CT"]:
+    with rasterio.open(find(f"{nb}_practice.tif")) as src:
+        imgs[nb] = dict(a=src.read(), transform=src.transform)
+
+canopy = gpd.read_file(find("canopy_practice.shp"))
+grid = gpd.read_file(find("samplegrid.shp"))
+print({nb: v["a"].shape for nb, v in imgs.items()}, len(canopy), "polygons,", len(grid), "grid cells")
 ```
 
-The second and third trees straddle the boundary at column 512. The first window keeps 60 percent of the second tree, clipped, and drops the third, which has only 20 percent inside. The second window keeps both of them whole. The second tree is in both windows, so a count made by adding up the boxes in every chip would count it twice. Counting trees across a whole neighborhood has to remove these duplicates, and that step belongs in the pipeline as much as the cutting.
+The data are the practice areas from 4.2.2, two squares of 1,920 by 1,920 pixels with the tree polygons inside them. If you have not read the last page, read the sections on the data and on the labeled cells first. Only the cells with `Selection` equal to 1 were outlined, so a box is only trustworthy inside those cells.
 
-::: {.yourturn}
-**Your turn.** Change `keep` to 0.9 and run the last two prints again. Does any tree now appear in two windows? What does the higher setting cost? Then say which setting you would choose for a count and why.
+## From polygons to boxes
 
-```python
+A **bounding box** is the smallest upright rectangle that holds a shape. It is given by four numbers, the smallest and largest coordinates along each axis. A polygon already knows these through its `bounds`. Detection models want pixel coordinates and not meters, so the cell converts each corner with the inverse of the image transform. The inverse of a transform turns a map position into a column and a row.
+
+```{python}
+def polygon_boxes(nb):
+    """One box for each polygon, in pixel coordinates of that neighborhood's image."""
+    inv = ~imgs[nb]["transform"]
+    rows = []
+    for pid, g in zip(canopy[canopy.nb == nb].pid, canopy[canopy.nb == nb].geometry):
+        x0, y0, x1, y1 = g.bounds                      # meters: left, bottom, right, top
+        c0, r0 = inv * (x0, y1)                        # top left corner as column, row
+        c1, r1 = inv * (x1, y0)                        # bottom right corner
+        rows.append(dict(nb=nb, pid=pid, x0=c0, y0=r0, x1=c1, y1=r1, center=g.representative_point()))
+    return pd.DataFrame(rows)
+
+boxes = pd.concat([polygon_boxes(nb) for nb in ["BH", "CT"]], ignore_index=True)
+boxes["w"] = boxes.x1 - boxes.x0
+boxes["h"] = boxes.y1 - boxes.y0
+boxes.loc[:, ["x0", "y0", "x1", "y1", "w", "h"]].describe().round(1)
+```
+
+Check the boxes against the image before trusting the conversion. The cell draws the boxes in a window of 300 pixels, as on the last page.
+
+```{python}
+fig, ax = plt.subplots(figsize=(6.5, 6.5))
+r0, c0, size = 900, 900, 300
+ax.imshow(stretch(imgs["BH"]["a"]), extent=(0, 1920, 1920, 0))
+for _, b in boxes[boxes.nb == "BH"].iterrows():
+    if b.x1 > c0 and b.x0 < c0 + size and b.y1 > r0 and b.y0 < r0 + size:
+        ax.add_patch(plt.Rectangle((b.x0, b.y0), b.w, b.h, fill=False, ec="yellow", lw=1))
+ax.set_xlim(c0, c0 + size); ax.set_ylim(r0 + size, r0); ax.axis("off")
+ax.set_title("One box for each tree polygon")
+plt.tight_layout()
+```
+
+The boxes sit on the crowns. Where crowns touch, the boxes of neighboring trees overlap, and a row of trees along a street gets a row of overlapping boxes. A polygon with a long or tilted shape has a box with empty corners, so a box is a looser fit than the outline it came from.
+
+### Which polygons are trees?
+
+A detection dataset turns each polygon into an object. That raises a question that a mask never asks, which is how many trees a polygon holds. A person who outlined touching crowns as one shape produced one box for several trees. Look at the size of the boxes, in pixels and in meters.
+
+```{python}
+boxes["w_m"] = boxes.w * 0.6
+boxes["h_m"] = boxes.h * 0.6
+longer = boxes[["w", "h"]].max(axis=1)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
+ax[0].hist(longer.clip(upper=80), bins=40, color="#5b4fc4")
+ax[0].set(xlabel="Longer side of the box, pixels (clipped at 80)", ylabel="Boxes")
+ax[1].scatter(boxes.w, boxes.h, s=3, alpha=0.3, color="#5b4fc4")
+ax[1].set(xlim=(0, 100), ylim=(0, 100), xlabel="Width, pixels", ylabel="Height, pixels")
+plt.tight_layout()
+print("median longer side:", round(longer.median(), 1), "pixels,", round(longer.median() * 0.6, 1), "m")
+print("share of boxes with a longer side under 16 pixels:", round((longer < 16).mean(), 2))
+print("largest box:", round(longer.max()), "pixels")
+```
+
+The median box has a longer side of 9.8 pixels, which is 5.9 m, and 83 percent of the boxes have a longer side under 16 pixels. The largest is 58 pixels, or 35 m. Most trees are small objects, about 10 pixels wide in a window of 320, and that is hard for a detection model. The boxes in the long tail are the merged crowns.
+
+The count of boxes is therefore a count of mapped canopy patches, and the number of trees is somewhat larger. Every detection dataset has this problem. The researcher decides what counts as one object and writes it down. The next sections use the polygons as they are.
+
+## Labeled windows
+
+A model reads windows of the image and never the whole neighborhood. Use the same size as in 4.2.2, 320 by 320 pixels. The difference from the last page is that the windows overlap. The step between windows is 160 pixels, half the size, so each tree appears in several windows and is near the middle of at least one of them.
+
+Keep only the windows that lie almost entirely in labeled cells. Rasterize the selected cells to find which pixels were labeled.
+
+```{python}
+WIN, STEP = 320, 160
+
+labeled = {}
+for nb in ["BH", "CT"]:
+    h, w = imgs[nb]["a"].shape[1:]
+    labeled[nb] = rasterize([(g, 1) for g in grid[(grid.nb == nb) & (grid.Selection == 1)].geometry],
+                            out_shape=(h, w), transform=imgs[nb]["transform"], fill=0, dtype="uint8")
+
+rows = []
+for nb in ["BH", "CT"]:
+    h, w = labeled[nb].shape
+    for r in range(0, h - WIN + 1, STEP):
+        for c in range(0, w - WIN + 1, STEP):
+            rows.append(dict(window=f"{nb}_r{r:04d}_c{c:04d}", nb=nb, row=r, col=c,
+                             labeled=labeled[nb][r:r + WIN, c:c + WIN].mean()))
+windows = pd.DataFrame(rows)
+keep = windows[windows.labeled > 0.95].reset_index(drop=True)
+print(len(windows), "windows,", len(keep), "kept")
+keep.groupby("nb").size()
+```
+
+Of the 242 windows, 103 are kept, 45 in Boyle Heights and 58 in City Terrace. The difference comes from where the labeled cells are. In Boyle Heights they form a checkerboard, and each of the five cells holds nine whole windows. In City Terrace four labeled cells touch in a block, so windows that cross the line between two of them are also fully labeled.
+
+Polygons that lie outside the labeled cells must not become boxes. Keep a polygon only if its center is inside a selected cell, the same rule that the block-group table used.
+
+```{python}
+cells = grid[grid.Selection == 1].geometry.union_all()
+boxes = boxes[[cells.contains(p) for p in boxes.center]].drop(columns="center").reset_index(drop=True)
+print(len(boxes), "boxes in labeled cells")
+```
+
+## What to do with a box that a window cuts
+
+A window of 320 pixels cuts some objects at its edge. A tree with half of its crown inside the window is a half tree, and a model that is trained on half trees will learn that a half tree is a tree. A model that is not trained on them will meet them at test time. There is no correct answer, so the dataset needs a rule that is written down. The rule used here has two parts. A box is kept if the share of its area that lies inside the window is at least `min_share`, and a box that is kept is clipped to the window.
+
+```{python}
+def window_boxes(nb, row, col, min_share=0.5):
+    """Boxes for one window, in the pixel coordinates of the window."""
+    b = boxes[boxes.nb == nb]
+    x0, y0 = (b.x0 - col).clip(lower=0), (b.y0 - row).clip(lower=0)
+    x1, y1 = (b.x1 - col).clip(upper=WIN), (b.y1 - row).clip(upper=WIN)
+    inside = ((x1 - x0).clip(lower=0) * (y1 - y0).clip(lower=0)) / (b.w * b.h)
+    out = pd.DataFrame(dict(x0=x0, y0=y0, x1=x1, y1=y1, share=inside))
+    return out[(out.share >= min_share) & (out.share > 0)].drop(columns="share")
+
+for s in [0.01, 0.25, 0.5, 0.75, 0.99]:
+    n = [len(window_boxes(r.nb, r.row, r.col, s)) for r in keep.itertuples()]
+    print(f"keep a box if at least {s:>4.0%} is inside: {np.mean(n):6.1f} boxes per window, {sum(n):5d} in all")
+```
+
+The rule changes the data. Keeping any box that touches the window gives 174.8 boxes per window, and keeping only whole boxes gives 156.5, which is 12 percent fewer from the same polygons. A strict rule trains a model on fewer partial trees, and a loose rule trains it on pieces that it may not be able to recognize. The middle choice is not better in itself, and the rule belongs in the dataset card.
+
+Use one half. Make the boxes for every kept window and look at a few.
+
+```{python}
+MIN_SHARE = 0.5
+labels = {r.window: window_boxes(r.nb, r.row, r.col, MIN_SHARE) for r in keep.itertuples()}
+keep["n_boxes"] = [len(labels[w]) for w in keep.window]
+
+pick = keep.sort_values("n_boxes").iloc[np.linspace(0, len(keep) - 1, 4).astype(int)]
+fig, axes = plt.subplots(1, 4, figsize=(14, 3.8))
+for ax, r in zip(axes, pick.itertuples()):
+    ax.imshow(stretch(imgs[r.nb]["a"])[r.row:r.row + WIN, r.col:r.col + WIN])
+    for b in labels[r.window].itertuples():
+        ax.add_patch(plt.Rectangle((b.x0, b.y0), b.x1 - b.x0, b.y1 - b.y0, fill=False, ec="yellow", lw=1))
+    ax.set_title(f"{r.n_boxes} boxes", fontsize=9)
+    ax.axis("off")
+plt.tight_layout()
+print(keep.n_boxes.describe().round(1))
+```
+
+The number of boxes per window runs from 53 to 313, with a median of 164. The window with 53 boxes holds a freeway interchange, and the window with 313 is a dense area of small lots and trees. Detection code usually has a maximum number of boxes per image, and one window here has 313, so check that setting before training. The windows overlap, so the same polygon appears in several of them. The 103 windows hold 17,123 boxes, and they come from 6,449 polygons.
+
+## Splitting by place
+
+The split is the same as on the last page, so that the two datasets can be compared. City Terrace is the test area, and one grid cell of Boyle Heights is held out for validation. A window belongs to the cell that holds its center. Windows of one cell overlap each other, so the whole cell has to go into one group. If two overlapping windows were in different groups, the same tree would be in training and in the test.
+
+```{python}
+centers = gpd.GeoDataFrame(
+    keep.copy(),
+    geometry=[Point(*(imgs[r.nb]["transform"] * (r.col + WIN / 2, r.row + WIN / 2))) for r in keep.itertuples()],
+    crs=26911)
+keep["cell"] = gpd.sjoin(centers, grid[["cell", "geometry"]], how="left", predicate="within")["cell"].values
+
+rng = np.random.default_rng(3)
+bh_cells = sorted(keep[keep.nb == "BH"].cell.unique())
+val_cells = set(rng.choice(bh_cells, size=max(1, round(0.2 * len(bh_cells))), replace=False))
+keep["split"] = np.where(keep.nb == "CT", "test", np.where(keep.cell.isin(val_cells), "val", "train"))
+keep.groupby("split").agg(windows=("window", "count"), cells=("cell", "nunique"),
+                          boxes=("n_boxes", "sum"), boxes_per_window=("n_boxes", "mean")).round(1)
+```
+
+Training has 36 windows from four cells, validation has 9 from one cell, and the test has 58 from City Terrace. The test windows hold 209 boxes each on average against 108 in training, so City Terrace is much denser in trees than the area that the model learns from. That is the same difference as on the last page, now seen as boxes. A few City Terrace windows cross the line between two touching cells, and since all of City Terrace is in the test, they cross no group boundary.
+
+Check that no two windows from different groups overlap. The test is cheap, and it catches a leak that would make every later number look better than it is.
+
+```{python}
+leaks = 0
+for nb in ["BH", "CT"]:
+    k = keep[keep.nb == nb]
+    for i, a in k.iterrows():
+        for j, b in k.iterrows():
+            if i < j and a.split != b.split and abs(a.row - b.row) < WIN and abs(a.col - b.col) < WIN:
+                leaks += 1
+print("pairs of windows in different groups that overlap:", leaks)
+```
+
+## Writing the dataset
+
+The most common format for detection is the one used by YOLO models. Each image has a text file of the same name with one line for each box. A line holds the class and the center and size of the box, as fractions of the image width and height. With one class, trees, the class is 0. The fractions make the label independent of the image size.
+
+```{python}
+def yolo_lines(df):
+    """One line per box: class x_center y_center width height, each from 0 to 1."""
+    xc, yc = (df.x0 + df.x1) / 2 / WIN, (df.y0 + df.y1) / 2 / WIN
+    w, h = (df.x1 - df.x0) / WIN, (df.y1 - df.y0) / WIN
+    return [f"0 {a:.6f} {b:.6f} {c:.6f} {d:.6f}" for a, b, c, d in zip(xc, yc, w, h)]
+
+example = keep.sort_values("n_boxes").iloc[len(keep) // 2]
+print(example.window, "has", example.n_boxes, "boxes. The first three lines of its label file are")
+print("\n".join(yolo_lines(labels[example.window])[:3]))
+```
+
+Write the folders. A file called `data.yaml` tells the training code where the images and labels are and what the class is called.
+
+```{python}
+#| eval: false
+from PIL import Image
+
+for r in keep.itertuples():
+    folder = WORK / "detection" / r.split
+    (folder / "images").mkdir(parents=True, exist_ok=True)
+    (folder / "labels").mkdir(parents=True, exist_ok=True)
+    window = imgs[r.nb]["a"][:, r.row:r.row + WIN, r.col:r.col + WIN]
+    Image.fromarray(window.transpose(1, 2, 0)).save(folder / "images" / f"{r.window}.png")
+    (folder / "labels" / f"{r.window}.txt").write_text("\n".join(yolo_lines(labels[r.window])) + "\n")
+
+(WORK / "detection" / "data.yaml").write_text("path: .\ntrain: train/images\nval: val/images\ntest: test/images\nnames:\n  0: tree\n")
+keep.to_csv(WORK / "detection" / "manifest.csv", index=False)
+```
+
+A format is only correct if it reads back to the same boxes. Parse the lines of one window, convert them back to pixels, and draw them on the image. A mistake in the order of the numbers, or a mix of the width and the height, shows up as boxes in the wrong place.
+
+```{python}
+r = keep.iloc[len(keep) // 2]
+parsed = np.array([[float(v) for v in line.split()[1:]] for line in yolo_lines(labels[r.window])]) * WIN
+
+fig, ax = plt.subplots(figsize=(5, 5))
+ax.imshow(stretch(imgs[r.nb]["a"])[r.row:r.row + WIN, r.col:r.col + WIN])
+for xc, yc, w, h in parsed:
+    ax.add_patch(plt.Rectangle((xc - w / 2, yc - h / 2), w, h, fill=False, ec="yellow", lw=1))
+ax.axis("off")
+ax.set_title(f"{r.window}, boxes read back from the label file")
+plt.tight_layout()
+```
+
+The boxes line up with the crowns, so the numbers are in the right order and the width and height are not swapped. The large overlapping boxes at the lower left cover a stand of big crowns that the labelers outlined one by one.
+
+Another common format is COCO, a single JSON file that lists all images, all boxes and the classes. A COCO box is `[x, y, width, height]` in pixels, measured from the top left corner. It is the same information as the YOLO line in a different order. Tools exist to convert between the two, and the first thing to check after a conversion is the order of the numbers.
+
+Compare with the prepared YOLO set from the authors. It has 244, 27 and 100 tiles in training, validation and test, with about 104 boxes per tile. Their tiles do not overlap and ours do, so the numbers of tiles do not compare, but the boxes per window do. Ours average 166. The block-group table below gives a reason. A typical block group has about 33 trees per hectare, which is about 120 for a window of 3.7 hectares, so the practice squares are denser than the average. The median box in their set is about 8 pixels, and ours is 8.8 pixels wide.
+
+## Using the boxes to answer the question
+
+The question is about block groups, so count the trees in each. The table `bg_trees.csv` from 4.2.2 has two columns that this page uses. The column `trees` is the number of polygons whose center is in the block group and in a labeled cell, and `box_ha` is the area of their bounding boxes in hectares. Join the table to the block groups and to the temperature composite from the last page.
+
+```{python}
+with rasterio.open(find("lst_summer2022.tif")) as src:
+    lst = src.read(1)
+    lst_t, lst_crs = src.transform, src.crs
+lst = np.where(lst == -9999, np.nan, lst)
+
+bgs = gpd.read_file(find("block_groups.geojson")).to_crs(lst_crs)
+labeled_all = gpd.GeoSeries([grid[grid.Selection == 1].geometry.union_all()], crs=26911).to_crs(lst_crs).iloc[0]
+```
+
+The block groups reach beyond the practice squares, so use the labeled cells of the whole grid. The file `samplegrid.shp` holds all 200 cells. Take the mean temperature over the labeled part of each block group.
+
+```{python}
+def zonal_mean(geom):
+    m = rasterize([(geom, 1)], out_shape=lst.shape, transform=lst_t, fill=0) == 1
+    v = lst[m]
+    v = v[~np.isnan(v)]
+    return v.mean() if len(v) >= 4 else np.nan
+
+bgs["lst"] = [zonal_mean(g.intersection(labeled_all)) for g in bgs.geometry]
+t = pd.read_csv(find("bg_trees.csv"), dtype={"geoid": str})
+data = bgs.drop(columns="geometry").merge(t, on="geoid").dropna(subset=["lst"])
+data["canopy_pct"] = 100 * data.canopy_ha / data.labeled_ha
+data["trees_per_ha"] = data.trees / data.labeled_ha
+data["box_pct"] = 100 * data.box_ha / data.labeled_ha
+print(len(data), "block groups")
+data[["trees_per_ha", "canopy_pct", "box_pct", "lst"]].describe().round(2)
+```
+
+Now compare the three measures as predictors of temperature, each with its correlation and its share of variance.
+
+```{python}
+fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), sharey=True)
+for ax, (col, label) in zip(axes, [("trees_per_ha", "Trees per hectare (boxes)"),
+                                    ("canopy_pct", "Canopy, percent of area (masks)"),
+                                    ("box_pct", "Box area, percent of area")]):
+    r = np.corrcoef(data[col], data.lst)[0, 1]
+    fit = np.polyfit(data[col], data.lst, 1)
+    ax.scatter(data[col], data.lst, s=16, color="#5b4fc4")
+    xs = np.array([data[col].min(), data[col].max()])
+    ax.plot(xs, np.polyval(fit, xs), color="#d9534f")
+    ax.set(xlabel=label, title=f"r = {r:.2f}, R² = {r ** 2:.2f}")
+axes[0].set_ylabel("Surface temperature, °C")
+plt.tight_layout()
+```
+
+The count does not predict heat. Its correlation with temperature is −0.04 and its R² is 0.00. Canopy area has a correlation of −0.45 and an R² of 0.20, and the area of the boxes has −0.46 and 0.22. In these block groups how much ground the trees cover goes with heat, and how many trees there are does not. The box area does as well as the mask because it adds up the size of each box, so it measures area and not number. As on the last page, this is a correlation between neighborhoods, and it does not show what planting would do.
+
+Why would the count fail? Two block groups can hold the same number of trees and very different canopy, since a crown can be 3 m or 15 m across. Check how the measures relate and how the size of a tree varies with temperature.
+
+```{python}
+print("correlation of trees per hectare with canopy percent:", round(np.corrcoef(data.trees_per_ha, data.canopy_pct)[0, 1], 2))
+print("correlation of box area with canopy area:", round(np.corrcoef(data.box_pct, data.canopy_pct)[0, 1], 2))
+print("box area divided by canopy area, overall:", round(data.box_ha.sum() / data.canopy_ha.sum(), 2))
+data["m2_per_tree"] = 1e4 * data.canopy_ha / data.trees
+quarter = pd.qcut(data.lst, 4, labels=["coolest", "second", "third", "hottest"])
+data.groupby(quarter, observed=True)[["m2_per_tree", "trees_per_ha", "canopy_pct"]].mean().round(1)
+```
+
+Block groups with more trees per hectare tend to have more canopy, but the link is loose, with a correlation of 0.72. The size of a polygon is the missing piece. The coolest quarter of block groups has 38 m² of canopy per polygon, and the hottest quarter has 23 m². Trees per hectare is between 31 and 35 in all four quarters. The cooler block groups do not have more trees. They have larger patches of canopy. Box area and canopy area correlate at 1.00, and a box is 1.46 times the area of the polygon that it surrounds, so box area is close to a scaled copy of canopy area, and that is why it matches the mask.
+
+Your turn. The box area gets close to canopy area because it uses the size of each box and not only the count. Fit a line of temperature on trees per hectare and the average box size together, and compare its R² with the canopy line. What does the answer say about the value of a detector that reports a box size and not only a count?
+
+```{python}
 # your code here
 ```
-:::
+
+## Documenting the dataset
+
+```{python}
+card = {
+    "name": "Los Angeles tree detection windows, practice area",
+    "question": "How much cooler are block groups with more tree canopy, and does tree count or canopy area explain it better?",
+    "unit": "Window of 320 x 320 pixels at 0.6 m, which is 192 m square, with a step of 160 pixels",
+    "label": "One box for each hand-drawn polygon, from its bounds. Class 0 is tree. YOLO format, normalized",
+    "edge_rule": f"A box is kept if at least {MIN_SHARE:.0%} of its area is inside the window, and it is clipped",
+    "imagery": "NAIP 2022 color-infrared, bands near-infrared, red, green, uint8, EPSG:26911",
+    "labeled_area": "Only windows with more than 95 percent of pixels in cells marked Selection = 1",
+    "split": "Boyle Heights cells for train and validation, City Terrace for test, whole cells in one group",
+    "size": f"{len(keep)} windows and {int(keep.n_boxes.sum())} boxes from two practice areas",
+    "known_issues": [
+        "A box is a polygon's bounds. A polygon that holds several touching crowns gives one box",
+        "A box around a tilted shape includes empty corners",
+        "Windows overlap, so a tree appears in several windows, and counts must be made from polygons and not from windows",
+        "Only half of the area is labeled",
+    ],
+}
+print(json.dumps(card, indent=2))
+```
+
+```{python}
+#| eval: false
+json.dump(card, open(WORK / "detection" / "dataset_card.json", "w"), indent=2)
+```
 
 ## Questions to consider
 
-1. Two crowns overlap at their edges. Does the dataset have one box for each tree or one for the pair? What does the model learn from your choice, and how does it change the count in a dense neighborhood?
-2. A tree at the edge of a chip is half visible. Keep it, drop it or mark it as uncertain? What happens at test time on a new neighborhood?
-3. Boxes are easy to draw, but a circle fills only about 79 percent of its box. What would a polygon label add, and what would it cost?
-4. Two annotators label the same chips. How would you measure whether they agree, and what would you do if they do not?
-5. Backyard trees are missing from the city inventory. If the labels come only from the inventory, which neighborhoods will the model undercount, and how would that affect the comparison with income?
-6. NAIP is flown once every two to three years, and a tree inventory is updated on its own schedule. How far apart can the imagery and the labels be before a label is wrong?
-7. The model is trained in Phoenix. Would you trust it in a city with different tree species, a different climate and a different season of imagery?
+1. The boxes of this dataset come from polygons, so a box around a tilted shape has empty corners. How would that affect a model and the score that it gets?
+2. A model finds half the trees in a block group. If it finds the same share everywhere, does the count still predict heat? If it finds more trees in some places than others, what happens to the comparison?
+3. Windows overlap by half. Why would a method that adds up the boxes of every window count some trees twice, and how would you count from the windows of a whole neighborhood?
+4. The edge rule keeps a box if half of it is inside. What would a rule of 90 percent do to the number of boxes per window?
+5. Boxes that are 8 pixels wide are small for a detection model. What would you change in the dataset to help, the window size, the image resolution, or something else?
+6. A forester asks for a count of trees by street. Which of the two datasets would you build, and what extra data would you need?
+7. The count did not predict heat and the area did. Does this mean the count is a worse measure of trees, or a worse measure of cooling? Explain the difference.
 
 ::: {.callout-note title="Frontier"}
-Foundation models for images can be asked to find objects with few or no labeled examples, and they are being tested for tree counting. How well they handle shade and dense crowns is still being studied. 4.6 introduces them.
+Detectors such as YOLO read an image once and return all boxes, which makes them fast enough to run over a whole city. Small and crowded objects are the hard case, and much of the research on aerial detection is about them. A different approach skips boxes and predicts a point at the center of each object, which suits trees that touch. Models that produce an outline for each object, called instance segmentation, give both a count and an area from one model.
 :::
 
 ::: {.callout-warning title="What could go wrong"}
-A count that is too low in some neighborhoods can turn into too little investment there. Test the model in the neighborhoods that matter for the research question and not only on average. Aerial imagery at this resolution also shows private yards, so think about whether and how to share maps and counts at the level of a single property.
+A count depends on what the person who made the labels called one object. Merged crowns turn into one box, and the number of trees is lower than the number in the field. Windows that overlap give each tree several chances to be found, and a count made from windows can count a tree twice. An edge rule changes the number of boxes by itself, so two datasets cut from the same polygons can disagree. Finally, a comparison between a count and an area is only fair if both come from the same labels, and here they do. With labels from two sources, a difference could come from the sources.
 :::
 
 ## Summary
 
-- A detection dataset pairs each chip with a list of boxes, and the unit of observation is the object.
-- The size of the objects sets the pixel size. A tree crown of several meters needs pixels of about a meter or finer.
-- Box labels come from hand annotation, from inventories and from lidar, and each misses a different group of objects.
-- Map coordinates are converted to chip coordinates with the affine transform of the image.
-- Chips should overlap so that objects are not cut in two, and a rule decides what to keep at an edge. Counts have to remove the duplicates that overlap creates.
+- A bounding box is the bounds of a shape. Convert map coordinates to pixels with the inverse of the image transform.
+- Decide what counts as one object and write it down. In this data one polygon can hold several trees.
+- Overlapping windows need a rule for objects that the edge cuts, and the rule changes the number of boxes.
+- Windows that overlap must be in the same group of the split, or a tree is in training and in the test.
+- YOLO labels hold the class and the center and size as fractions of the image. Read them back and draw them to check.
+- A count and an area measure different things, and which one fits depends on the question. In these block groups canopy area explained heat (R² of 0.20) and tree count did not (R² of 0.00). The summed area of the boxes did as well as the mask (R² of 0.22), because it carries the size of each tree and not only the number.
+
+Next, [4.3](4.3-cnns.qmd) turns to the models that read these datasets.

@@ -4,137 +4,703 @@ jupyter: python3
 ---
 
 <!--
-  OUTLINE PAGE. To be expanded into a full walkthrough lab like 4.2.1 (search and download the data, explore it,
-  prepare it, test on a few chips, build the full set, explore the output). The text and the two code cells below are
-  the current draft.
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/4.2.2-segmentation-datasets.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
+
+  Cells marked "eval: false" download data, write files or search a catalog, so they do not run when the page is built.
+  Their results are saved in data/la_trees, and the cells after them read those saved files.
+  data/la_trees holds a small practice area cut from a larger public data set, plus two small tables and a temperature image.
 -->
 
-A segmentation model gives a class to every pixel, so its dataset pairs each image chip with a mask of the same size. This page builds a flood mapping dataset. It starts from a research question, and each part of the dataset follows from that question.
+A segmentation model gives a class to every pixel, so its dataset pairs each image tile with a mask of the same size. This lab builds such a dataset for tree canopy in two neighborhoods of Los Angeles. You will download a public data set of aerial images and hand-drawn tree outlines, turn the outlines into masks, cut the images and masks into tiles, split them by place, and write them in the layout that a segmentation model reads. The last part uses the labels to answer a question about heat, which is the reason for building the dataset.
 
 ::: {.callout-note title="Learning objectives"}
-By the end of this page you should be able to
+By the end of this lab you should be able to
 
-- state how a research question sets the sensor, the dates, the label source and the split of a segmentation dataset
-- explain why flood mapping uses radar and why it needs a before and an after image
-- compare hand labels, labels from existing products, and labels made by a rule
-- cut a scene and its mask into aligned chips and choose which chips to keep
+- explain why the same trees can be labeled as masks or as boxes, and how the research question decides which
+- read a color-infrared aerial image and explain why trees look red in it
+- check how a label set was made, including which areas were left unlabeled
+- convert polygons to a mask that lines up with an image
+- cut an image and its mask into tiles and choose which tiles to keep
+- split tiles by place so that the test area is a different neighborhood
+- search a public catalog for an outcome variable and join it to the labels by area
 :::
 
 ## The research question
 
+Trees cool a city. They shade pavement and roofs, and they release water vapor. Cities plant trees to reduce heat, and a planting program needs to know where canopy is now. A ground survey of every tree is slow and expensive, so cities look for ways to measure canopy from images.
+
+Boyle Heights and City Terrace are two neighborhoods on the east side of Los Angeles. A team at the University of Southern California outlined trees by hand in a large part of both and released the outlines together with the aerial images [@yoo2025]. That gives us labels for a question about heat.
+
 ::: {.keyidea}
-**Research question.** After a major river flood, how much of the flooded land lay outside the mapped 100-year floodplain, and which neighborhoods did it affect?
+**Research question.** How much cooler are block groups with more tree canopy in Boyle Heights and City Terrace, and does the number of trees or the area of canopy explain the difference better?
 :::
 
-Flood hazard maps are drawn from past data, and they can fall behind changes in rainfall and development. The **100-year floodplain**, which the Federal Emergency Management Agency (FEMA) calls the Special Flood Hazard Area, is the land that has a 1 percent chance of flooding in any year. Insurance requirements and building rules follow its boundary. Flooding outside it is a common concern, but measuring it after an event needs a map of where the water actually was.
+The two halves of the question call for two different datasets. The area of canopy is a quantity of pixels, so it needs a mask. The number of trees is a count of objects, so it needs a box around each tree. This page builds the mask dataset and measures canopy area. The next page, [4.2.3](4.2.3-detection-datasets.qmd), builds the box dataset, counts trees, and compares the two measures. Every choice in the table below follows from the question.
 
-A segmentation model can produce that map from satellite imagery within days of an event. Then the research is a spatial comparison. Overlay the flood extent on the floodplain layer and on neighborhood boundaries, and measure the share that lies outside. The quality of that answer depends on how well the model finds flood water in an event that it has never seen, so the dataset is built around that test.
-
-| Decision | What the question needs | Why |
+| Decision | What we chose | Why |
 |---|---|---|
-| Unit of observation | A pixel, within a chip | The result is a map |
-| Label | Flood water, with permanent water removed | The floodplain is compared with new water only |
-| Imagery | Radar during the event, plus a before image | Storms bring cloud, and a flood is a change |
-| Time | Within a few days of the peak | Flood water recedes |
-| Chip | 256 by 256 pixels at 10 m, 2.6 km on a side | Enough context to tell a flooded field from a lake |
-| Split | By flood event | The use is a new event, so the test is a new event |
+| Unit of observation | One tile of 320 by 320 pixels | Large enough to hold many trees and their surroundings, small enough for a model |
+| Label | A mask with a value for tree, not tree and unlabeled | Canopy area is a count of tree pixels |
+| Imagery | NAIP aerial photographs from 2022, 0.6 m pixels, color-infrared | Free, covers the United States, and sharp enough to see a single tree crown |
+| Time | Summer 2022 for temperature | Heat matters most in summer, and it matches the year of the imagery |
+| Outcome | Land surface temperature from Landsat, by census block group | A satellite measure that covers the whole area |
+| Split | By neighborhood, with Boyle Heights for training and City Terrace for testing | A model should work in a neighborhood it has not seen |
 
-## The imagery side
-
-Floods occur during storms, and optical imagery is covered by cloud when it matters most. Radar passes through cloud and acquires at night. **Synthetic aperture radar** (SAR) sends a signal and records what comes back. Calm water reflects the signal away from the sensor, so flooded ground appears dark. Sentinel-1 is a radar satellite that gives free imagery at about 10 m, and it is the usual choice for flood mapping.
-
-Radar has weaknesses. Wind roughens a water surface and brightens it. Flooded buildings and flooded vegetation return the signal strongly and look bright, not dark, so floods in towns and forests are hard to see. Steep terrain casts radar shadows that look like water. Optical imagery separates water from land when it is available, so many datasets pair the two sensors.
-
-A flood is a change, so the dataset needs an image from before the event as well. A lake and a river look the same in both images. Only the new water is the flood. A global layer of permanent water, such as the JRC Global Surface Water dataset [@pekel2016], can be used to remove the water that is always there.
-
-## The label side
-
-A mask for a flood event comes from one of three places.
-
-1. **Hand labels.** An analyst draws the flood extent on the imagery. Quality is high and the cost per chip is high too, so there are few of them.
-2. **Existing products.** Rapid mapping services publish flood extents after major events, and these can be reused as labels.
-3. **Rules.** A threshold on the radar signal, or on a water index in optical imagery, marks the water pixels automatically. A rule can label any number of chips, but the model then learns the rule along with its mistakes.
-
-Sen1Floods11 is a public dataset that combines these sources. It has hand-labeled chips for a small set of events and many more chips labeled by rules [@bonafilia2020]. A model trained on the second kind can be only as good as the rule that produced the labels. A model for the research question has to be tested on events with trustworthy hand labels.
-
-Segmentation labels bring problems of their own.
-
-- **Classes are imbalanced.** Water covers a small share of most chips, so a model that predicts "dry" everywhere scores well on pixel accuracy.
-- **Some pixels have no label.** Clouds, radar shadow and gaps in the imagery cannot be labeled. They are given a reserved value, such as 255, that the loss function skips.
-- **The mask and the image must share a grid.** They need the same coordinate system, the same pixel size and the same alignment. A shift of one pixel moves every boundary.
-
-## Cutting the chips
-
-A scene is too large for a model, so it is cut into chips. The code below does this for the Landsat scene from 2.3. It uses the dark surface rule from that chapter as a stand-in label. The result is a rule-based mask and not ground truth, and it marks shadow and dense forest along with water.
+Start by loading the libraries that the lab uses.
 
 ```{python}
+import json
+import urllib.request
 from pathlib import Path
-import numpy as np
-import rasterio
-from rasterio.windows import Window
 
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import rasterio
+from rasterio.features import rasterize
+from shapely.geometry import Point, box
+```
+
+The files for this lab are in the course repository. The next cell uses the data folder next to this notebook if it is there and otherwise reads the files online. It also sets up a folder called `la_trees` for the files that you make yourself. A small function checks your folder first and falls back to the saved files, so you can skip the downloads and still run every cell.
+
+```{python}
 LOCAL = Path("../data")
 URL = "https://raw.githubusercontent.com/heatherbaier/gis598/master/data"
 BASE = LOCAL if LOCAL.exists() else URL
 
-src = rasterio.open(f"{BASE}/landsat8_foz_do_iguacu.tif")
-refl = src.read().astype("float32") * 0.00002 - 0.1
-mask = (refl[2] < 0.03).astype("uint8")
-```
+WORK = Path("la_trees")          # the folder for your own files
+SAVED = f"{BASE}/la_trees"       # the same files, already made
 
-A window selects one chip. The chip and the mask are cut from the same rows and columns, which keeps them aligned.
+def find(name):
+    """Your own copy of a file if you made it, otherwise the saved one."""
+    return str(WORK / name) if (WORK / name).exists() else f"{SAVED}/{name}"
+```
 
 ```{python}
-size = 256
-chip = src.read(window=Window(256, 256, size, size))
-label = mask[256:256 + size, 256:256 + size]
-print(chip.shape, label.shape)
+#| eval: false
+WORK.mkdir(exist_ok=True)
 ```
 
-Looping over the scene gives every chip. Here is the share of each chip that the rule marked as water.
+## Getting the data
+
+The data set is published on Zenodo, a research archive that gives every data set a permanent identifier (a DOI) and a license. This one is released under a Creative Commons Attribution license, so you may use and share it if you cite it. The citation is Yoo and colleagues [-@yoo2025]. The record is at `doi.org/10.5281/zenodo.17459767`, and it holds one zip file of 637.6 MB. Download it and check the checksum, a short code that changes if even one byte of the file is different. The record lists the checksum, so a match tells you that the download is complete.
 
 ```{python}
-share = []
-for row in range(0, src.height - size + 1, size):
-    share.append([mask[row:row + size, col:col + size].mean()
-                  for col in range(0, src.width - size + 1, size)])
+#| eval: false
+import hashlib, requests, zipfile
 
-np.round(share, 2)
+zip_url = "https://zenodo.org/records/17459767/files/BH_CT_Data.zip?download=1"
+with requests.get(zip_url, stream=True, timeout=300) as reply:
+    reply.raise_for_status()
+    with open(WORK / "BH_CT_Data.zip", "wb") as out:
+        for part in reply.iter_content(1 << 20):
+            out.write(part)
+
+md5 = hashlib.md5(open(WORK / "BH_CT_Data.zip", "rb").read()).hexdigest()
+print(md5, md5 == "bfc5ecaecd2ec179b4e89951a565564f")
+zipfile.ZipFile(WORK / "BH_CT_Data.zip").extractall(WORK / "data")
 ```
 
-The scene is 800 by 900 pixels, so three chips fit across and three down, and the last 32 columns and 132 rows are left over. Chips with a stride of 128 pixels overlap by half and give 30 chips from the same scene.
+```text
+bfc5ecaecd2ec179b4e89951a565564f True
+```
 
-Each choice here changes the dataset. The chip in the lower left holds little water, and the chips in the upper right are mostly water. If the dataset keeps every chip, the model sees mostly empty chips in a large scene. If it keeps only chips with some water, the model never learns what an empty chip looks like, and it will find water in places that have none. For this research question the second choice is risky, because the map of a whole region is made mostly of chips with little or no flood water.
+The zip holds four folders. The authors describe them in a README.
 
-::: {.yourturn}
-**Your turn.** Change `size` to 128 and rebuild the table. How many chips have no water at all? Then choose a rule for dropping chips and say how it would change the share of water pixels in the training set.
+| Folder | What it holds |
+|---|---|
+| `NAIP2022/` | The imagery for each neighborhood, as one large GeoTIFF each |
+| `shapefile/` | The hand-drawn tree polygons, and a grid of sampling cells |
+| `unet_dataset/` | Image tiles and masks that the authors already prepared for a segmentation model |
+| `yolo_dataset/` | Image tiles and box files that they prepared for a detection model |
 
-```python
+The authors' prepared tiles are useful as a check, and we will compare with them at the end. We start from the raw imagery and polygons, because building a dataset from raw parts is the skill that this lab teaches.
+
+All files use one coordinate system, EPSG:26911, which is UTM zone 11 on the NAD83 datum, with units in meters. Using meters is convenient, because a pixel is 0.6 m and a distance in the file is a distance on the ground.
+
+### A practice area
+
+The unzipped data is about 1.1 GB, and the polygon files alone are 330 MB and 200 MB. The repository holds a practice area instead, a square of 1,152 m on a side in each neighborhood, which is 1,920 by 1,920 pixels. The code to make it is below. It reads a window from each image, cuts the polygons to the same square, and simplifies them. The authors' polygons have about 360 vertices each, a level of detail well below the 0.6 m pixel. Simplifying them to 5 cm cuts the practice file from 66 MB to 3 MB and changes the total area by 0.2 percent.
+
+```{python}
+#| eval: false
+from rasterio.windows import Window
+
+crops = {"BH": (387235.8, 3766515.6), "CT": (390675.0, 3767382.0)}   # lower left corner, meters
+pieces = []
+for nb, (x0, y0) in crops.items():
+    with rasterio.open(WORK / f"data/NAIP2022/{nb}_IR_2022_NAIP.tif") as src:
+        col = round((x0 - src.bounds.left) / 0.6)
+        row = round((src.bounds.top - (y0 + 1152)) / 0.6)
+        window = Window(col, row, 1920, 1920)
+        profile = dict(driver="GTiff", height=1920, width=1920, count=3, dtype="uint8", crs=src.crs,
+                       transform=src.window_transform(window), compress="deflate", predictor=2)
+        with rasterio.open(WORK / f"{nb}_practice.tif", "w", **profile) as dst:
+            dst.write(src.read(window=window))
+        bounds = rasterio.windows.bounds(window, src.transform)
+
+    polygons = gpd.read_file(WORK / f"data/shapefile/{nb}_canopy.shp", bbox=bounds)
+    polygons["geometry"] = polygons.geometry.force_2d().intersection(box(*bounds)).simplify(0.05)
+    pieces.append(polygons.assign(nb=nb)[["nb", "geometry"]])
+
+canopy = pd.concat(pieces)
+canopy["pid"] = range(len(canopy))
+canopy.to_file(WORK / "canopy_practice.shp")
+```
+
+Everything below uses the practice area. The same code runs on the full images if you point it at the large files.
+
+## Looking at the imagery
+
+Open the two practice images and look at their properties before looking at the pictures.
+
+```{python}
+imgs = {}
+for nb in ["BH", "CT"]:
+    with rasterio.open(find(f"{nb}_practice.tif")) as src:
+        imgs[nb] = dict(a=src.read(), transform=src.transform, crs=src.crs, res=src.res)
+    a = imgs[nb]["a"]
+    print(nb, a.shape, a.dtype, imgs[nb]["crs"].to_string(), imgs[nb]["res"], "range", a.min(), a.max())
+```
+
+Each image has three bands of 8-bit values at 0.6 m. Two things matter about them. The first is the pixel size. A tree crown in this area is about 5 m across, which is about 8 pixels, so a single tree is a small object. The second is the bands. This is **color-infrared** (CIR) imagery. A normal photograph stores red, green and blue. A color-infrared photograph stores near-infrared, red and green, in that order. Healthy leaves reflect a large share of the near-infrared light that they receive, so vegetation is bright in the first band. When the three bands are shown as if they were red, green and blue, the first band is displayed as red, and trees appear red.
+
+```{python}
+def stretch(a, low=2, high=98):
+    """Scale each band to 0-1 between two percentiles so the picture has good contrast."""
+    out = np.empty(a.shape, dtype="float32")
+    for i in range(a.shape[0]):
+        lo, hi = np.percentile(a[i], [low, high])
+        out[i] = np.clip((a[i] - lo) / (hi - lo), 0, 1)
+    return out.transpose(1, 2, 0)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+for ax, nb in zip(axes, ["BH", "CT"]):
+    ax.imshow(stretch(imgs[nb]["a"]))
+    ax.set_title(f"{nb} practice area, near-infrared, red, green")
+    ax.axis("off")
+plt.tight_layout()
+```
+
+The red areas are trees and lawns. Boyle Heights, on the left, has a park with a lake in the upper left and freeways along its west side, and the rest is a dense mix of roofs, streets and scattered trees. City Terrace, on the right, has a hillside with large tree-covered areas at the top, a large flat roof at the upper right, and a grid of small lots below. Pavement and roofs are gray, blue or white, and bare ground is a light tone.
+
+A quick numeric check of the claim that vegetation is bright in band 1 is the **NDVI**, the normalized difference vegetation index, which is $(\text{NIR} - \text{red}) / (\text{NIR} + \text{red})$. It is high for green plants and near zero or negative for pavement and water. The values here are lower than for satellite data, because an aerial photograph is not calibrated to reflectance, and trees reach about 0.2 to 0.4.
+
+```{python}
+a = imgs["BH"]["a"].astype("float32")
+ndvi = (a[0] - a[1]) / (a[0] + a[1] + 1e-6)
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].imshow(ndvi, cmap="RdYlGn", vmin=-0.2, vmax=0.4)
+ax[0].set_title("NDVI, Boyle Heights practice area")
+ax[0].axis("off")
+ax[1].hist(ndvi.ravel(), bins=60, color="#5b4fc4")
+ax[1].set(title="NDVI of every pixel", xlabel="NDVI", ylabel="Pixels")
+plt.tight_layout()
+```
+
+NDVI shows where there is vegetation, but it does not separate a tree from a lawn or a field. That is the reason for hand-drawn labels, and the next section looks at them.
+
+Your turn. Display the first band alone as a gray image. Where is it brightest, and are all the bright patches trees?
+
+```{python}
 # your code here
 ```
+
+## Looking at the labels
+
+The labels are polygons, one outline for each tree or group of touching trees. Read them and look at their size.
+
+```{python}
+canopy = gpd.read_file(find("canopy_practice.shp"))
+print(len(canopy), "polygons", canopy.crs.to_epsg())
+canopy.assign(area_m2=canopy.area).groupby("nb").area_m2.describe().round(1)
+```
+
+The polygons are small. The median is about 19 square meters, which is a circle with a diameter near 5 m. A few are much larger. A large polygon is usually several crowns that touch, which the person outlining the trees drew as one shape. This matters for the next page, where the number of polygons is the number of trees. It matters less here, because area adds up the same either way.
+
+Now look at the outlines on the image. The cell shows a window of 300 by 300 pixels, which is 180 m on a side.
+
+```{python}
+def pix(geom, transform):
+    """Convert polygon coordinates from meters to pixel positions for plotting."""
+    inv = ~transform
+    return [(inv * (x, y)) for x, y in geom.exterior.coords]
+
+fig, ax = plt.subplots(figsize=(6.5, 6.5))
+r0, c0, size = 900, 900, 300
+ax.imshow(stretch(imgs["BH"]["a"]), extent=(0, 1920, 1920, 0))
+bh = canopy[canopy.nb == "BH"]
+for g in bh.geometry:
+    for part in (g.geoms if g.geom_type == "MultiPolygon" else [g]):
+        xy = np.array(pix(part, imgs["BH"]["transform"]))
+        if xy[:, 0].max() > c0 and xy[:, 0].min() < c0 + size and xy[:, 1].max() > r0 and xy[:, 1].min() < r0 + size:
+            ax.plot(xy[:, 0], xy[:, 1], color="yellow", lw=0.8)
+ax.set_xlim(c0, c0 + size); ax.set_ylim(r0 + size, r0); ax.axis("off")
+ax.set_title("Hand-drawn tree outlines")
+plt.tight_layout()
+```
+
+The outlines follow the red crowns closely. The large crowns near the top are drawn as several overlapping polygons, and a few small red patches along the buildings have no outline at all. Any hand-made label has misses like these, and they limit the score of any model.
+
+### Which areas were labeled?
+
+The authors divided each neighborhood into a grid of square cells, 384 m on a side, and marked each cell as selected or not. The grid is in the file `samplegrid.shp`. A common reason for a sampling grid is that labeling takes time, so the team labeled a sample of the cells. Check this. Count the polygons in each cell of the practice area.
+
+```{python}
+grid = gpd.read_file(find("samplegrid.shp"))
+print(len(grid), "cells,", int(grid.Selection.sum()), "selected")
+
+points = canopy.copy()
+points["geometry"] = canopy.geometry.representative_point()
+joined = gpd.sjoin(points, grid[["cell", "Selection", "geometry"]], how="left", predicate="within")
+print("polygons whose center is in a selected cell:", int((joined.Selection == 1).sum()),
+      "| in an unselected cell:", int((joined.Selection == 0).sum()))
+```
+
+Almost every polygon is in a selected cell. The unselected cells are not labeled. They contain trees, as the imagery shows, but the file has no outlines there.
+
+::: {.callout-warning title="Unlabeled is not the same as no trees"}
+If you made a mask by drawing the polygons and calling every other pixel "not tree", the unselected cells would be full of trees that the mask calls background. A model trained on that mask would be taught that trees in those areas are background, and it would be scored as wrong when it found them. A cell that nobody labeled needs a value of its own. The mask below uses 255 for pixels that were never labeled, and the training code skips them.
 :::
+
+Show the labeled cells on the practice areas.
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+for ax, nb in zip(axes, ["BH", "CT"]):
+    t = imgs[nb]["transform"]
+    h, w = imgs[nb]["a"].shape[1:]
+    x0, y0 = t * (0, h)
+    x1, y1 = t * (w, 0)
+    ax.imshow(stretch(imgs[nb]["a"]), extent=(x0, x1, y0, y1))
+    area = box(x0, y0, x1, y1)
+    for _, cell in grid[(grid.nb == nb) & grid.intersects(area.buffer(-1))].iterrows():
+        gx, gy = cell.geometry.exterior.xy
+        if cell.Selection == 1:
+            ax.plot(gx, gy, color="yellow", lw=2)
+        else:
+            ax.fill(gx, gy, color="white", alpha=0.55)
+    ax.set_xlim(x0, x1); ax.set_ylim(y0, y1); ax.axis("off")
+    ax.set_title(f"{nb}: yellow outline = labeled, faded = not labeled")
+plt.tight_layout()
+```
+
+In Boyle Heights the labeled cells form a checkerboard, so every labeled cell has unlabeled neighbors. In City Terrace four labeled cells touch in a block. The pattern is a sample and not a rule, and it matters for the split below.
+
+## Making the masks
+
+A **mask** is an array with the same height and width as the image. Each value is a class. Here the values are 1 for tree, 0 for not tree and 255 for unlabeled. Make it in two steps. First draw the tree polygons into an array of zeros, a step called **rasterizing**. Then set every pixel outside the labeled cells to 255.
+
+```{python}
+def make_mask(nb):
+    t, (h, w) = imgs[nb]["transform"], imgs[nb]["a"].shape[1:]
+    trees = rasterize([(g, 1) for g in canopy[canopy.nb == nb].geometry],
+                      out_shape=(h, w), transform=t, fill=0, dtype="uint8")
+    labeled = rasterize([(g, 1) for g in grid[(grid.nb == nb) & (grid.Selection == 1)].geometry],
+                        out_shape=(h, w), transform=t, fill=0, dtype="uint8")
+    return np.where(labeled == 1, trees, 255).astype("uint8")
+
+masks = {nb: make_mask(nb) for nb in ["BH", "CT"]}
+for nb, m in masks.items():
+    print(nb, {int(v): int(n) for v, n in zip(*np.unique(m, return_counts=True))})
+```
+
+Draw the mask beside the image to check that they line up. A mask that is shifted by a few pixels is a common mistake, and a model trained on it learns to be wrong in a consistent way.
+
+```{python}
+fig, ax = plt.subplots(1, 2, figsize=(10, 5))
+r0, c0, size = 700, 700, 400
+img = stretch(imgs["BH"]["a"])[r0:r0 + size, c0:c0 + size]
+tile_mask = masks["BH"][r0:r0 + size, c0:c0 + size]
+ax[0].imshow(img)
+ax[0].set_title("Image")
+ax[1].imshow(img)
+ax[1].imshow(np.ma.masked_where(tile_mask != 1, tile_mask), cmap="autumn", alpha=0.6, vmin=0, vmax=1)
+ax[1].set_title("Image with the tree mask in orange")
+for a_ in ax:
+    a_.axis("off")
+plt.tight_layout()
+```
+
+The orange areas sit on the red crowns, so the mask is aligned with the image. A few small red patches have no orange, which are trees that nobody outlined.
+
+What share of the labeled pixels are trees? Compute it for each neighborhood. The answer sets the difficulty of the task, because a model that called every pixel "not tree" would be right for most of them.
+
+```{python}
+for nb, m in masks.items():
+    lab = m != 255
+    print(f"{nb}: {lab.mean():.0%} of pixels are labeled, and {(m[lab] == 1).mean():.1%} of those are tree")
+```
+
+In Boyle Heights 10.6 percent of the labeled pixels are trees, and in City Terrace 17.3 percent. A model that called every pixel "not tree" would be right for 89 percent of the pixels in Boyle Heights and 83 percent in City Terrace, and it would find no trees. This is a **class imbalance**. Overall accuracy says little about such a model, so segmentation is scored by the overlap between the predicted trees and the true trees, which the next chapters use. The two neighborhoods also differ, with more canopy in City Terrace, and that matters for the test.
+
+## Cutting tiles
+
+A model reads tiles and not whole neighborhoods. We use tiles of 320 by 320 pixels, which are 192 m on a side. This is the size that the authors used for their prepared tiles, and it fits two across a grid cell, since a cell is 640 pixels wide. Cut the practice images into a grid of non-overlapping tiles and record what each one holds.
+
+```{python}
+TILE = 320
+rows = []
+tiles = {}
+for nb in ["BH", "CT"]:
+    a_, m_ = imgs[nb]["a"], masks[nb]
+    for r in range(0, a_.shape[1] - TILE + 1, TILE):
+        for c in range(0, a_.shape[2] - TILE + 1, TILE):
+            tm = m_[r:r + TILE, c:c + TILE]
+            lab = tm != 255
+            tid = f"{nb}_r{r:04d}_c{c:04d}"
+            rows.append(dict(tile=tid, nb=nb, row=r, col=c, labeled=lab.mean(),
+                             tree=(tm[lab] == 1).mean() if lab.any() else np.nan))
+            tiles[tid] = (a_[:, r:r + TILE, c:c + TILE], tm)
+
+manifest = pd.DataFrame(rows)
+print(len(manifest), "tiles,", int((manifest.labeled > 0.95).sum()), "with at least 95 percent of pixels labeled")
+manifest.groupby("nb").agg(tiles=("tile", "count"),
+                           labeled=("labeled", lambda s: int((s > 0.95).sum()))).T
+```
+
+Of the nine grid cells in each practice area, five are labeled, so 20 of the 36 tiles in each area are labeled, 40 in all. Keep only the tiles that are almost entirely labeled. A tile with a thin strip of unlabeled pixels at an edge could be kept with those pixels set to 255, but a tile that is mostly 255 teaches little.
+
+```{python}
+keep = manifest[manifest.labeled > 0.95].reset_index(drop=True)
+print(len(keep), "tiles kept")
+keep.groupby("nb").tree.describe().round(3)
+```
+
+The share of tree pixels differs a lot between tiles, from about 5 to 27 percent. The next picture shows the range, from the tile with the least canopy to the one with the most.
+
+```{python}
+order = keep.sort_values("tree").reset_index(drop=True)
+pick = order.iloc[np.linspace(0, len(order) - 1, 8).astype(int)]
+fig, axes = plt.subplots(2, 8, figsize=(14, 3.8))
+for i, (_, row) in enumerate(pick.iterrows()):
+    img, msk = tiles[row.tile]
+    axes[0, i].imshow(stretch(img))
+    axes[0, i].set_title(f"{row.tree:.0%} tree", fontsize=9)
+    axes[1, i].imshow(np.where(msk == 255, 0.5, msk), cmap="gray", vmin=0, vmax=1)
+    axes[0, i].axis("off")
+    axes[1, i].axis("off")
+fig.suptitle("Tiles from the least to the most canopy, and their masks", y=1.02)
+plt.tight_layout()
+```
+
+A tile is a chip, in the sense of 4.2. The choice of a size is a trade between the context that a model sees and the number of tiles it can learn from. A tile of 320 pixels holds well over 100 polygons at the density here, about 160 on average in the practice areas, enough for a model to see how crowns sit against roofs and roads.
+
+## Splitting by place
+
+The split follows the research question. The question asks whether a method can work in a neighborhood it has not seen, so the test tiles come from City Terrace and the training tiles come from Boyle Heights. A small part of Boyle Heights is held out as validation, used to compare settings while training. The validation tiles are whole grid cells, so that two tiles from one cell never end up in different groups.
+
+```{python}
+centers = gpd.GeoDataFrame(
+    keep.copy(),
+    geometry=[Point(*(imgs[r.nb]["transform"] * (r.col + TILE / 2, r.row + TILE / 2))) for _, r in keep.iterrows()],
+    crs=26911)
+keep["cell"] = gpd.sjoin(centers, grid[["cell", "geometry"]], how="left", predicate="within")["cell"].values
+
+rng = np.random.default_rng(3)
+bh_cells = sorted(keep[keep.nb == "BH"].cell.unique())
+val_cells = set(rng.choice(bh_cells, size=max(1, round(0.2 * len(bh_cells))), replace=False))
+keep["split"] = np.where(keep.nb == "CT", "test", np.where(keep.cell.isin(val_cells), "val", "train"))
+keep.groupby("split").agg(tiles=("tile", "count"), cells=("cell", "nunique"), tree_share=("tree", "mean")).round(3)
+```
+
+Four of the five Boyle Heights cells train, with 16 tiles, and one validates, with 4 tiles. City Terrace supplies 20 tiles for the test. The practice area is small, and in the full data the same rule gives dozens of cells in each group. The groups differ in tree share, which is 10 percent in training and 17 percent in the test. A split by place often shows this, because places differ. A model tested on City Terrace will see more canopy than it saw in training, which is part of what the research question asks.
+
+Look at where the splits fall.
+
+```{python}
+colors = {"train": "#5b4fc4", "val": "#e3a44a", "test": "#d9534f"}
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+for ax, nb in zip(axes, ["BH", "CT"]):
+    ax.imshow(stretch(imgs[nb]["a"]))
+    for _, r in keep[keep.nb == nb].iterrows():
+        ax.add_patch(plt.Rectangle((r.col + 4, r.row + 4), TILE - 8, TILE - 8, fill=False,
+                                   ec=colors[r.split], lw=3))
+    ax.axis("off")
+    ax.set_title(nb)
+handles = [plt.Rectangle((0, 0), 1, 1, fill=False, ec=c, lw=3) for c in colors.values()]
+fig.legend(handles, colors.keys(), loc="lower center", ncol=3)
+plt.tight_layout()
+```
+
+The two areas are separate groups, and inside Boyle Heights the training and validation cells are separated by unlabeled cells. If touching tiles went to different groups, a model could see a tree at the edge of a training tile and be tested on the rest of the same tree in the next tile, a leak that makes a test look better than it is. Splitting by place and by whole cell avoids it.
+
+## Writing the dataset
+
+Most segmentation tools read a folder of images and a folder of masks with matching names, one pair of folders for each split. Write the tiles in that layout with a manifest that records where each came from.
+
+```{python}
+#| eval: false
+from PIL import Image
+
+for _, r in keep.iterrows():
+    img, msk = tiles[r.tile]
+    folder = WORK / "segmentation" / r.split
+    (folder / "images").mkdir(parents=True, exist_ok=True)
+    (folder / "masks").mkdir(parents=True, exist_ok=True)
+    Image.fromarray(img.transpose(1, 2, 0)).save(folder / "images" / f"{r.tile}.png")
+    Image.fromarray(msk).save(folder / "masks" / f"{r.tile}.png")
+keep.to_csv(WORK / "segmentation" / "manifest.csv", index=False)
+```
+
+PNG files hold 8-bit values without loss, so they are a safe format for masks. A format that compresses with loss, such as JPEG, would blur the mask values and create classes that do not exist. Stack the tiles in memory as a check, and confirm that the shapes and values are what a model will expect.
+
+```{python}
+X = np.stack([tiles[t][0] for t in keep.tile])
+Y = np.stack([tiles[t][1] for t in keep.tile])
+print("images", X.shape, X.dtype, "| masks", Y.shape, Y.dtype, "| mask values", np.unique(Y))
+```
+
+Compare with the authors' prepared U-Net tiles. They cut 320 by 320 tiles in the same way, and their training, validation and test groups have 510, 27 and 100 tiles. Their masks hold only the values 0 and 1. They kept tiles inside the labeled cells and left out the rest, so their masks have no value for unlabeled. A dataset made that way is fine for training, and ours keeps more information. Both are valid ways to deal with unlabeled pixels. The choice must be written down.
+
+## Using the masks to answer the question
+
+The dataset is built, and the question is about heat. This section uses the masks to measure canopy by block group and to compare it with temperature. A trained model, in later chapters, would replace the hand-drawn masks and produce the same measure for neighborhoods that nobody has outlined.
+
+### Block groups
+
+The **census block group** is the unit from 4.2.1. We use the 2022 estimates from the American Community Survey for Los Angeles County, in the same state geodatabase as before. The file for California is 216 MB, and the cell below keeps the block groups of Los Angeles County.
+
+```{python}
+#| eval: false
+gdb_url = "https://www2.census.gov/geo/tiger/TIGER_DP/2022ACS/ACS_2022_5YR_BG_06.gdb.zip"
+# download and unzip it as in 4.2.1, then:
+gdb = next((WORK / "acs").glob("*.gdb"))
+bgs = gpd.read_file(gdb, layer="ACS_2022_5YR_BG_06_CALIFORNIA", where="COUNTYFP='037'")
+income = gpd.read_file(gdb, layer="X19_INCOME")[["GEOIDFQ", "B19013_E001"]]
+bgs = bgs.merge(income, on="GEOIDFQ").rename(columns={"GEOID": "geoid", "B19013_E001": "med_inc"})
+```
+
+The saved file has the 87 block groups that have at least 5 hectares of labeled area, with their median income and population.
+
+```{python}
+bgs = gpd.read_file(find("block_groups.geojson")).to_crs(26911)
+print(len(bgs), "block groups")
+bgs[["geoid", "med_inc", "pop"]].head(3)
+```
+
+Now measure the canopy in each block group. The practice area is too small for this, because it covers only part of a few block groups. The table `bg_trees.csv` was made from the full polygons, and it has the labeled area, the canopy area, the number of polygons and the area of their bounding boxes for each block group. The last two columns are used on the next page. The code that made it is below, and it needs the two large polygon files. It assigns each polygon to the block group that holds its center, and it counts only polygons in labeled cells.
+
+```{python}
+#| eval: false
+grid_full = gpd.read_file(WORK / "samplegrid.shp")
+rows = []
+for nb in ["BH", "CT"]:
+    polys = gpd.read_file(WORK / f"data/shapefile/{nb}_canopy.shp")
+    labeled = grid_full[(grid_full.nb == nb) & (grid_full.Selection == 1)].geometry.union_all()
+    b = polys.geometry.bounds
+    centers = gpd.GeoDataFrame({"canopy_m2": polys.area.values,                       # area of the polygon
+                                "box_m2": ((b.maxx - b.minx) * (b.maxy - b.miny)).values},  # area of its bounding box
+                               geometry=polys.geometry.representative_point().values, crs=polys.crs)
+    centers = centers[centers.within(labeled)]
+    for _, bg in bgs.iterrows():
+        lab_area = bg.geometry.intersection(labeled).area
+        if lab_area > 0:
+            inside = centers[centers.within(bg.geometry)]
+            rows.append(dict(geoid=bg.geoid, nb=nb, labeled_ha=lab_area / 1e4, trees=len(inside),
+                             canopy_ha=inside.canopy_m2.sum() / 1e4, box_ha=inside.box_m2.sum() / 1e4))
+table = pd.DataFrame(rows).groupby("geoid", as_index=False).sum(numeric_only=True)
+table[table.labeled_ha >= 5].to_csv(WORK / "bg_trees.csv", index=False)
+```
+
+```{python}
+trees = pd.read_csv(find("bg_trees.csv"), dtype={"geoid": str})
+trees["canopy_pct"] = 100 * trees.canopy_ha / trees.labeled_ha
+print("all labeled area together:", round(100 * trees.canopy_ha.sum() / trees.labeled_ha.sum(), 1), "percent canopy")
+trees.canopy_pct.describe().round(1)
+```
+
+Canopy is a small share of these neighborhoods. All the labeled area together is 8.8 percent canopy. A typical block group has about 10 percent, the 75th percentile is 11 percent, and the highest is 23 percent.
+
+### Land surface temperature
+
+The outcome is the temperature of the ground surface in summer. **Land surface temperature** (LST) is how hot the surface is, as seen by a thermal sensor. It is not the air temperature that a weather report gives. Roofs and pavement can be much hotter than the air, and a shaded lawn can be close to it. The Landsat 8 and 9 satellites carry thermal sensors and record this at 30 m. The imagery is on the Microsoft Planetary Computer, the same catalog that GeoETL used in 4.2.1, and it is searched through the same kind of interface, a **STAC** catalog. A search takes a place, a date range and filters, and returns a list of scenes.
+
+```{python}
+#| eval: false
+import planetary_computer as pc
+import pystac_client
+
+catalog = pystac_client.Client.open("https://planetarycomputer.microsoft.com/api/stac/v1",
+                                    modifier=pc.sign_inplace)
+search = catalog.search(collections=["landsat-c2-l2"], bbox=[-118.26, 34.0, -118.13, 34.1],
+                        datetime="2022-06-15/2022-09-15",
+                        query={"eo:cloud_cover": {"lt": 10}, "platform": {"in": ["landsat-8", "landsat-9"]}})
+scenes = sorted(search.items(), key=lambda s: s.datetime)
+for s in scenes:
+    print(s.id, s.datetime.date(), round(s.properties["eo:cloud_cover"], 1))
+```
+
+```text
+LC09_L2SP_041036_20220615_02_T1 2022-06-15 0.2
+LC08_L2SP_041036_20220623_02_T1 2022-06-23 4.6
+LC09_L2SP_041036_20220701_02_T1 2022-07-01 6.5
+LC08_L2SP_041036_20220709_02_T1 2022-07-09 9.4
+LC09_L2SP_041036_20220802_02_T1 2022-08-02 2.9
+LC08_L2SP_041036_20220826_02_T1 2022-08-26 7.2
+LC09_L2SP_041036_20220903_02_T1 2022-09-03 0.2
+```
+
+Seven scenes pass the filters. A single scene is one day, and the temperature of a street depends on the weather that day. Combine the scenes. The thermal band, `lwir11`, is stored as integers, and a scale and an offset turn them into kelvin. The `qa_pixel` band flags clouds and shadows, which hide the ground, so those pixels are set aside. The median over the scenes at each pixel gives a typical summer surface temperature.
+
+```{python}
+#| eval: false
+from rasterio.windows import from_bounds
+
+extent = (385967, 3763711, 392711, 3770571)               # both neighborhoods, in meters, EPSG:32611
+stack = []
+for s in scenes:
+    with rasterio.open(s.assets["lwir11"].href) as band, rasterio.open(s.assets["qa_pixel"].href) as qa:
+        w = from_bounds(*extent, band.transform).round_offsets().round_lengths()
+        raw = band.read(1, window=w).astype("float32")
+        flags = qa.read(1, window=w)
+        kelvin = raw * 0.00341802 + 149.0
+        celsius = np.where(raw == 0, np.nan, kelvin - 273.15)
+        bad = ((flags >> 1) & 1) | ((flags >> 3) & 1) | ((flags >> 4) & 1)    # dilated cloud, cloud, cloud shadow
+        stack.append(np.where(bad == 1, np.nan, celsius))
+        transform, crs = band.window_transform(w), band.crs
+composite = np.nanmedian(np.stack(stack), axis=0).astype("float32")
+```
+
+The September 3 scene is about 7 degrees warmer than the others, with a mean near 54 °C against 47 °C for the rest, and the median keeps one hot day from dominating the result. The composite is saved as `lst_summer2022.tif`. Read it and look at it.
+
+```{python}
+with rasterio.open(find("lst_summer2022.tif")) as src:
+    lst = src.read(1)
+    lst_t, lst_crs = src.transform, src.crs
+lst = np.where(lst == -9999, np.nan, lst)
+print(lst.shape, lst_crs.to_string(), "| 30 m | range", np.nanmin(lst).round(1), "to", np.nanmax(lst).round(1), "degrees C")
+
+fig, ax = plt.subplots(figsize=(6, 5.5))
+im = ax.imshow(lst, cmap="inferno")
+plt.colorbar(im, label="Land surface temperature, °C", shrink=0.8)
+ax.set_title("Summer 2022 median surface temperature")
+ax.axis("off")
+plt.tight_layout()
+```
+
+The temperature varies by about 10 degrees across the area. The image is much coarser than the aerial photographs, because each pixel is 30 m and blends many tree crowns, roofs and roads. That is one reason to measure canopy over a block group and not over a pixel.
+
+Now find the mean temperature for each block group. The two layers are in slightly different coordinate systems, so reproject the block groups first. Use only the labeled part of each block group, because that is where canopy was measured.
+
+```{python}
+grid_all = gpd.read_file(find("samplegrid.shp"))
+labeled_area = grid_all[grid_all.Selection == 1].geometry.union_all()
+bgs_l = bgs.to_crs(lst_crs)
+lab_l = gpd.GeoSeries([labeled_area], crs=26911).to_crs(lst_crs).iloc[0]
+
+def zonal_mean(geom):
+    m = rasterize([(geom, 1)], out_shape=lst.shape, transform=lst_t, fill=0) == 1
+    v = lst[m]
+    v = v[~np.isnan(v)]
+    return v.mean() if len(v) >= 4 else np.nan
+
+bgs["lst"] = [zonal_mean(g.intersection(lab_l)) for g in bgs_l.geometry]
+data = bgs.drop(columns="geometry").merge(trees, on="geoid").dropna(subset=["lst"])
+print(len(data), "block groups with a temperature")
+data[["canopy_pct", "lst"]].describe().round(1)
+```
+
+### Canopy and heat
+
+Plot the temperature of each block group against its canopy.
+
+```{python}
+fit = np.polyfit(data.canopy_pct, data.lst, 1)
+r = np.corrcoef(data.canopy_pct, data.lst)[0, 1]
+
+fig, ax = plt.subplots(figsize=(5.5, 4))
+ax.scatter(data.canopy_pct, data.lst, s=18, color="#5b4fc4")
+xs = np.array([data.canopy_pct.min(), data.canopy_pct.max()])
+ax.plot(xs, np.polyval(fit, xs), color="#d9534f")
+ax.set(xlabel="Tree canopy, percent of labeled area", ylabel="Surface temperature, °C",
+       title=f"Correlation {r:.2f}, slope {fit[0]:.2f} °C per point")
+plt.tight_layout()
+print(f"each additional point of canopy goes with {fit[0]:.2f} degrees C, or {10 * fit[0]:.1f} degrees C for 10 points")
+```
+
+The correlation is −0.45 and the slope is −0.13 °C per point. By this estimate, block groups that differ by 10 points of canopy differ by about 1.3 °C in summer surface temperature. The relation is clear but far from tight. The square of the correlation is 0.20, so canopy accounts for about a fifth of the variation in temperature between block groups, and many block groups with about 10 percent canopy differ by 3 degrees or more.
+
+This is a correlation between neighborhoods at one time, and it does not show that planting a tree lowers temperature by that amount. Block groups with more canopy are also likely to have more lawns, fewer roofs and less pavement. A fair test needs to control for some of these. Income is one control that we have. Check whether the relation survives it.
+
+```{python}
+d = data[data.med_inc > 0]
+X_ = np.column_stack([np.ones(len(d)), d.canopy_pct, np.log(d.med_inc)])
+beta = np.linalg.lstsq(X_, d.lst, rcond=None)[0]
+print(f"slope for canopy with income held fixed: {beta[1]:.2f} degrees C per point (n = {len(d)})")
+print("correlation of canopy with log income:", round(np.corrcoef(d.canopy_pct, np.log(d.med_inc))[0, 1], 2))
+print("correlation of temperature with log income:", round(np.corrcoef(d.lst, np.log(d.med_inc))[0, 1], 2))
+```
+
+The slope does not change when income is held fixed. In these block groups canopy and income are unrelated, with a correlation of −0.02, and so are temperature and income, at 0.03, so income cannot explain the relation. This says nothing about the rest of Los Angeles, since the data cover only two neighborhoods. The next page asks whether the count of trees explains heat as well as canopy area does.
+
+Your turn. Replace the canopy percent by the share of pixels with an NDVI above 0.15 in the practice area, and think about how you would repeat the plot for all block groups. What does the comparison say about whether a hand-drawn mask is needed, or whether a vegetation index is enough?
+
+```{python}
+# your code here
+```
+
+## Documenting the dataset
+
+Write the record of what was built while the choices are fresh.
+
+```{python}
+card = {
+    "name": "Los Angeles tree canopy tiles, practice area",
+    "question": "How much cooler are block groups with more tree canopy, and does tree count or canopy area explain it better?",
+    "unit": "Tile of 320 x 320 pixels at 0.6 m, which is 192 m square",
+    "label": "Mask with 1 = tree, 0 = not tree, 255 = unlabeled. Made by rasterizing hand-drawn polygons from Yoo et al. 2025",
+    "imagery": "NAIP 2022 color-infrared, bands near-infrared, red, green, uint8, EPSG:26911",
+    "labeled_area": "Only the cells marked Selection = 1 in the authors' 384 m grid. All other pixels are 255",
+    "split": "Boyle Heights cells for train and validation, City Terrace for test",
+    "size": f"{len(keep)} tiles from two practice areas of 1,152 m square",
+    "outcome": "Landsat 8 and 9 land surface temperature, median of seven scenes from 2022-06-15 to 2022-09-03, by census block group",
+    "known_issues": [
+        "Polygons were simplified to 5 cm, which changes total area by 0.2 percent",
+        "Large polygons are several touching crowns drawn as one",
+        "Only half of the area is labeled, so canopy is measured over the labeled area",
+        "Land surface temperature is not air temperature",
+        "The practice area is far smaller than the full data set",
+    ],
+}
+print(json.dumps(card, indent=2))
+```
+
+```{python}
+#| eval: false
+json.dump(card, open(WORK / "segmentation" / "dataset_card.json", "w"), indent=2)
+```
 
 ## Questions to consider
 
-1. Is water that has soaked into a field a flood? What about a flooded road, a flooded building, or a river at the top of its banks? Write the definition that your labels will use. How would the share of flooded land outside the floodplain change if you chose a different definition?
-2. Radar images are acquired on a fixed schedule, and flood water recedes. If the image was taken three days after the peak, what does the mask show, and which way does that bias the answer to the research question?
-3. A rule-based mask has errors. If the model reaches 95 percent agreement with the rule, how much of that is skill, and how would you find out?
-4. A flood dataset such as Sen1Floods11 covers 11 events. If the test set uses an event that the training set does not include, why is this a stronger test than a random split of chips?
-5. Floods in towns are hard to see in radar. If the model misses them, which neighborhoods will the study undercount?
-6. Dropping empty chips raises the share of flooded pixels in the data. What does this do to the loss, and what does it do to a map made over a whole region?
+1. The mask has three values. What would a model learn if the unlabeled pixels were set to 0 instead of 255, and which kind of error would it show?
+2. Tiles are 320 pixels, or 192 m. What changes if they are 128 pixels or 640 pixels? What does a larger tile give the model, and what does it cost?
+3. The test tiles come from a different neighborhood. What would a random split by tile do to the reported accuracy, and why?
+4. The canopy measure covers only the labeled half of each block group. How could that bias the comparison between block groups, and how would you check?
+5. Land surface temperature is a measure of the ground and not of the air. Which would a resident feel, and how could you find air temperature data?
+6. A vegetation index finds lawns as well as trees. When would that matter for the question, and when would it not?
+7. A city wants to use a trained model to map canopy for all of Los Angeles. What would you check first before trusting it outside these two neighborhoods?
 
 ::: {.callout-note title="Frontier"}
-Models that are pretrained on large collections of satellite imagery can map floods from few labeled examples. 4.6 covers them.
+The standard model for this kind of dataset is the U-Net [@ronneberger2015], a network that reads a tile and returns a mask of the same size. The data set used here comes with a U-Net and a YOLO detector that the authors trained on their tiles, and the pipeline is in a companion repository. Hand-drawn masks are expensive, so much current research looks for ways to train on fewer labels, for example by using a model from one region to propose labels for another that a person then corrects.
 :::
 
 ::: {.callout-warning title="What could go wrong"}
-A flood map used for insurance or aid decisions affects real households, and an undercount in a neighborhood where flooding is hard to see is a harm that the accuracy number does not show. Report accuracy by land cover and by neighborhood and not only for the whole scene.
+A mask is only as good as its polygons. A person who outlines trees misses small ones and merges touching ones, and the model learns those habits. The unlabeled half of each neighborhood can mislead if it is mistaken for background. The temperature measure is for the ground and has a pixel of 30 m, which is larger than a tree, so a block group's average hides the cool spot under each crown. A strong correlation between canopy and temperature does not mean that adding canopy would cool a neighborhood by that amount, since roofs, pavement and irrigation differ too. Finally, a result from two neighborhoods in one city does not carry to other cities.
 :::
 
 ## Summary
 
-- A segmentation dataset pairs each chip with a mask of the same size, and the mask is the label.
-- The research question sets the sensor, the dates and the split. Mapping a new flood needs radar, images close to the event, and a test on an event that the training set does not include.
-- Labels come from hands, from existing products or from rules, and a model learns the errors in its labels.
-- A chip and its mask must be cut from the same rows and columns on the same grid.
-- Which chips to keep changes the class balance that the model sees.
+- A research question decides the label. Canopy area needs a mask, and a tree count needs boxes.
+- Color-infrared imagery stores near-infrared, red and green, so vegetation looks red.
+- Check how a label set was made. In this data only a sample of the cells was outlined, so unlabeled pixels need a value of their own and a model must skip them.
+- Rasterize polygons onto the image grid and check the alignment with an overlay.
+- Class imbalance is typical, and the share of the target class in the labeled data sets how to score a model.
+- Split by place so the test area is a different neighborhood, and keep whole cells in one group.
+- An outcome from a public catalog, such as temperature from Landsat, can be joined to labels by area. It gives the dataset a question to answer.
+
+Next: [4.2.3 Detection datasets](4.2.3-detection-datasets.qmd) builds a box dataset from the same polygons, counts the trees, and compares the count with canopy area as a predictor of heat.
