@@ -113,16 +113,16 @@ The last stages hold most of the parameters, since they have the most channels. 
 
 ## Layers of ResNet-18
 
-Before loading the network in code, look at what it does to a chip. The explorer below shows the output of each stage of the pretrained ResNet-18 for three Arizona chips.
+Before loading the network in code, look at what it does to an image. The explorer below shows each stage of a ResNet-18 that was pretrained on ImageNet and then trained on the UC Merced land use dataset, for six held-out aerial images.
 
-{{< explorer resnet-layers title="ResNet-18 layer explorer" height="1300" >}}
+{{< explorer resnet-layers title="ResNet-18 layer explorer" height="1500" >}}
 
 ::: {.callout-tip title="Try it"}
-1. Select conv1 and click through the first ten maps. Which ones respond to edges, and in which direction? Which respond to bright roofs or to vegetation?
-2. Select layer2 and hover over a cell in the enlarged map. How large is the region of the chip that it depends on? Repeat for layer3 and layer4.
-3. Compare the Sparse and the Dense chip at layer3. Do any maps respond to one and not the other?
-4. Switch Weights to Random and repeat step 1. What is different about the maps?
-5. Open the last stage for each chip. What are the top five guesses, and what do they say about the task the network was trained for?
+1. Select conv1 and click through the first ten feature maps. Which ones respond to edges, and in which direction? Which respond to bright surfaces or to vegetation? Compare each map with the kernel weights shown below it.
+2. Find a conv1 filter whose red kernel is mostly positive and whose green kernel is mostly negative. What kind of surface should make its map bright?
+3. Select layer2 and hover over a cell in the selected feature map. How large is the region of the image that it depends on? Repeat for layer3 and layer4.
+4. Compare the airplane and the freeway at layer3. Do any feature maps respond to one and not the other?
+5. Open the last stage for each image. How confident is the prediction, and which class is the second guess? Is the second guess reasonable?
 :::
 
 ## Pretrained networks
