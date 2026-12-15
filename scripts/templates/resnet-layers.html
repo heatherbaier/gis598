@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResNet-18 layer explorer</title>
+<style>
+/*__BASE_CSS__*/
+  .stack > * + * { margin-top: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 6px 12px; font-size: 13px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: inherit; }
+  .chip:hover { background: var(--border); }
+  .chip.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .top .gname { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .net { display: flex; flex-direction: column; gap: 0; }
+  .stage { border: 1px solid var(--border2); border-radius: 9px; background: var(--surface); padding: 7px 10px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); width: 100%; }
+  .stage:hover { background: var(--surface2); }
+  .stage.on { background: var(--purple-bg); border-color: var(--purple); color: var(--purple-txt); }
+  .stage .n { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .stage .s { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--text2); font-weight: 500; }
+  .stage.on .s { color: var(--purple-txt); }
+  .stage .d { font-size: 11.5px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+  .stage.on .d { color: var(--purple-txt); }
+  .arrow { text-align: center; color: var(--text3); font-size: 12px; line-height: 1; padding: 2px 0; }
+  canvas.px { image-rendering: pixelated; touch-action: none; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pair canvas { width: 100%; max-width: 288px; }
+  .cap { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .facts { margin-top: 10px; padding: 8px 10px; background: var(--surface2); border-radius: 8px; font-size: 12.5px; line-height: 1.65; font-variant-numeric: tabular-nums; color: var(--text2); }
+  .facts b { color: var(--purple); }
+  #grid { width: 100%; cursor: pointer; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .pred { display: grid; grid-template-columns: 1fr 120px 52px; gap: 4px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pred .bar { height: 9px; background: var(--purple); border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap stack">
+  <div class="panel">
+    <div class="top">
+      <div><div class="gname">Chip</div><div class="chips" id="imgpick"></div></div>
+      <div><div class="gname">Weights</div><div class="chips" id="wpick"></div></div>
+      <div><div class="gname">Show</div><div class="chips" id="vpick"></div></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-title">The network (click a stage)</div>
+      <div class="net" id="net"></div>
+    </div>
+
+    <div class="stack">
+      <div class="panel">
+        <div class="pair">
+          <div><div class="panel-title">Input chip</div><canvas id="cin" class="px" width="256" height="256" aria-label="The input chip. A red box shows the region that a pointed-at cell of the selected map depends on."></canvas>
+            <div class="cap" id="incap">Move the pointer over the selected map to see which part of the chip it depends on.</div></div>
+          <div><div class="panel-title" id="seltitle">Selected map</div><canvas id="csel" class="px" width="256" height="256" aria-label="The selected feature map, enlarged"></canvas>
+            <div class="cap" id="selcap"></div></div>
+        </div>
+        <div class="facts" id="facts"></div>
+      </div>
+      <div class="panel" id="gridpanel">
+        <div class="panel-title" id="gridtitle">Feature maps</div>
+        <canvas id="grid" class="px" aria-label="Feature maps of the selected stage. Click one to enlarge it."></canvas>
+        <div class="note" style="margin-top:8px" id="gridnote"></div>
+      </div>
+      <div class="panel" id="predpanel" style="display:none">
+        <div class="panel-title">The network's guess, among 1,000 ImageNet classes</div>
+        <div class="pred" id="pred"></div>
+        <div class="note" style="margin-top:8px">The network was trained on photographs, and none of its 1,000 classes is a neighborhood or a land use. The guess shows what it knows how to say, which is why 4.3.2 replaces the last layer.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/{};
+const STAGES = [
+  { id: "input", name: "Input", shape: "3 × 128 × 128", d: "The chip's red, green, and blue bands, scaled the way ImageNet photographs were." },
+  { id: "conv1", name: "conv1", d: "64 filters of 7 × 7 pixels, then batch norm and ReLU. Typically finds edges, colors, and bright spots.", r: 7, step: 2 },
+  { id: "maxpool", name: "Max pool", d: "Keeps the largest value in each 3 × 3 window and halves the size.", r: 11, step: 4 },
+  { id: "layer1", name: "layer1", d: "Two residual blocks of 3 × 3 convolutions, 64 filters. Combines edges into corners and textures.", r: 43, step: 4 },
+  { id: "layer2", name: "layer2", d: "Two residual blocks with 128 filters. The first halves the size.", r: 99, step: 8 },
+  { id: "layer3", name: "layer3", d: "Two residual blocks with 256 filters. The first halves the size.", r: 211, step: 16 },
+  { id: "layer4", name: "layer4", d: "Two residual blocks with 512 filters. The first halves the size.", r: 435, step: 32 },
+  { id: "output", name: "Average pool and linear", shape: "1,000 scores", d: "Averages each of the 512 maps to one number, then a linear layer scores 1,000 classes." }
+];
+let img = 0, wts = "pre", view = "maps", stage = 1, chan = 0, hover = null;
+const $ = id => document.getElementById(id);
+const cache = {};
+function pic(src) { if (!cache[src]) { const i = new Image(); i.src = src; i.onload = render; cache[src] = i; } return cache[src]; }
+function ok(i) { return i.complete && i.naturalWidth > 0; }
+function cur() { const s = STAGES[stage]; return s.id === "input" || s.id === "output" ? null : DATA[img][wts][s.id]; }
+
+function chips(el, items, get, set) {
+  el.innerHTML = "";
+  items.forEach(([key, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (get() === key ? " on" : ""); b.textContent = label;
+    b.onclick = () => { set(key); chips(el, items, get, set); render(); };
+    el.appendChild(b);
+  });
+}
+function buildNet() {
+  const el = $("net"); el.innerHTML = "";
+  STAGES.forEach((s, i) => {
+    if (i) { const a = document.createElement("div"); a.className = "arrow"; a.textContent = "▼"; el.appendChild(a); }
+    const b = document.createElement("button"); b.className = "stage" + (i === stage ? " on" : ""); b.dataset.i = i;
+    const m = DATA[img].pre[s.id];
+    const shape = s.shape || (m ? m.c + " × " + m.h + " × " + m.w : "");
+    b.innerHTML = "<div class='n'><span>" + s.name + "</span><span class='s'>" + shape + "</span></div><div class='d'>" + s.d + "</div>";
+    b.onclick = () => { stage = i; chan = 0; hover = null; buildNet(); render(); };
+    el.appendChild(b);
+  });
+}
+function drawInput() {
+  const c = $("cin"), x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  const im = pic(DATA[img].input); if (ok(im)) x.drawImage(im, 0, 0, 256, 256);
+  const s = STAGES[stage], m = cur();
+  if (hover && m && s.r) {
+    const sc = 2, cx = 0.5 + hover[1] * s.step, cy = 0.5 + hover[0] * s.step, h = s.r / 2;
+    const x0 = Math.max(0, cx - h) * sc, y0 = Math.max(0, cy - h) * sc, x1 = Math.min(128, cx + h) * sc, y1 = Math.min(128, cy + h) * sc;
+    x.fillStyle = "rgba(0,0,0,0.35)"; x.fillRect(0, 0, 256, 256);
+    if (ok(im)) x.drawImage(im, x0 / 2, y0 / 2, (x1 - x0) / 2, (y1 - y0) / 2, x0, y0, x1 - x0, y1 - y0);
+    x.strokeStyle = "#ff4d4d"; x.lineWidth = 2.5; x.strokeRect(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2);
+    $("incap").textContent = "The cell at row " + (hover[0] + 1) + ", column " + (hover[1] + 1) + " depends on the lit region, " + Math.min(128, s.r) + " × " + Math.min(128, s.r) + " pixels of the chip" + (s.r > 128 ? " (its full reach is " + s.r + " pixels, so it covers the whole chip)." : ".");
+  } else {
+    $("incap").textContent = s.r ? "Move the pointer over the selected map to see which part of the chip it depends on." : "";
+  }
+}
+function drawSel() {
+  const c = $("csel"), x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 256, 256);
+  const m = cur(); if (!m) { $("seltitle").textContent = "Selected map"; $("selcap").textContent = ""; return; }
+  const sp = pic(m.sprite), av = pic(m.avg);
+  if (view === "avg") {
+    if (ok(av)) x.drawImage(av, 0, 0, m.w, m.h, 0, 0, 256, 256);
+    $("seltitle").textContent = "Average of all " + m.c + " maps"; $("selcap").textContent = "";
+  } else {
+    const r = Math.floor(chan / m.cols), q = chan % m.cols;
+    if (ok(sp)) x.drawImage(sp, q * m.w, r * m.h, m.w, m.h, 0, 0, 256, 256);
+    $("seltitle").textContent = "Selected map";
+    $("selcap").textContent = "Map " + (chan + 1) + " of " + m.c + " (ranked by average activation), " + m.h + " × " + m.w + " cells.";
+  }
+  if (hover) { const k = 256 / m.w; x.strokeStyle = "#ff4d4d"; x.lineWidth = 2; x.strokeRect(hover[1] * k + 1, hover[0] * k + 1, k - 2, k - 2); }
+}
+function drawGrid() {
+  const m = cur(), gp = $("gridpanel"), pp = $("predpanel"), s = STAGES[stage];
+  pp.style.display = s.id === "output" ? "" : "none"; gp.style.display = m ? "" : "none";
+  if (s.id === "output") {
+    $("pred").innerHTML = wts === "pre" ? DATA[img].top5.map(([n, p]) => "<span>" + n + "</span><div class='bar' style='width:" + Math.max(2, p * 120) + "px'></div><span>" + (p * 100).toFixed(1) + "%</span>").join("")
+      : "<span style='grid-column:1/4;color:var(--text2)'>A network with random weights has nothing to say. Switch Weights to Pretrained.</span>";
+    return;
+  }
+  if (!m) return;
+  const n = Math.min(64, m.c), per = 8, rows = Math.ceil(n / per), cell = 56, gap = 3;
+  const c = $("grid"), W = per * (cell + gap) - gap, H = rows * (cell + gap) - gap;
+  c.width = W; c.height = H; c.style.aspectRatio = W + " / " + H;
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H);
+  const sp = pic(m.sprite);
+  for (let k = 0; k < n; k++) {
+    const r = Math.floor(k / m.cols), q = k % m.cols, gx = (k % per) * (cell + gap), gy = Math.floor(k / per) * (cell + gap);
+    if (ok(sp)) x.drawImage(sp, q * m.w, r * m.h, m.w, m.h, gx, gy, cell, cell);
+    if (view === "maps" && k === chan) { x.strokeStyle = "#7c6df0"; x.lineWidth = 3; x.strokeRect(gx + 1.5, gy + 1.5, cell - 3, cell - 3); }
+  }
+  $("gridtitle").textContent = STAGES[stage].name + ": " + (n < m.c ? "the " + n + " strongest of " + m.c + " maps" : "all " + m.c + " maps");
+  $("gridnote").textContent = "Each map shows where one filter responds in the chip. Bright is a strong response. Maps are ranked by average activation, and all maps in a stage share one brightness scale. Click a map to enlarge it.";
+}
+function drawFacts() {
+  const s = STAGES[stage], m = cur();
+  if (!m) { $("facts").innerHTML = s.id === "input" ? "The chip has <b>3 bands</b> and <b>128 × 128</b> pixels. The network turns this into numbers in the stages below." : "The last stage has no maps. It turns <b>512 numbers</b> into <b>1,000 scores</b>."; return; }
+  const side = Math.min(128, s.r);
+  $("facts").innerHTML = "Output: <b>" + m.c + " maps</b> of <b>" + m.h + " × " + m.w + "</b> cells, " + (m.c * m.h * m.w).toLocaleString() + " numbers in all.<br>Each cell depends on a region of <b>" + s.r + " × " + s.r + "</b> pixels of the input" + (s.r > 128 ? ", more than the whole chip." : ".");
+}
+function render() { drawInput(); drawSel(); drawGrid(); drawFacts(); }
+
+$("csel").addEventListener("pointermove", e => {
+  const m = cur(); if (!m) return;
+  const r = e.target.getBoundingClientRect();
+  const col = Math.min(m.w - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * m.w)));
+  const row = Math.min(m.h - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * m.h)));
+  if (!hover || hover[0] !== row || hover[1] !== col) { hover = [row, col]; drawInput(); drawSel(); }
+});
+$("csel").addEventListener("pointerleave", () => { hover = null; drawInput(); drawSel(); });
+$("grid").addEventListener("pointerdown", e => {
+  const m = cur(); if (!m) return;
+  const r = e.target.getBoundingClientRect(), n = Math.min(64, m.c), per = 8, cell = 56, gap = 3;
+  const px = (e.clientX - r.left) / r.width * e.target.width, py = (e.clientY - r.top) / r.height * e.target.height;
+  const k = Math.floor(py / (cell + gap)) * per + Math.floor(px / (cell + gap));
+  if (k >= 0 && k < n) { chan = k; view = "maps"; chips($("vpick"), [["maps", "One map"], ["avg", "Average"]], () => view, v => { view = v; }); render(); }
+});
+
+function start() {
+  chips($("imgpick"), DATA.map((d, i) => [i, d.name]), () => img, v => { img = v; hover = null; buildNet(); });
+  chips($("wpick"), [["pre", "Pretrained"], ["rand", "Random"]], () => wts, v => { wts = v; });
+  chips($("vpick"), [["maps", "One map"], ["avg", "Average"]], () => view, v => { view = v; });
+  buildNet(); render();
+  DATA.forEach(d => { pic(d.input); ["pre", "rand"].forEach(k => Object.values(d[k]).forEach(m => { pic(m.sprite); pic(m.avg); })); });
+}
+start();
+/*__BRIDGE__*/
+</script>
+</body>
+</html>
