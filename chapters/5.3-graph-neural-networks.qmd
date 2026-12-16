@@ -1,0 +1,19 @@
+---
+title: "5.3 Graph neural networks"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Standard GNN architectures and their main tasks, trained on GeoLife.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Lecture | Lab |
+|---|---|---|
+| 5.3.1 GNN architectures | [Lecture](5.3.1-architectures.qmd) | [Lab](5.3.1-lab-gcn-and-pyg.qmd) |
+| 5.3.2 Node classification and regression | [Lecture](5.3.2-node-classification.qmd) | [Lab](5.3.2-lab-geolife-node-classification.qmd) |
+| 5.3.3 Link prediction | [Lecture](5.3.3-link-prediction.qmd) | [Lab](5.3.3-lab-geolife-link-prediction.qmd) |

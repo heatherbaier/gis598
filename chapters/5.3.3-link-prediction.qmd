@@ -1,0 +1,20 @@
+---
+title: "5.3.3 Link prediction"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 5.3.3. Lab: 5.3.3-lab-geolife-link-prediction.qmd
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Scoring edges from node embeddings
+- Negative sampling
+- Metrics (AUC, average precision)
+- Gravity-model baseline
+
+## Summary
+
+*To be written.*

@@ -1,0 +1,21 @@
+---
+title: "5.2.3 Grid datasets from hazard data"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 5.2.3. Lab: 5.2.3-lab-houston-flood-grid.qmd
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Grid cells as nodes (2 km cells)
+- Weekly flood-occurrence matrix from insurance claims
+- Hazard, exposure, and vulnerability features and their public sources
+- Similarity graphs versus contiguity graphs
+- Dataset: OpenFEMA NFIP claims, National Structure Inventory, CDC SVI, Census, OSM
+
+## Summary
+
+*To be written.*

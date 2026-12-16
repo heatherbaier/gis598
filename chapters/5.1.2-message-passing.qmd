@@ -1,0 +1,20 @@
+---
+title: "5.1.2 Message passing"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 5.1.2. Lab: 5.1.2-lab-message-passing-by-hand.qmd
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Aggregating neighbor information
+- Stacking layers and the receptive field of a node
+- Interactive explorer: click a node and follow the messages
+- Comparison with the spatial lag
+
+## Summary
+
+*To be written.*

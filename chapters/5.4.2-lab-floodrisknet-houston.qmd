@@ -1,0 +1,20 @@
+---
+title: "5.4.2 Lab: Simplified FloodRisk-Net on Houston"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 5.4.2. Lecture: 5.4.2-unsupervised-risk-profiling.qmd
+-->
+
+*To be written.* Goes with the lecture page [5.4.2](5.4.2-unsupervised-risk-profiling.qmd).
+
+## Steps
+
+- Build the adjacency from flood-row similarity
+- Train the DNN+GCN autoencoder and clustering
+- Rank clusters into risk levels and map them
+- Validate with within- and between-cluster similarity
+
+## Summary
+
+*To be written.*

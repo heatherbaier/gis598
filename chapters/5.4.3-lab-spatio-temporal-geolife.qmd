@@ -1,0 +1,19 @@
+---
+title: "5.4.3 Lab: Forecasting hourly cell activity"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 5.4.3. Lecture: 5.4.3-spatio-temporal-graphs.qmd
+-->
+
+*To be written.* Goes with the lecture page [5.4.3](5.4.3-spatio-temporal-graphs.qmd).
+
+## Steps
+
+- Build hourly node time series
+- Train a small spatio-temporal model
+- Compare against a persistence baseline
+
+## Summary
+
+*To be written.*

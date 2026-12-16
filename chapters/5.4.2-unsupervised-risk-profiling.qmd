@@ -1,0 +1,20 @@
+---
+title: "5.4.2 Unsupervised risk profiling"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 5.4.2. Lab: 5.4.2-lab-floodrisknet-houston.qmd
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Walkthrough of Yin, Ma, and Mostafavi (arXiv 2309.14610)
+- Learned dependence graph, DNN and GCN embeddings, deep clustering
+- Ranking clusters by hazard, exposure, and vulnerability
+- What the class version simplifies and why
+
+## Summary
+
+*To be written.*

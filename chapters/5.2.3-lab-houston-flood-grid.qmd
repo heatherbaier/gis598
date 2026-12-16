@@ -1,0 +1,20 @@
+---
+title: "5.2.3 Lab: Houston flood grid dataset"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 5.2.3. Lecture: 5.2.3-grid-datasets.qmd
+-->
+
+*To be written.* Goes with the lecture page [5.2.3](5.2.3-grid-datasets.qmd).
+
+## Steps
+
+- Build the Houston grid
+- Construct the flood-occurrence matrix and features
+- Build contiguity and similarity adjacency
+- Save the dataset
+
+## Summary
+
+*To be written.*

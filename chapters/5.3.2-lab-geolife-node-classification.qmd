@@ -1,0 +1,19 @@
+---
+title: "5.3.2 Lab: Predicting dominant mode per cell"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 5.3.2. Lecture: 5.3.2-node-classification.qmd
+-->
+
+*To be written.* Goes with the lecture page [5.3.2](5.3.2-node-classification.qmd).
+
+## Steps
+
+- Train MLP, GCN, GraphSAGE, and GAT with a spatial split
+- Compare against raw features
+- Run GNNExplainer on selected cells
+
+## Summary
+
+*To be written.*
