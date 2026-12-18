@@ -1,0 +1,20 @@
+---
+title: "5.6.2 Lab: Building the Houston flood grid (guided)"
+---
+
+<!--
+  OUTLINE ONLY. New. Steps 1 and 2 of the former project.
+-->
+
+*To be written.*
+
+## Steps
+
+- Build the 2 km grid
+- Construct the flood-occurrence matrix and features
+- Build contiguity and similarity adjacency
+- Save the dataset
+
+## Summary
+
+*To be written.*

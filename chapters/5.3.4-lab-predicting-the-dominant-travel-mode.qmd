@@ -1,0 +1,19 @@
+---
+title: "5.3.4 Lab: Predicting the dominant travel mode per cell"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.3.2 lab.
+-->
+
+*To be written.*
+
+## Steps
+
+- Train MLP, GCN, GraphSAGE, and GAT with a spatial split
+- Compare against raw features
+- Run GNNExplainer on selected cells
+
+## Summary
+
+*To be written.*

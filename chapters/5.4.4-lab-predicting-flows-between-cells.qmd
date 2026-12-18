@@ -1,0 +1,19 @@
+---
+title: "5.4.4 Lab: Predicting flows between cells"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.3.3 lab.
+-->
+
+*To be written.*
+
+## Steps
+
+- Train a link predictor on the edge splits
+- Compare against a gravity model
+- Map the largest errors
+
+## Summary
+
+*To be written.*

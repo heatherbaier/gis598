@@ -1,0 +1,20 @@
+---
+title: "5.3.2 Lab: Building the GeoLife cell dataset"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.2.1 lab.
+-->
+
+*To be written.*
+
+## Steps
+
+- Build the 500 m grid and node features
+- Attach mode-share labels from the labeled users
+- Check label coverage and class balance
+- Save as a PyG Data object
+
+## Summary
+
+*To be written.*

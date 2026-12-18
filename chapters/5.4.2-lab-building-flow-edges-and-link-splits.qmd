@@ -1,0 +1,19 @@
+---
+title: "5.4.2 Lab: Building flow edges and link splits"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.2.2 lab.
+-->
+
+*To be written.*
+
+## Steps
+
+- Build cell-to-cell transition edges
+- Create train, validation, and test edge splits
+- Check for leakage
+
+## Summary
+
+*To be written.*

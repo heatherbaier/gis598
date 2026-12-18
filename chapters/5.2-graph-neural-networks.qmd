@@ -1,0 +1,18 @@
+---
+title: "5.2 Graph neural networks"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Standard GNN architectures, and the library used for the rest of Part 5.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 5.2.1 GNN architectures | [Lecture](5.2.1-gnn-architectures.qmd) |
+| 5.2.2 From one GCN layer to PyTorch Geometric | [Lab](5.2.2-lab-from-one-gcn-layer-to-pytorch-geometric.qmd) |

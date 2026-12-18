@@ -1,0 +1,20 @@
+---
+title: "5.3.3 Node classification and regression"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.3.2.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Training with few labels
+- Spatial splits and baselines
+- Class imbalance
+- Explanation with GNNExplainer
+
+## Summary
+
+*To be written.*

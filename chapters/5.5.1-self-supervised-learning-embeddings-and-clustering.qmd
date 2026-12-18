@@ -1,0 +1,23 @@
+---
+title: "5.5.1 Self-supervised learning, embeddings, and clustering on graphs"
+---
+
+<!--
+  OUTLINE ONLY. Merges the former 5.4.1 and 5.4.4, plus new clustering material.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Contrastive and masked pretraining
+- GraphMAE: feature masking, scaled cosine error, re-mask decoding
+- Graph autoencoders
+- Clustering embeddings
+- Graph foundation models
+- Earth-observation embeddings as node features
+- Link to 4.6.3
+
+## Summary
+
+*To be written.*
