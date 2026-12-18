@@ -1,0 +1,15 @@
+---
+title: "4.6.7 Reading: Multimodal and location models"
+---
+
+<!--
+  OUTLINE ONLY. Optional reading. The planned former 4.4.4.
+-->
+
+*To be written.* Optional.
+
+## Outline
+
+- CLIP-style alignment of images and text
+- Location encoders (for example SatCLIP)
+- Promptable models

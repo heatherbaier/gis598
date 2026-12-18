@@ -12,7 +12,7 @@ title: "3.2.2 Lab: Imagery summaries for Arizona block groups"
 
 - Compute summary statistics for each block group
 - Fit a first model for income
-- Keep the results as the baseline for 4.5
+- Keep the results as the baseline for 4.3.4
 
 ## Summary
 

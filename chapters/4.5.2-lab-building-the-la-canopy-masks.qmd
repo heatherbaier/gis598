@@ -1,0 +1,19 @@
+---
+title: "4.5.2 Lab: Building the LA canopy masks (guided)"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. The worked steps from the former 4.2.2 (in _drafts/).
+-->
+
+*To be written.*
+
+## Steps
+
+- Rasterize canopy outlines to masks
+- Tile the imagery and masks
+- Split by place
+
+## Summary
+
+*To be written.*

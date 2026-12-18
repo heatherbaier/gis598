@@ -1,0 +1,19 @@
+---
+title: "4.4.2 Lab: Building the LA tree box dataset"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. The worked steps from the former 4.2.3 (in _drafts/).
+-->
+
+*To be written.*
+
+## Steps
+
+- Convert tree polygons to boxes
+- Tile the imagery and clip boxes
+- Split by place
+
+## Summary
+
+*To be written.*

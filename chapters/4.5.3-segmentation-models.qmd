@@ -1,0 +1,21 @@
+---
+title: "4.5.3 Segmentation models"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. New.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Encoder and decoder networks
+- U-Net
+- Pixel losses and class imbalance
+- IoU and Dice
+- Edge effects
+
+## Summary
+
+*To be written.*

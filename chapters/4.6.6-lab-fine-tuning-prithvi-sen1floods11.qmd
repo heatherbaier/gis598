@@ -1,0 +1,19 @@
+---
+title: "4.6.6 Lab: Fine-tuning a foundation model from Hugging Face (Prithvi-EO-2.0 on Sen1Floods11)"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. New.
+-->
+
+*To be written.*
+
+## Steps
+
+- Load Prithvi-EO-2.0 from Hugging Face
+- Fine-tune on Sen1Floods11
+- Evaluate flood mapping
+
+## Summary
+
+*To be written.*

@@ -1,0 +1,20 @@
+---
+title: "4.6.5 Fine-tuning a foundation model"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. New.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Full fine-tuning and linear probing
+- Parameter-efficient methods (mention only)
+- Hugging Face and TorchGeo
+- Evaluation
+
+## Summary
+
+*To be written.*

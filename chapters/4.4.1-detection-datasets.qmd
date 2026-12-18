@@ -1,0 +1,19 @@
+---
+title: "4.4.1 Detection datasets"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. The concepts from the former 4.2.3 (in _drafts/).
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Bounding boxes
+- Polygons to boxes
+- Boxes cut by tile edges
+
+## Summary
+
+*To be written.*

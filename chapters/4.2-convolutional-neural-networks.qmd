@@ -1,0 +1,18 @@
+---
+title: "4.2 Convolutional neural networks"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+What a CNN is made of, the common architectures, and how to start from a pretrained network.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 4.2.1 CNN architectures and pretraining | [Lecture](4.2.1-cnn-architectures-and-pretraining.qmd) |
+| 4.2.2 Learning PyTorch for images (EuroSAT) | [Lab](4.2.2-lab-learning-pytorch-eurosat.qmd) |

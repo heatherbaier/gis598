@@ -1,0 +1,19 @@
+---
+title: "4.5.4 Lab: Training a U-Net for tree canopy (guided)"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. New, as a starter notebook.
+-->
+
+*To be written.*
+
+## Steps
+
+- Train a U-Net
+- Evaluate with IoU and Dice
+- Map the predictions
+
+## Summary
+
+*To be written.*

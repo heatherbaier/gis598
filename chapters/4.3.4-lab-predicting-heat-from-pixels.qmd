@@ -1,0 +1,19 @@
+---
+title: "4.3.4 Lab: Predicting heat from pixels"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. New, starting from the code in _drafts/4.3.2-lab-cnn-classification-regression.qmd.
+-->
+
+*To be written.*
+
+## Steps
+
+- Baselines
+- Train a CNN with a spatial split
+- Evaluate and explain predictions
+
+## Summary
+
+*To be written.*

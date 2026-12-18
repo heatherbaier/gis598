@@ -1,0 +1,20 @@
+---
+title: "4.3 Image classification and regression"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+One prediction for each image. The running example predicts land surface temperature on the shared LA grid.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 4.3.1 Classification and regression datasets | [Lecture](4.3.1-classification-and-regression-datasets.qmd) |
+| 4.3.2 Building the LA heat chip dataset | [Lab](4.3.2-lab-building-the-la-heat-chip-dataset.qmd) |
+| 4.3.3 CNNs for classification and regression | [Lecture](4.3.3-cnns-for-classification-and-regression.qmd) |
+| 4.3.4 Predicting heat from pixels | [Lab](4.3.4-lab-predicting-heat-from-pixels.qmd) |
