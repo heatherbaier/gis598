@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4.2.2 Segmentation datasets – Geospatial Artificial Intelligence with Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/4.2.3-detection-datasets.html" rel="next">
+<link href="../chapters/4.2.1-classification-and-regression-datasets.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-c574da2d31fc5263fda40f92451c7bf2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.2.2-segmentation-datasets.html"><span class="chapter-title">4.2.2 Segmentation datasets</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Geospatial Artificial Intelligence with Python</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">1 Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-gis-and-spatial-analysis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 What is GIS and spatial analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-ai-and-machine-learning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 What are AI and ML</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/sorting-activity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sorting activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-what-is-geoai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 What is GeoAI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2 Environments and spatial data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.1-hpc-and-class-setup.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 Introduction to the HPC and class setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.2-python-for-spatial-vector-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 Python for spatial vector data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.3-python-for-raster-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Python for raster data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.4-engineering-spatial-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Engineering spatial datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">3 Tabular models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.1-supervised-learning-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 The basics of supervised learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2-decision-trees.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 Decision trees</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3-random-forests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Random forests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.4-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.5-spatial-cross-validation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 Spatial cross-validation in practice</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">4 Computer vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.1-computer-vision-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 Computer vision basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2-creating-imagery-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Creating imagery datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.1-classification-and-regression-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.1 Classification and regression datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.2-segmentation-datasets.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.2.2 Segmentation datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.3-detection-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.3 Detection datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3-cnns.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 Convolutional neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-cnn-architectures-and-pretraining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-lab-cnn-architectures.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 Lab: Convolutions, shapes, and pretrained networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-cnn-classification-and-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 CNNs for classification and regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-lab-cnn-classification-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 Lab: Estimating income and density from satellite chips</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4-transformers-and-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 Transformers and foundation models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4.1-attention-and-vision-transformers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4.1 Attention and vision transformers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4.1-lab-vision-transformers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4.1 Lab: A vision transformer on satellite chips</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">5 Graph neural networks</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1-graph-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1 Graph basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.1-graphs-and-spatial-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.1 Graphs and spatial data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.1-lab-graph-from-trajectories.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.1 Lab: Building a graph from GPS trajectories</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.2-message-passing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.2 Message passing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.2-lab-message-passing-by-hand.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.2 Lab: Message passing by hand</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2-creating-graph-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Creating graph datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.1-node-level-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.1 Node-level datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.1-lab-geolife-node-dataset.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.1 Lab: GeoLife cell graph with node features and labels</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.2-edge-level-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.2 Edge-level datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.2-lab-geolife-flow-edges.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.2 Lab: GeoLife transition edges and link splits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.3-grid-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.3 Grid datasets from hazard data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.3-lab-houston-flood-grid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.3 Lab: Houston flood grid dataset</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3-graph-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Graph neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.1-architectures.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.1 GNN architectures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.1-lab-gcn-and-pyg.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.1 Lab: From one GCN layer to PyG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.2-node-classification.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.2 Node classification and regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.2-lab-geolife-node-classification.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.2 Lab: Predicting dominant mode per cell</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.3-link-prediction.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.3 Link prediction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.3-lab-geolife-link-prediction.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.3 Lab: Predicting flows between cells</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4-self-supervised-and-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4 Self-supervised and foundation models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.1-self-supervised-pretraining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.1 Self-supervised pretraining on graphs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.1-lab-graphmae-geolife.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.1 Lab: GraphMAE on GeoLife</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.2-unsupervised-risk-profiling.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.2 Unsupervised risk profiling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.2-lab-floodrisknet-houston.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.2 Lab: Simplified FloodRisk-Net on Houston</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.3-spatio-temporal-graphs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.3 Spatio-temporal graphs and learned simulators</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.3-lab-spatio-temporal-geolife.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.3 Lab: Forecasting hourly cell activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.4-graph-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.4 Graph foundation models and embeddings</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.4-lab-embeddings-as-node-features.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.4 Lab: Earth-observation embeddings as node features</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-research-question" id="toc-the-research-question" class="nav-link active" data-scroll-target="#the-research-question"><span class="header-section-number">4.2.2.1</span> The research question</a></li>
+  <li><a href="#getting-the-data" id="toc-getting-the-data" class="nav-link" data-scroll-target="#getting-the-data"><span class="header-section-number">4.2.2.2</span> Getting the data</a>
+  <ul class="collapse">
+  <li><a href="#a-practice-area" id="toc-a-practice-area" class="nav-link" data-scroll-target="#a-practice-area"><span class="header-section-number">4.2.2.2.1</span> A practice area</a></li>
+  </ul></li>
+  <li><a href="#looking-at-the-imagery" id="toc-looking-at-the-imagery" class="nav-link" data-scroll-target="#looking-at-the-imagery"><span class="header-section-number">4.2.2.3</span> Looking at the imagery</a></li>
+  <li><a href="#looking-at-the-labels" id="toc-looking-at-the-labels" class="nav-link" data-scroll-target="#looking-at-the-labels"><span class="header-section-number">4.2.2.4</span> Looking at the labels</a>
+  <ul class="collapse">
+  <li><a href="#which-areas-were-labeled" id="toc-which-areas-were-labeled" class="nav-link" data-scroll-target="#which-areas-were-labeled"><span class="header-section-number">4.2.2.4.1</span> Which areas were labeled?</a></li>
+  </ul></li>
+  <li><a href="#making-the-masks" id="toc-making-the-masks" class="nav-link" data-scroll-target="#making-the-masks"><span class="header-section-number">4.2.2.5</span> Making the masks</a></li>
+  <li><a href="#cutting-tiles" id="toc-cutting-tiles" class="nav-link" data-scroll-target="#cutting-tiles"><span class="header-section-number">4.2.2.6</span> Cutting tiles</a></li>
+  <li><a href="#splitting-by-place" id="toc-splitting-by-place" class="nav-link" data-scroll-target="#splitting-by-place"><span class="header-section-number">4.2.2.7</span> Splitting by place</a></li>
+  <li><a href="#writing-the-dataset" id="toc-writing-the-dataset" class="nav-link" data-scroll-target="#writing-the-dataset"><span class="header-section-number">4.2.2.8</span> Writing the dataset</a></li>
+  <li><a href="#using-the-masks-to-answer-the-question" id="toc-using-the-masks-to-answer-the-question" class="nav-link" data-scroll-target="#using-the-masks-to-answer-the-question"><span class="header-section-number">4.2.2.9</span> Using the masks to answer the question</a>
+  <ul class="collapse">
+  <li><a href="#block-groups" id="toc-block-groups" class="nav-link" data-scroll-target="#block-groups"><span class="header-section-number">4.2.2.9.1</span> Block groups</a></li>
+  <li><a href="#land-surface-temperature" id="toc-land-surface-temperature" class="nav-link" data-scroll-target="#land-surface-temperature"><span class="header-section-number">4.2.2.9.2</span> Land surface temperature</a></li>
+  <li><a href="#canopy-and-heat" id="toc-canopy-and-heat" class="nav-link" data-scroll-target="#canopy-and-heat"><span class="header-section-number">4.2.2.9.3</span> Canopy and heat</a></li>
+  </ul></li>
+  <li><a href="#documenting-the-dataset" id="toc-documenting-the-dataset" class="nav-link" data-scroll-target="#documenting-the-dataset"><span class="header-section-number">4.2.2.10</span> Documenting the dataset</a></li>
+  <li><a href="#questions-to-consider" id="toc-questions-to-consider" class="nav-link" data-scroll-target="#questions-to-consider"><span class="header-section-number">4.2.2.11</span> Questions to consider</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.2.2.12</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.2.2-segmentation-datasets.html"><span class="chapter-title">4.2.2 Segmentation datasets</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.2.2 Segmentation datasets</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+  THIS PAGE IS ALSO A NOTEBOOK. The page and the downloadable notebook both come from this file.
+  After editing it, run  python scripts/qmd_to_notebook.py chapters/4.2.2-segmentation-datasets.qmd notebooks
+  to rebuild the notebook. See notebooks/README.md.
+
+  Cells marked "eval: false" download data, write files or search a catalog, so they do not run when the page is built.
+  Their results are saved in data/la_trees, and the cells after them read those saved files.
+  data/la_trees holds a small practice area cut from a larger public data set, plus two small tables and a temperature image.
+-->
+<p>A segmentation model gives a class to every pixel, so its dataset pairs each image tile with a mask of the same size. This lab builds such a dataset for tree canopy in two neighborhoods of Los Angeles. You will download a public data set of aerial images and hand-drawn tree outlines, turn the outlines into masks, cut the images and masks into tiles, split them by place, and write them in the layout that a segmentation model reads. The last part uses the labels to answer a question about heat, which is the reason for building the dataset.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Learning objectives">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this lab you should be able to</p>
+<ul>
+<li>explain why the same trees can be labeled as masks or as boxes, and how the research question decides which</li>
+<li>read a color-infrared aerial image and explain why trees look red in it</li>
+<li>check how a label set was made, including which areas were left unlabeled</li>
+<li>convert polygons to a mask that lines up with an image</li>
+<li>cut an image and its mask into tiles and choose which tiles to keep</li>
+<li>split tiles by place so that the test area is a different neighborhood</li>
+<li>search a public catalog for an outcome variable and join it to the labels by area</li>
+</ul>
+</div>
+</div>
+<section id="the-research-question" class="level2">
+<h2 class="anchored" data-anchor-id="the-research-question"><span class="header-section-number">4.2.2.1</span> The research question</h2>
+<p>Trees cool a city. They shade pavement and roofs, and they release water vapor. Cities plant trees to reduce heat, and a planting program needs to know where canopy is now. A ground survey of every tree is slow and expensive, so cities look for ways to measure canopy from images.</p>
+<p>Boyle Heights and City Terrace are two neighborhoods on the east side of Los Angeles. A team at the University of Southern California outlined trees by hand in a large part of both and released the outlines together with the aerial images <span class="citation" data-cites="yoo2025">(<a href="../references.html#ref-yoo2025" role="doc-biblioref">Yoo et al. 2025</a>)</span>. That gives us labels for a question about heat.</p>
+<div class="keyidea">
+<p><strong>Research question.</strong> How much cooler are block groups with more tree canopy in Boyle Heights and City Terrace, and does the number of trees or the area of canopy explain the difference better?</p>
+</div>
+<p>The two halves of the question call for two different datasets. The area of canopy is a quantity of pixels, so it needs a mask. The number of trees is a count of objects, so it needs a box around each tree. This page builds the mask dataset and measures canopy area. The next page, <a href="../chapters/4.2.3-detection-datasets.html">4.2.3</a>, builds the box dataset, counts trees, and compares the two measures. Every choice in the table below follows from the question.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>What we chose</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit of observation</td>
+<td>One tile of 320 by 320 pixels</td>
+<td>Large enough to hold many trees and their surroundings, small enough for a model</td>
+</tr>
+<tr class="even">
+<td>Label</td>
+<td>A mask with a value for tree, not tree and unlabeled</td>
+<td>Canopy area is a count of tree pixels</td>
+</tr>
+<tr class="odd">
+<td>Imagery</td>
+<td>NAIP aerial photographs from 2022, 0.6 m pixels, color-infrared</td>
+<td>Free, covers the United States, and sharp enough to see a single tree crown</td>
+</tr>
+<tr class="even">
+<td>Time</td>
+<td>Summer 2022 for temperature</td>
+<td>Heat matters most in summer, and it matches the year of the imagery</td>
+</tr>
+<tr class="odd">
+<td>Outcome</td>
+<td>Land surface temperature from Landsat, by census block group</td>
+<td>A satellite measure that covers the whole area</td>
+</tr>
+<tr class="even">
+<td>Split</td>
+<td>By neighborhood, with Boyle Heights for training and City Terrace for testing</td>
+<td>A model should work in a neighborhood it has not seen</td>
+</tr>
+</tbody>
+</table>
+<p>Start by loading the libraries that the lab uses.</p>
+<div id="24c7a9b5" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> urllib.request</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rasterio</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.features <span class="im">import</span> rasterize</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shapely.geometry <span class="im">import</span> Point, box</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The files for this lab are in the course repository. The next cell uses the data folder next to this notebook if it is there and otherwise reads the files online. It also sets up a folder called <code>la_trees</code> for the files that you make yourself. A small function checks your folder first and falls back to the saved files, so you can skip the downloads and still run every cell.</p>
+<div id="647fc037" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>LOCAL <span class="op">=</span> Path(<span class="st">"../data"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>URL <span class="op">=</span> <span class="st">"https://raw.githubusercontent.com/heatherbaier/gis598/master/data"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>BASE <span class="op">=</span> LOCAL <span class="cf">if</span> LOCAL.exists() <span class="cf">else</span> URL</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>WORK <span class="op">=</span> Path(<span class="st">"la_trees"</span>)          <span class="co"># the folder for your own files</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>SAVED <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>BASE<span class="sc">}</span><span class="ss">/la_trees"</span>       <span class="co"># the same files, already made</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> find(name):</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Your own copy of a file if you made it, otherwise the saved one."""</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(WORK <span class="op">/</span> name) <span class="cf">if</span> (WORK <span class="op">/</span> name).exists() <span class="cf">else</span> <span class="ss">f"</span><span class="sc">{</span>SAVED<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="8f5bd150" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>WORK.mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="getting-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="getting-the-data"><span class="header-section-number">4.2.2.2</span> Getting the data</h2>
+<p>The data set is published on Zenodo, a research archive that gives every data set a permanent identifier (a DOI) and a license. This one is released under a Creative Commons Attribution license, so you may use and share it if you cite it. The citation is Yoo and colleagues <span class="citation" data-cites="yoo2025">(<a href="../references.html#ref-yoo2025" role="doc-biblioref">2025</a>)</span>. The record is at <code>doi.org/10.5281/zenodo.17459767</code>, and it holds one zip file of 637.6 MB. Download it and check the checksum, a short code that changes if even one byte of the file is different. The record lists the checksum, so a match tells you that the download is complete.</p>
+<div id="144fd82f" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hashlib, requests, zipfile</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>zip_url <span class="op">=</span> <span class="st">"https://zenodo.org/records/17459767/files/BH_CT_Data.zip?download=1"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> requests.get(zip_url, stream<span class="op">=</span><span class="va">True</span>, timeout<span class="op">=</span><span class="dv">300</span>) <span class="im">as</span> reply:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    reply.raise_for_status()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(WORK <span class="op">/</span> <span class="st">"BH_CT_Data.zip"</span>, <span class="st">"wb"</span>) <span class="im">as</span> out:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> part <span class="kw">in</span> reply.iter_content(<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">20</span>):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            out.write(part)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>md5 <span class="op">=</span> hashlib.md5(<span class="bu">open</span>(WORK <span class="op">/</span> <span class="st">"BH_CT_Data.zip"</span>, <span class="st">"rb"</span>).read()).hexdigest()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(md5, md5 <span class="op">==</span> <span class="st">"bfc5ecaecd2ec179b4e89951a565564f"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>zipfile.ZipFile(WORK <span class="op">/</span> <span class="st">"BH_CT_Data.zip"</span>).extractall(WORK <span class="op">/</span> <span class="st">"data"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="text"><code>bfc5ecaecd2ec179b4e89951a565564f True</code></pre>
+<p>The zip holds four folders. The authors describe them in a README.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NAIP2022/</code></td>
+<td>The imagery for each neighborhood, as one large GeoTIFF each</td>
+</tr>
+<tr class="even">
+<td><code>shapefile/</code></td>
+<td>The hand-drawn tree polygons, and a grid of sampling cells</td>
+</tr>
+<tr class="odd">
+<td><code>unet_dataset/</code></td>
+<td>Image tiles and masks that the authors already prepared for a segmentation model</td>
+</tr>
+<tr class="even">
+<td><code>yolo_dataset/</code></td>
+<td>Image tiles and box files that they prepared for a detection model</td>
+</tr>
+</tbody>
+</table>
+<p>The authors’ prepared tiles are useful as a check, and we will compare with them at the end. We start from the raw imagery and polygons, because building a dataset from raw parts is the skill that this lab teaches.</p>
+<p>All files use one coordinate system, EPSG:26911, which is UTM zone 11 on the NAD83 datum, with units in meters. Using meters is convenient, because a pixel is 0.6 m and a distance in the file is a distance on the ground.</p>
+<section id="a-practice-area" class="level3">
+<h3 class="anchored" data-anchor-id="a-practice-area"><span class="header-section-number">4.2.2.2.1</span> A practice area</h3>
+<p>The unzipped data is about 1.1 GB, and the polygon files alone are 330 MB and 200 MB. The repository holds a practice area instead, a square of 1,152 m on a side in each neighborhood, which is 1,920 by 1,920 pixels. The code to make it is below. It reads a window from each image, cuts the polygons to the same square, and simplifies them. The authors’ polygons have about 360 vertices each, a level of detail well below the 0.6 m pixel. Simplifying them to 5 cm cuts the practice file from 66 MB to 3 MB and changes the total area by 0.2 percent.</p>
+<div id="0cf34cfe" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.windows <span class="im">import</span> Window</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>crops <span class="op">=</span> {<span class="st">"BH"</span>: (<span class="fl">387235.8</span>, <span class="fl">3766515.6</span>), <span class="st">"CT"</span>: (<span class="fl">390675.0</span>, <span class="fl">3767382.0</span>)}   <span class="co"># lower left corner, meters</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>pieces <span class="op">=</span> []</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nb, (x0, y0) <span class="kw">in</span> crops.items():</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> rasterio.<span class="bu">open</span>(WORK <span class="op">/</span> <span class="ss">f"data/NAIP2022/</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">_IR_2022_NAIP.tif"</span>) <span class="im">as</span> src:</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        col <span class="op">=</span> <span class="bu">round</span>((x0 <span class="op">-</span> src.bounds.left) <span class="op">/</span> <span class="fl">0.6</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        row <span class="op">=</span> <span class="bu">round</span>((src.bounds.top <span class="op">-</span> (y0 <span class="op">+</span> <span class="dv">1152</span>)) <span class="op">/</span> <span class="fl">0.6</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        window <span class="op">=</span> Window(col, row, <span class="dv">1920</span>, <span class="dv">1920</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        profile <span class="op">=</span> <span class="bu">dict</span>(driver<span class="op">=</span><span class="st">"GTiff"</span>, height<span class="op">=</span><span class="dv">1920</span>, width<span class="op">=</span><span class="dv">1920</span>, count<span class="op">=</span><span class="dv">3</span>, dtype<span class="op">=</span><span class="st">"uint8"</span>, crs<span class="op">=</span>src.crs,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                       transform<span class="op">=</span>src.window_transform(window), compress<span class="op">=</span><span class="st">"deflate"</span>, predictor<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> rasterio.<span class="bu">open</span>(WORK <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">_practice.tif"</span>, <span class="st">"w"</span>, <span class="op">**</span>profile) <span class="im">as</span> dst:</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            dst.write(src.read(window<span class="op">=</span>window))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        bounds <span class="op">=</span> rasterio.windows.bounds(window, src.transform)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    polygons <span class="op">=</span> gpd.read_file(WORK <span class="op">/</span> <span class="ss">f"data/shapefile/</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">_canopy.shp"</span>, bbox<span class="op">=</span>bounds)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    polygons[<span class="st">"geometry"</span>] <span class="op">=</span> polygons.geometry.force_2d().intersection(box(<span class="op">*</span>bounds)).simplify(<span class="fl">0.05</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    pieces.append(polygons.assign(nb<span class="op">=</span>nb)[[<span class="st">"nb"</span>, <span class="st">"geometry"</span>]])</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>canopy <span class="op">=</span> pd.concat(pieces)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>canopy[<span class="st">"pid"</span>] <span class="op">=</span> <span class="bu">range</span>(<span class="bu">len</span>(canopy))</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>canopy.to_file(WORK <span class="op">/</span> <span class="st">"canopy_practice.shp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Everything below uses the practice area. The same code runs on the full images if you point it at the large files.</p>
+</section>
+</section>
+<section id="looking-at-the-imagery" class="level2">
+<h2 class="anchored" data-anchor-id="looking-at-the-imagery"><span class="header-section-number">4.2.2.3</span> Looking at the imagery</h2>
+<p>Open the two practice images and look at their properties before looking at the pictures.</p>
+<div id="539da0a0" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> {}</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nb <span class="kw">in</span> [<span class="st">"BH"</span>, <span class="st">"CT"</span>]:</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> rasterio.<span class="bu">open</span>(find(<span class="ss">f"</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">_practice.tif"</span>)) <span class="im">as</span> src:</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        imgs[nb] <span class="op">=</span> <span class="bu">dict</span>(a<span class="op">=</span>src.read(), transform<span class="op">=</span>src.transform, crs<span class="op">=</span>src.crs, res<span class="op">=</span>src.res)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> imgs[nb][<span class="st">"a"</span>]</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(nb, a.shape, a.dtype, imgs[nb][<span class="st">"crs"</span>].to_string(), imgs[nb][<span class="st">"res"</span>], <span class="st">"range"</span>, a.<span class="bu">min</span>(), a.<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BH (3, 1920, 1920) uint8 EPSG:26911 (0.5999999999999928, 0.6000000000000104) range 8 252
+CT (3, 1920, 1920) uint8 EPSG:26911 (0.6, 0.6000000000000145) range 13 222</code></pre>
+</div>
+</div>
+<p>Each image has three bands of 8-bit values at 0.6 m. Two things matter about them. The first is the pixel size. A tree crown in this area is about 5 m across, which is about 8 pixels, so a single tree is a small object. The second is the bands. This is <strong>color-infrared</strong> (CIR) imagery. A normal photograph stores red, green and blue. A color-infrared photograph stores near-infrared, red and green, in that order. Healthy leaves reflect a large share of the near-infrared light that they receive, so vegetation is bright in the first band. When the three bands are shown as if they were red, green and blue, the first band is displayed as red, and trees appear red.</p>
+<div id="5409a435" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stretch(a, low<span class="op">=</span><span class="dv">2</span>, high<span class="op">=</span><span class="dv">98</span>):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Scale each band to 0-1 between two percentiles so the picture has good contrast."""</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> np.empty(a.shape, dtype<span class="op">=</span><span class="st">"float32"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(a.shape[<span class="dv">0</span>]):</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        lo, hi <span class="op">=</span> np.percentile(a[i], [low, high])</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        out[i] <span class="op">=</span> np.clip((a[i] <span class="op">-</span> lo) <span class="op">/</span> (hi <span class="op">-</span> lo), <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out.transpose(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nb <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="st">"BH"</span>, <span class="st">"CT"</span>]):</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    ax.imshow(stretch(imgs[nb][<span class="st">"a"</span>]))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss"> practice area, near-infrared, red, green"</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-8-output-1.png" width="935" height="486" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The red areas are trees and lawns. Boyle Heights, on the left, has a park with a lake in the upper left and freeways along its west side, and the rest is a dense mix of roofs, streets and scattered trees. City Terrace, on the right, has a hillside with large tree-covered areas at the top, a large flat roof at the upper right, and a grid of small lots below. Pavement and roofs are gray, blue or white, and bare ground is a light tone.</p>
+<p>A quick numeric check of the claim that vegetation is bright in band 1 is the <strong>NDVI</strong>, the normalized difference vegetation index, which is <span class="math inline">\((\text{NIR} - \text{red}) / (\text{NIR} + \text{red})\)</span>. It is high for green plants and near zero or negative for pavement and water. The values here are lower than for satellite data, because an aerial photograph is not calibrated to reflectance, and trees reach about 0.2 to 0.4.</p>
+<div id="2b14727c" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> imgs[<span class="st">"BH"</span>][<span class="st">"a"</span>].astype(<span class="st">"float32"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ndvi <span class="op">=</span> (a[<span class="dv">0</span>] <span class="op">-</span> a[<span class="dv">1</span>]) <span class="op">/</span> (a[<span class="dv">0</span>] <span class="op">+</span> a[<span class="dv">1</span>] <span class="op">+</span> <span class="fl">1e-6</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].imshow(ndvi, cmap<span class="op">=</span><span class="st">"RdYlGn"</span>, vmin<span class="op">=-</span><span class="fl">0.2</span>, vmax<span class="op">=</span><span class="fl">0.4</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">"NDVI, Boyle Heights practice area"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].axis(<span class="st">"off"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].hist(ndvi.ravel(), bins<span class="op">=</span><span class="dv">60</span>, color<span class="op">=</span><span class="st">"#5b4fc4"</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"NDVI of every pixel"</span>, xlabel<span class="op">=</span><span class="st">"NDVI"</span>, ylabel<span class="op">=</span><span class="st">"Pixels"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-9-output-1.png" width="871" height="374" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>NDVI shows where there is vegetation, but it does not separate a tree from a lawn or a field. That is the reason for hand-drawn labels, and the next section looks at them.</p>
+<p>Your turn. Display the first band alone as a gray image. Where is it brightest, and are all the bright patches trees?</p>
+<div id="3de39cfb" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="looking-at-the-labels" class="level2">
+<h2 class="anchored" data-anchor-id="looking-at-the-labels"><span class="header-section-number">4.2.2.4</span> Looking at the labels</h2>
+<p>The labels are polygons, one outline for each tree or group of touching trees. Read them and look at their size.</p>
+<div id="9312384a" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>canopy <span class="op">=</span> gpd.read_file(find(<span class="st">"canopy_practice.shp"</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(canopy), <span class="st">"polygons"</span>, canopy.crs.to_epsg())</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>canopy.assign(area_m2<span class="op">=</span>canopy.area).groupby(<span class="st">"nb"</span>).area_m2.describe().<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>6535 polygons 26911</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">nb</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BH</th>
+<td>2281.0</td>
+<td>35.9</td>
+<td>46.7</td>
+<td>0.0</td>
+<td>10.6</td>
+<td>20.2</td>
+<td>40.9</td>
+<td>533.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CT</th>
+<td>4254.0</td>
+<td>31.4</td>
+<td>38.6</td>
+<td>0.4</td>
+<td>10.3</td>
+<td>18.8</td>
+<td>36.1</td>
+<td>570.7</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The polygons are small. The median is about 19 square meters, which is a circle with a diameter near 5 m. A few are much larger. A large polygon is usually several crowns that touch, which the person outlining the trees drew as one shape. This matters for the next page, where the number of polygons is the number of trees. It matters less here, because area adds up the same either way.</p>
+<p>Now look at the outlines on the image. The cell shows a window of 300 by 300 pixels, which is 180 m on a side.</p>
+<div id="e4b541f5" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pix(geom, transform):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Convert polygon coordinates from meters to pixel positions for plotting."""</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    inv <span class="op">=</span> <span class="op">~</span>transform</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [(inv <span class="op">*</span> (x, y)) <span class="cf">for</span> x, y <span class="kw">in</span> geom.exterior.coords]</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.5</span>, <span class="fl">6.5</span>))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>r0, c0, size <span class="op">=</span> <span class="dv">900</span>, <span class="dv">900</span>, <span class="dv">300</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>ax.imshow(stretch(imgs[<span class="st">"BH"</span>][<span class="st">"a"</span>]), extent<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1920</span>, <span class="dv">1920</span>, <span class="dv">0</span>))</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>bh <span class="op">=</span> canopy[canopy.nb <span class="op">==</span> <span class="st">"BH"</span>]</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g <span class="kw">in</span> bh.geometry:</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> part <span class="kw">in</span> (g.geoms <span class="cf">if</span> g.geom_type <span class="op">==</span> <span class="st">"MultiPolygon"</span> <span class="cf">else</span> [g]):</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>        xy <span class="op">=</span> np.array(pix(part, imgs[<span class="st">"BH"</span>][<span class="st">"transform"</span>]))</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> xy[:, <span class="dv">0</span>].<span class="bu">max</span>() <span class="op">&gt;</span> c0 <span class="kw">and</span> xy[:, <span class="dv">0</span>].<span class="bu">min</span>() <span class="op">&lt;</span> c0 <span class="op">+</span> size <span class="kw">and</span> xy[:, <span class="dv">1</span>].<span class="bu">max</span>() <span class="op">&gt;</span> r0 <span class="kw">and</span> xy[:, <span class="dv">1</span>].<span class="bu">min</span>() <span class="op">&lt;</span> r0 <span class="op">+</span> size:</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>            ax.plot(xy[:, <span class="dv">0</span>], xy[:, <span class="dv">1</span>], color<span class="op">=</span><span class="st">"yellow"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(c0, c0 <span class="op">+</span> size)<span class="op">;</span> ax.set_ylim(r0 <span class="op">+</span> size, r0)<span class="op">;</span> ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Hand-drawn tree outlines"</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-12-output-1.png" width="591" height="614" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The outlines follow the red crowns closely. The large crowns near the top are drawn as several overlapping polygons, and a few small red patches along the buildings have no outline at all. Any hand-made label has misses like these, and they limit the score of any model.</p>
+<section id="which-areas-were-labeled" class="level3">
+<h3 class="anchored" data-anchor-id="which-areas-were-labeled"><span class="header-section-number">4.2.2.4.1</span> Which areas were labeled?</h3>
+<p>The authors divided each neighborhood into a grid of square cells, 384 m on a side, and marked each cell as selected or not. The grid is in the file <code>samplegrid.shp</code>. A common reason for a sampling grid is that labeling takes time, so the team labeled a sample of the cells. Check this. Count the polygons in each cell of the practice area.</p>
+<div id="b58baaf9" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> gpd.read_file(find(<span class="st">"samplegrid.shp"</span>))</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(grid), <span class="st">"cells,"</span>, <span class="bu">int</span>(grid.Selection.<span class="bu">sum</span>()), <span class="st">"selected"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> canopy.copy()</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>points[<span class="st">"geometry"</span>] <span class="op">=</span> canopy.geometry.representative_point()</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>joined <span class="op">=</span> gpd.sjoin(points, grid[[<span class="st">"cell"</span>, <span class="st">"Selection"</span>, <span class="st">"geometry"</span>]], how<span class="op">=</span><span class="st">"left"</span>, predicate<span class="op">=</span><span class="st">"within"</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"polygons whose center is in a selected cell:"</span>, <span class="bu">int</span>((joined.Selection <span class="op">==</span> <span class="dv">1</span>).<span class="bu">sum</span>()),</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| in an unselected cell:"</span>, <span class="bu">int</span>((joined.Selection <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>200 cells, 100 selected
+polygons whose center is in a selected cell: 6449 | in an unselected cell: 86</code></pre>
+</div>
+</div>
+<p>Almost every polygon is in a selected cell. The unselected cells are not labeled. They contain trees, as the imagery shows, but the file has no outlines there.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Unlabeled is not the same as no trees">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Unlabeled is not the same as no trees
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If you made a mask by drawing the polygons and calling every other pixel “not tree”, the unselected cells would be full of trees that the mask calls background. A model trained on that mask would be taught that trees in those areas are background, and it would be scored as wrong when it found them. A cell that nobody labeled needs a value of its own. The mask below uses 255 for pixels that were never labeled, and the training code skips them.</p>
+</div>
+</div>
+<p>Show the labeled cells on the practice areas.</p>
+<div id="5f99e03e" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nb <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="st">"BH"</span>, <span class="st">"CT"</span>]):</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> imgs[nb][<span class="st">"transform"</span>]</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    h, w <span class="op">=</span> imgs[nb][<span class="st">"a"</span>].shape[<span class="dv">1</span>:]</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    x0, y0 <span class="op">=</span> t <span class="op">*</span> (<span class="dv">0</span>, h)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    x1, y1 <span class="op">=</span> t <span class="op">*</span> (w, <span class="dv">0</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    ax.imshow(stretch(imgs[nb][<span class="st">"a"</span>]), extent<span class="op">=</span>(x0, x1, y0, y1))</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    area <span class="op">=</span> box(x0, y0, x1, y1)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _, cell <span class="kw">in</span> grid[(grid.nb <span class="op">==</span> nb) <span class="op">&amp;</span> grid.intersects(area.<span class="bu">buffer</span>(<span class="op">-</span><span class="dv">1</span>))].iterrows():</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        gx, gy <span class="op">=</span> cell.geometry.exterior.xy</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> cell.Selection <span class="op">==</span> <span class="dv">1</span>:</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>            ax.plot(gx, gy, color<span class="op">=</span><span class="st">"yellow"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>            ax.fill(gx, gy, color<span class="op">=</span><span class="st">"white"</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(x0, x1)<span class="op">;</span> ax.set_ylim(y0, y1)<span class="op">;</span> ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">: yellow outline = labeled, faded = not labeled"</span>)</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-14-output-1.png" width="918" height="469" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In Boyle Heights the labeled cells form a checkerboard, so every labeled cell has unlabeled neighbors. In City Terrace four labeled cells touch in a block. The pattern is a sample and not a rule, and it matters for the split below.</p>
+</section>
+</section>
+<section id="making-the-masks" class="level2">
+<h2 class="anchored" data-anchor-id="making-the-masks"><span class="header-section-number">4.2.2.5</span> Making the masks</h2>
+<p>A <strong>mask</strong> is an array with the same height and width as the image. Each value is a class. Here the values are 1 for tree, 0 for not tree and 255 for unlabeled. Make it in two steps. First draw the tree polygons into an array of zeros, a step called <strong>rasterizing</strong>. Then set every pixel outside the labeled cells to 255.</p>
+<div id="17336404" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_mask(nb):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    t, (h, w) <span class="op">=</span> imgs[nb][<span class="st">"transform"</span>], imgs[nb][<span class="st">"a"</span>].shape[<span class="dv">1</span>:]</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    trees <span class="op">=</span> rasterize([(g, <span class="dv">1</span>) <span class="cf">for</span> g <span class="kw">in</span> canopy[canopy.nb <span class="op">==</span> nb].geometry],</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>                      out_shape<span class="op">=</span>(h, w), transform<span class="op">=</span>t, fill<span class="op">=</span><span class="dv">0</span>, dtype<span class="op">=</span><span class="st">"uint8"</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    labeled <span class="op">=</span> rasterize([(g, <span class="dv">1</span>) <span class="cf">for</span> g <span class="kw">in</span> grid[(grid.nb <span class="op">==</span> nb) <span class="op">&amp;</span> (grid.Selection <span class="op">==</span> <span class="dv">1</span>)].geometry],</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>                        out_shape<span class="op">=</span>(h, w), transform<span class="op">=</span>t, fill<span class="op">=</span><span class="dv">0</span>, dtype<span class="op">=</span><span class="st">"uint8"</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.where(labeled <span class="op">==</span> <span class="dv">1</span>, trees, <span class="dv">255</span>).astype(<span class="st">"uint8"</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>masks <span class="op">=</span> {nb: make_mask(nb) <span class="cf">for</span> nb <span class="kw">in</span> [<span class="st">"BH"</span>, <span class="st">"CT"</span>]}</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nb, m <span class="kw">in</span> masks.items():</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(nb, {<span class="bu">int</span>(v): <span class="bu">int</span>(n) <span class="cf">for</span> v, n <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>np.unique(m, return_counts<span class="op">=</span><span class="va">True</span>))})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BH {0: 1829987, 1: 218013, 255: 1638400}
+CT {0: 1693169, 1: 354831, 255: 1638400}</code></pre>
+</div>
+</div>
+<p>Draw the mask beside the image to check that they line up. A mask that is shifted by a few pixels is a common mistake, and a model trained on it learns to be wrong in a consistent way.</p>
+<div id="b5088a96" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>r0, c0, size <span class="op">=</span> <span class="dv">700</span>, <span class="dv">700</span>, <span class="dv">400</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> stretch(imgs[<span class="st">"BH"</span>][<span class="st">"a"</span>])[r0:r0 <span class="op">+</span> size, c0:c0 <span class="op">+</span> size]</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>tile_mask <span class="op">=</span> masks[<span class="st">"BH"</span>][r0:r0 <span class="op">+</span> size, c0:c0 <span class="op">+</span> size]</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].imshow(img)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">"Image"</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].imshow(img)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].imshow(np.ma.masked_where(tile_mask <span class="op">!=</span> <span class="dv">1</span>, tile_mask), cmap<span class="op">=</span><span class="st">"autumn"</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">"Image with the tree mask in orange"</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a_ <span class="kw">in</span> ax:</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    a_.axis(<span class="st">"off"</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-16-output-1.png" width="935" height="486" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The orange areas sit on the red crowns, so the mask is aligned with the image. A few small red patches have no orange, which are trees that nobody outlined.</p>
+<p>What share of the labeled pixels are trees? Compute it for each neighborhood. The answer sets the difficulty of the task, because a model that called every pixel “not tree” would be right for most of them.</p>
+<div id="d72b5138" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nb, m <span class="kw">in</span> masks.items():</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    lab <span class="op">=</span> m <span class="op">!=</span> <span class="dv">255</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>lab<span class="sc">.</span>mean()<span class="sc">:.0%}</span><span class="ss"> of pixels are labeled, and </span><span class="sc">{</span>(m[lab] <span class="op">==</span> <span class="dv">1</span>)<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss"> of those are tree"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BH: 56% of pixels are labeled, and 10.6% of those are tree
+CT: 56% of pixels are labeled, and 17.3% of those are tree</code></pre>
+</div>
+</div>
+<p>In Boyle Heights 10.6 percent of the labeled pixels are trees, and in City Terrace 17.3 percent. A model that called every pixel “not tree” would be right for 89 percent of the pixels in Boyle Heights and 83 percent in City Terrace, and it would find no trees. This is a <strong>class imbalance</strong>. Overall accuracy says little about such a model, so segmentation is scored by the overlap between the predicted trees and the true trees, which the next chapters use. The two neighborhoods also differ, with more canopy in City Terrace, and that matters for the test.</p>
+</section>
+<section id="cutting-tiles" class="level2">
+<h2 class="anchored" data-anchor-id="cutting-tiles"><span class="header-section-number">4.2.2.6</span> Cutting tiles</h2>
+<p>A model reads tiles and not whole neighborhoods. We use tiles of 320 by 320 pixels, which are 192 m on a side. This is the size that the authors used for their prepared tiles, and it fits two across a grid cell, since a cell is 640 pixels wide. Cut the practice images into a grid of non-overlapping tiles and record what each one holds.</p>
+<div id="158e0cfa" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>TILE <span class="op">=</span> <span class="dv">320</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>tiles <span class="op">=</span> {}</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nb <span class="kw">in</span> [<span class="st">"BH"</span>, <span class="st">"CT"</span>]:</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    a_, m_ <span class="op">=</span> imgs[nb][<span class="st">"a"</span>], masks[nb]</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, a_.shape[<span class="dv">1</span>] <span class="op">-</span> TILE <span class="op">+</span> <span class="dv">1</span>, TILE):</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, a_.shape[<span class="dv">2</span>] <span class="op">-</span> TILE <span class="op">+</span> <span class="dv">1</span>, TILE):</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>            tm <span class="op">=</span> m_[r:r <span class="op">+</span> TILE, c:c <span class="op">+</span> TILE]</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>            lab <span class="op">=</span> tm <span class="op">!=</span> <span class="dv">255</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>            tid <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">_r</span><span class="sc">{</span>r<span class="sc">:04d}</span><span class="ss">_c</span><span class="sc">{</span>c<span class="sc">:04d}</span><span class="ss">"</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>            rows.append(<span class="bu">dict</span>(tile<span class="op">=</span>tid, nb<span class="op">=</span>nb, row<span class="op">=</span>r, col<span class="op">=</span>c, labeled<span class="op">=</span>lab.mean(),</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>                             tree<span class="op">=</span>(tm[lab] <span class="op">==</span> <span class="dv">1</span>).mean() <span class="cf">if</span> lab.<span class="bu">any</span>() <span class="cf">else</span> np.nan))</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>            tiles[tid] <span class="op">=</span> (a_[:, r:r <span class="op">+</span> TILE, c:c <span class="op">+</span> TILE], tm)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>manifest <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(manifest), <span class="st">"tiles,"</span>, <span class="bu">int</span>((manifest.labeled <span class="op">&gt;</span> <span class="fl">0.95</span>).<span class="bu">sum</span>()), <span class="st">"with at least 95 percent of pixels labeled"</span>)</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>manifest.groupby(<span class="st">"nb"</span>).agg(tiles<span class="op">=</span>(<span class="st">"tile"</span>, <span class="st">"count"</span>),</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>                           labeled<span class="op">=</span>(<span class="st">"labeled"</span>, <span class="kw">lambda</span> s: <span class="bu">int</span>((s <span class="op">&gt;</span> <span class="fl">0.95</span>).<span class="bu">sum</span>()))).T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>72 tiles, 40 with at least 95 percent of pixels labeled</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">nb</th>
+<th data-quarto-table-cell-role="th">BH</th>
+<th data-quarto-table-cell-role="th">CT</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">tiles</th>
+<td>36</td>
+<td>36</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">labeled</th>
+<td>20</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Of the nine grid cells in each practice area, five are labeled, so 20 of the 36 tiles in each area are labeled, 40 in all. Keep only the tiles that are almost entirely labeled. A tile with a thin strip of unlabeled pixels at an edge could be kept with those pixels set to 255, but a tile that is mostly 255 teaches little.</p>
+<div id="2d65dc78" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>keep <span class="op">=</span> manifest[manifest.labeled <span class="op">&gt;</span> <span class="fl">0.95</span>].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(keep), <span class="st">"tiles kept"</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>keep.groupby(<span class="st">"nb"</span>).tree.describe().<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>40 tiles kept</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">nb</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BH</th>
+<td>20.0</td>
+<td>0.106</td>
+<td>0.038</td>
+<td>0.055</td>
+<td>0.081</td>
+<td>0.097</td>
+<td>0.136</td>
+<td>0.195</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CT</th>
+<td>20.0</td>
+<td>0.173</td>
+<td>0.056</td>
+<td>0.084</td>
+<td>0.131</td>
+<td>0.177</td>
+<td>0.219</td>
+<td>0.268</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The share of tree pixels differs a lot between tiles, from about 5 to 27 percent. The next picture shows the range, from the tile with the least canopy to the one with the most.</p>
+<div id="9dbd031b" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> keep.sort_values(<span class="st">"tree"</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>pick <span class="op">=</span> order.iloc[np.linspace(<span class="dv">0</span>, <span class="bu">len</span>(order) <span class="op">-</span> <span class="dv">1</span>, <span class="dv">8</span>).astype(<span class="bu">int</span>)]</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">8</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="fl">3.8</span>))</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, (_, row) <span class="kw">in</span> <span class="bu">enumerate</span>(pick.iterrows()):</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    img, msk <span class="op">=</span> tiles[row.tile]</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>, i].imshow(stretch(img))</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>, i].set_title(<span class="ss">f"</span><span class="sc">{</span>row<span class="sc">.</span>tree<span class="sc">:.0%}</span><span class="ss"> tree"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>, i].imshow(np.where(msk <span class="op">==</span> <span class="dv">255</span>, <span class="fl">0.5</span>, msk), cmap<span class="op">=</span><span class="st">"gray"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>, i].axis(<span class="st">"off"</span>)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>, i].axis(<span class="st">"off"</span>)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Tiles from the least to the most canopy, and their masks"</span>, y<span class="op">=</span><span class="fl">1.02</span>)</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-20-output-1.png" width="1329" height="377" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A tile is a chip, in the sense of 4.2. The choice of a size is a trade between the context that a model sees and the number of tiles it can learn from. A tile of 320 pixels holds well over 100 polygons at the density here, about 160 on average in the practice areas, enough for a model to see how crowns sit against roofs and roads.</p>
+</section>
+<section id="splitting-by-place" class="level2">
+<h2 class="anchored" data-anchor-id="splitting-by-place"><span class="header-section-number">4.2.2.7</span> Splitting by place</h2>
+<p>The split follows the research question. The question asks whether a method can work in a neighborhood it has not seen, so the test tiles come from City Terrace and the training tiles come from Boyle Heights. A small part of Boyle Heights is held out as validation, used to compare settings while training. The validation tiles are whole grid cells, so that two tiles from one cell never end up in different groups.</p>
+<div id="0aefb49b" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>centers <span class="op">=</span> gpd.GeoDataFrame(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    keep.copy(),</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    geometry<span class="op">=</span>[Point(<span class="op">*</span>(imgs[r.nb][<span class="st">"transform"</span>] <span class="op">*</span> (r.col <span class="op">+</span> TILE <span class="op">/</span> <span class="dv">2</span>, r.row <span class="op">+</span> TILE <span class="op">/</span> <span class="dv">2</span>))) <span class="cf">for</span> _, r <span class="kw">in</span> keep.iterrows()],</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    crs<span class="op">=</span><span class="dv">26911</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>keep[<span class="st">"cell"</span>] <span class="op">=</span> gpd.sjoin(centers, grid[[<span class="st">"cell"</span>, <span class="st">"geometry"</span>]], how<span class="op">=</span><span class="st">"left"</span>, predicate<span class="op">=</span><span class="st">"within"</span>)[<span class="st">"cell"</span>].values</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>bh_cells <span class="op">=</span> <span class="bu">sorted</span>(keep[keep.nb <span class="op">==</span> <span class="st">"BH"</span>].cell.unique())</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>val_cells <span class="op">=</span> <span class="bu">set</span>(rng.choice(bh_cells, size<span class="op">=</span><span class="bu">max</span>(<span class="dv">1</span>, <span class="bu">round</span>(<span class="fl">0.2</span> <span class="op">*</span> <span class="bu">len</span>(bh_cells))), replace<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>keep[<span class="st">"split"</span>] <span class="op">=</span> np.where(keep.nb <span class="op">==</span> <span class="st">"CT"</span>, <span class="st">"test"</span>, np.where(keep.cell.isin(val_cells), <span class="st">"val"</span>, <span class="st">"train"</span>))</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>keep.groupby(<span class="st">"split"</span>).agg(tiles<span class="op">=</span>(<span class="st">"tile"</span>, <span class="st">"count"</span>), cells<span class="op">=</span>(<span class="st">"cell"</span>, <span class="st">"nunique"</span>), tree_share<span class="op">=</span>(<span class="st">"tree"</span>, <span class="st">"mean"</span>)).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">tiles</th>
+<th data-quarto-table-cell-role="th">cells</th>
+<th data-quarto-table-cell-role="th">tree_share</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">split</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">test</th>
+<td>20</td>
+<td>5</td>
+<td>0.173</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">train</th>
+<td>16</td>
+<td>4</td>
+<td>0.101</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">val</th>
+<td>4</td>
+<td>1</td>
+<td>0.130</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Four of the five Boyle Heights cells train, with 16 tiles, and one validates, with 4 tiles. City Terrace supplies 20 tiles for the test. The practice area is small, and in the full data the same rule gives dozens of cells in each group. The groups differ in tree share, which is 10 percent in training and 17 percent in the test. A split by place often shows this, because places differ. A model tested on City Terrace will see more canopy than it saw in training, which is part of what the research question asks.</p>
+<p>Look at where the splits fall.</p>
+<div id="de9454a5" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> {<span class="st">"train"</span>: <span class="st">"#5b4fc4"</span>, <span class="st">"val"</span>: <span class="st">"#e3a44a"</span>, <span class="st">"test"</span>: <span class="st">"#d9534f"</span>}</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nb <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="st">"BH"</span>, <span class="st">"CT"</span>]):</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    ax.imshow(stretch(imgs[nb][<span class="st">"a"</span>]))</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _, r <span class="kw">in</span> keep[keep.nb <span class="op">==</span> nb].iterrows():</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>        ax.add_patch(plt.Rectangle((r.col <span class="op">+</span> <span class="dv">4</span>, r.row <span class="op">+</span> <span class="dv">4</span>), TILE <span class="op">-</span> <span class="dv">8</span>, TILE <span class="op">-</span> <span class="dv">8</span>, fill<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>                                   ec<span class="op">=</span>colors[r.split], lw<span class="op">=</span><span class="dv">3</span>))</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    ax.set_title(nb)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>handles <span class="op">=</span> [plt.Rectangle((<span class="dv">0</span>, <span class="dv">0</span>), <span class="dv">1</span>, <span class="dv">1</span>, fill<span class="op">=</span><span class="va">False</span>, ec<span class="op">=</span>c, lw<span class="op">=</span><span class="dv">3</span>) <span class="cf">for</span> c <span class="kw">in</span> colors.values()]</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>fig.legend(handles, colors.keys(), loc<span class="op">=</span><span class="st">"lower center"</span>, ncol<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-22-output-1.png" width="935" height="494" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The two areas are separate groups, and inside Boyle Heights the training and validation cells are separated by unlabeled cells. If touching tiles went to different groups, a model could see a tree at the edge of a training tile and be tested on the rest of the same tree in the next tile, a leak that makes a test look better than it is. Splitting by place and by whole cell avoids it.</p>
+</section>
+<section id="writing-the-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="writing-the-dataset"><span class="header-section-number">4.2.2.8</span> Writing the dataset</h2>
+<p>Most segmentation tools read a folder of images and a folder of masks with matching names, one pair of folders for each split. Write the tiles in that layout with a manifest that records where each came from.</p>
+<div id="cdcb4b9c" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, r <span class="kw">in</span> keep.iterrows():</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    img, msk <span class="op">=</span> tiles[r.tile]</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    folder <span class="op">=</span> WORK <span class="op">/</span> <span class="st">"segmentation"</span> <span class="op">/</span> r.split</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    (folder <span class="op">/</span> <span class="st">"images"</span>).mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    (folder <span class="op">/</span> <span class="st">"masks"</span>).mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    Image.fromarray(img.transpose(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>)).save(folder <span class="op">/</span> <span class="st">"images"</span> <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>r<span class="sc">.</span>tile<span class="sc">}</span><span class="ss">.png"</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    Image.fromarray(msk).save(folder <span class="op">/</span> <span class="st">"masks"</span> <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>r<span class="sc">.</span>tile<span class="sc">}</span><span class="ss">.png"</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>keep.to_csv(WORK <span class="op">/</span> <span class="st">"segmentation"</span> <span class="op">/</span> <span class="st">"manifest.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>PNG files hold 8-bit values without loss, so they are a safe format for masks. A format that compresses with loss, such as JPEG, would blur the mask values and create classes that do not exist. Stack the tiles in memory as a check, and confirm that the shapes and values are what a model will expect.</p>
+<div id="9b5f80c1" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.stack([tiles[t][<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> keep.tile])</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> np.stack([tiles[t][<span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> keep.tile])</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"images"</span>, X.shape, X.dtype, <span class="st">"| masks"</span>, Y.shape, Y.dtype, <span class="st">"| mask values"</span>, np.unique(Y))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>images (40, 3, 320, 320) uint8 | masks (40, 320, 320) uint8 | mask values [0 1]</code></pre>
+</div>
+</div>
+<p>Compare with the authors’ prepared U-Net tiles. They cut 320 by 320 tiles in the same way, and their training, validation and test groups have 510, 27 and 100 tiles. Their masks hold only the values 0 and 1. They kept tiles inside the labeled cells and left out the rest, so their masks have no value for unlabeled. A dataset made that way is fine for training, and ours keeps more information. Both are valid ways to deal with unlabeled pixels. The choice must be written down.</p>
+</section>
+<section id="using-the-masks-to-answer-the-question" class="level2">
+<h2 class="anchored" data-anchor-id="using-the-masks-to-answer-the-question"><span class="header-section-number">4.2.2.9</span> Using the masks to answer the question</h2>
+<p>The dataset is built, and the question is about heat. This section uses the masks to measure canopy by block group and to compare it with temperature. A trained model, in later chapters, would replace the hand-drawn masks and produce the same measure for neighborhoods that nobody has outlined.</p>
+<section id="block-groups" class="level3">
+<h3 class="anchored" data-anchor-id="block-groups"><span class="header-section-number">4.2.2.9.1</span> Block groups</h3>
+<p>The <strong>census block group</strong> is the unit from 4.2.1. We use the 2022 estimates from the American Community Survey for Los Angeles County, in the same state geodatabase as before. The file for California is 216 MB, and the cell below keeps the block groups of Los Angeles County.</p>
+<div id="eeaa1f63" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>gdb_url <span class="op">=</span> <span class="st">"https://www2.census.gov/geo/tiger/TIGER_DP/2022ACS/ACS_2022_5YR_BG_06.gdb.zip"</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co"># download and unzip it as in 4.2.1, then:</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>gdb <span class="op">=</span> <span class="bu">next</span>((WORK <span class="op">/</span> <span class="st">"acs"</span>).glob(<span class="st">"*.gdb"</span>))</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>bgs <span class="op">=</span> gpd.read_file(gdb, layer<span class="op">=</span><span class="st">"ACS_2022_5YR_BG_06_CALIFORNIA"</span>, where<span class="op">=</span><span class="st">"COUNTYFP='037'"</span>)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> gpd.read_file(gdb, layer<span class="op">=</span><span class="st">"X19_INCOME"</span>)[[<span class="st">"GEOIDFQ"</span>, <span class="st">"B19013_E001"</span>]]</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>bgs <span class="op">=</span> bgs.merge(income, on<span class="op">=</span><span class="st">"GEOIDFQ"</span>).rename(columns<span class="op">=</span>{<span class="st">"GEOID"</span>: <span class="st">"geoid"</span>, <span class="st">"B19013_E001"</span>: <span class="st">"med_inc"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The saved file has the 87 block groups that have at least 5 hectares of labeled area, with their median income and population.</p>
+<div id="16162bae" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>bgs <span class="op">=</span> gpd.read_file(find(<span class="st">"block_groups.geojson"</span>)).to_crs(<span class="dv">26911</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(bgs), <span class="st">"block groups"</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>bgs[[<span class="st">"geoid"</span>, <span class="st">"med_inc"</span>, <span class="st">"pop"</span>]].head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>87 block groups</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">med_inc</th>
+<th data-quarto-table-cell-role="th">pop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>060372060511</td>
+<td>105489.0</td>
+<td>448.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>060372032002</td>
+<td>51900.0</td>
+<td>2533.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>060372032003</td>
+<td>72308.0</td>
+<td>1223.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Now measure the canopy in each block group. The practice area is too small for this, because it covers only part of a few block groups. The table <code>bg_trees.csv</code> was made from the full polygons, and it has the labeled area, the canopy area, the number of polygons and the area of their bounding boxes for each block group. The last two columns are used on the next page. The code that made it is below, and it needs the two large polygon files. It assigns each polygon to the block group that holds its center, and it counts only polygons in labeled cells.</p>
+<div id="84904737" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>grid_full <span class="op">=</span> gpd.read_file(WORK <span class="op">/</span> <span class="st">"samplegrid.shp"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nb <span class="kw">in</span> [<span class="st">"BH"</span>, <span class="st">"CT"</span>]:</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    polys <span class="op">=</span> gpd.read_file(WORK <span class="op">/</span> <span class="ss">f"data/shapefile/</span><span class="sc">{</span>nb<span class="sc">}</span><span class="ss">_canopy.shp"</span>)</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    labeled <span class="op">=</span> grid_full[(grid_full.nb <span class="op">==</span> nb) <span class="op">&amp;</span> (grid_full.Selection <span class="op">==</span> <span class="dv">1</span>)].geometry.union_all()</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> polys.geometry.bounds</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>    centers <span class="op">=</span> gpd.GeoDataFrame({<span class="st">"canopy_m2"</span>: polys.area.values,                       <span class="co"># area of the polygon</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"box_m2"</span>: ((b.maxx <span class="op">-</span> b.minx) <span class="op">*</span> (b.maxy <span class="op">-</span> b.miny)).values},  <span class="co"># area of its bounding box</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>                               geometry<span class="op">=</span>polys.geometry.representative_point().values, crs<span class="op">=</span>polys.crs)</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>    centers <span class="op">=</span> centers[centers.within(labeled)]</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _, bg <span class="kw">in</span> bgs.iterrows():</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>        lab_area <span class="op">=</span> bg.geometry.intersection(labeled).area</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> lab_area <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>            inside <span class="op">=</span> centers[centers.within(bg.geometry)]</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>            rows.append(<span class="bu">dict</span>(geoid<span class="op">=</span>bg.geoid, nb<span class="op">=</span>nb, labeled_ha<span class="op">=</span>lab_area <span class="op">/</span> <span class="fl">1e4</span>, trees<span class="op">=</span><span class="bu">len</span>(inside),</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>                             canopy_ha<span class="op">=</span>inside.canopy_m2.<span class="bu">sum</span>() <span class="op">/</span> <span class="fl">1e4</span>, box_ha<span class="op">=</span>inside.box_m2.<span class="bu">sum</span>() <span class="op">/</span> <span class="fl">1e4</span>))</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame(rows).groupby(<span class="st">"geoid"</span>, as_index<span class="op">=</span><span class="va">False</span>).<span class="bu">sum</span>(numeric_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>table[table.labeled_ha <span class="op">&gt;=</span> <span class="dv">5</span>].to_csv(WORK <span class="op">/</span> <span class="st">"bg_trees.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="97cf93ab" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>trees <span class="op">=</span> pd.read_csv(find(<span class="st">"bg_trees.csv"</span>), dtype<span class="op">=</span>{<span class="st">"geoid"</span>: <span class="bu">str</span>})</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>trees[<span class="st">"canopy_pct"</span>] <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> trees.canopy_ha <span class="op">/</span> trees.labeled_ha</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"all labeled area together:"</span>, <span class="bu">round</span>(<span class="dv">100</span> <span class="op">*</span> trees.canopy_ha.<span class="bu">sum</span>() <span class="op">/</span> trees.labeled_ha.<span class="bu">sum</span>(), <span class="dv">1</span>), <span class="st">"percent canopy"</span>)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>trees.canopy_pct.describe().<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>all labeled area together: 8.8 percent canopy</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<pre><code>count    87.0
+mean      9.7
+std       4.3
+min       0.3
+25%       7.4
+50%       9.6
+75%      11.2
+max      23.4
+Name: canopy_pct, dtype: float64</code></pre>
+</div>
+</div>
+<p>Canopy is a small share of these neighborhoods. All the labeled area together is 8.8 percent canopy. A typical block group has about 10 percent, the 75th percentile is 11 percent, and the highest is 23 percent.</p>
+</section>
+<section id="land-surface-temperature" class="level3">
+<h3 class="anchored" data-anchor-id="land-surface-temperature"><span class="header-section-number">4.2.2.9.2</span> Land surface temperature</h3>
+<p>The outcome is the temperature of the ground surface in summer. <strong>Land surface temperature</strong> (LST) is how hot the surface is, as seen by a thermal sensor. It is not the air temperature that a weather report gives. Roofs and pavement can be much hotter than the air, and a shaded lawn can be close to it. The Landsat 8 and 9 satellites carry thermal sensors and record this at 30 m. The imagery is on the Microsoft Planetary Computer, the same catalog that GeoETL used in 4.2.1, and it is searched through the same kind of interface, a <strong>STAC</strong> catalog. A search takes a place, a date range and filters, and returns a list of scenes.</p>
+<div id="c07d5111" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> planetary_computer <span class="im">as</span> pc</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pystac_client</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>catalog <span class="op">=</span> pystac_client.Client.<span class="bu">open</span>(<span class="st">"https://planetarycomputer.microsoft.com/api/stac/v1"</span>,</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>                                    modifier<span class="op">=</span>pc.sign_inplace)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> catalog.search(collections<span class="op">=</span>[<span class="st">"landsat-c2-l2"</span>], bbox<span class="op">=</span>[<span class="op">-</span><span class="fl">118.26</span>, <span class="fl">34.0</span>, <span class="op">-</span><span class="fl">118.13</span>, <span class="fl">34.1</span>],</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>                        datetime<span class="op">=</span><span class="st">"2022-06-15/2022-09-15"</span>,</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>                        query<span class="op">=</span>{<span class="st">"eo:cloud_cover"</span>: {<span class="st">"lt"</span>: <span class="dv">10</span>}, <span class="st">"platform"</span>: {<span class="st">"in"</span>: [<span class="st">"landsat-8"</span>, <span class="st">"landsat-9"</span>]}})</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>scenes <span class="op">=</span> <span class="bu">sorted</span>(search.items(), key<span class="op">=</span><span class="kw">lambda</span> s: s.datetime)</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> scenes:</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(s.<span class="bu">id</span>, s.datetime.date(), <span class="bu">round</span>(s.properties[<span class="st">"eo:cloud_cover"</span>], <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="text"><code>LC09_L2SP_041036_20220615_02_T1 2022-06-15 0.2
+LC08_L2SP_041036_20220623_02_T1 2022-06-23 4.6
+LC09_L2SP_041036_20220701_02_T1 2022-07-01 6.5
+LC08_L2SP_041036_20220709_02_T1 2022-07-09 9.4
+LC09_L2SP_041036_20220802_02_T1 2022-08-02 2.9
+LC08_L2SP_041036_20220826_02_T1 2022-08-26 7.2
+LC09_L2SP_041036_20220903_02_T1 2022-09-03 0.2</code></pre>
+<p>Seven scenes pass the filters. A single scene is one day, and the temperature of a street depends on the weather that day. Combine the scenes. The thermal band, <code>lwir11</code>, is stored as integers, and a scale and an offset turn them into kelvin. The <code>qa_pixel</code> band flags clouds and shadows, which hide the ground, so those pixels are set aside. The median over the scenes at each pixel gives a typical summer surface temperature.</p>
+<div id="ee4ab6dd" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.windows <span class="im">import</span> from_bounds</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>extent <span class="op">=</span> (<span class="dv">385967</span>, <span class="dv">3763711</span>, <span class="dv">392711</span>, <span class="dv">3770571</span>)               <span class="co"># both neighborhoods, in meters, EPSG:32611</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>stack <span class="op">=</span> []</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> scenes:</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> rasterio.<span class="bu">open</span>(s.assets[<span class="st">"lwir11"</span>].href) <span class="im">as</span> band, rasterio.<span class="bu">open</span>(s.assets[<span class="st">"qa_pixel"</span>].href) <span class="im">as</span> qa:</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>        w <span class="op">=</span> from_bounds(<span class="op">*</span>extent, band.transform).round_offsets().round_lengths()</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>        raw <span class="op">=</span> band.read(<span class="dv">1</span>, window<span class="op">=</span>w).astype(<span class="st">"float32"</span>)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>        flags <span class="op">=</span> qa.read(<span class="dv">1</span>, window<span class="op">=</span>w)</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>        kelvin <span class="op">=</span> raw <span class="op">*</span> <span class="fl">0.00341802</span> <span class="op">+</span> <span class="fl">149.0</span></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>        celsius <span class="op">=</span> np.where(raw <span class="op">==</span> <span class="dv">0</span>, np.nan, kelvin <span class="op">-</span> <span class="fl">273.15</span>)</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>        bad <span class="op">=</span> ((flags <span class="op">&gt;&gt;</span> <span class="dv">1</span>) <span class="op">&amp;</span> <span class="dv">1</span>) <span class="op">|</span> ((flags <span class="op">&gt;&gt;</span> <span class="dv">3</span>) <span class="op">&amp;</span> <span class="dv">1</span>) <span class="op">|</span> ((flags <span class="op">&gt;&gt;</span> <span class="dv">4</span>) <span class="op">&amp;</span> <span class="dv">1</span>)    <span class="co"># dilated cloud, cloud, cloud shadow</span></span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>        stack.append(np.where(bad <span class="op">==</span> <span class="dv">1</span>, np.nan, celsius))</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>        transform, crs <span class="op">=</span> band.window_transform(w), band.crs</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>composite <span class="op">=</span> np.nanmedian(np.stack(stack), axis<span class="op">=</span><span class="dv">0</span>).astype(<span class="st">"float32"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The September 3 scene is about 7 degrees warmer than the others, with a mean near 54 °C against 47 °C for the rest, and the median keeps one hot day from dominating the result. The composite is saved as <code>lst_summer2022.tif</code>. Read it and look at it.</p>
+<div id="2fa93834" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(find(<span class="st">"lst_summer2022.tif"</span>)) <span class="im">as</span> src:</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    lst <span class="op">=</span> src.read(<span class="dv">1</span>)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>    lst_t, lst_crs <span class="op">=</span> src.transform, src.crs</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>lst <span class="op">=</span> np.where(lst <span class="op">==</span> <span class="op">-</span><span class="dv">9999</span>, np.nan, lst)</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(lst.shape, lst_crs.to_string(), <span class="st">"| 30 m | range"</span>, np.nanmin(lst).<span class="bu">round</span>(<span class="dv">1</span>), <span class="st">"to"</span>, np.nanmax(lst).<span class="bu">round</span>(<span class="dv">1</span>), <span class="st">"degrees C"</span>)</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="fl">5.5</span>))</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(lst, cmap<span class="op">=</span><span class="st">"inferno"</span>)</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>plt.colorbar(im, label<span class="op">=</span><span class="st">"Land surface temperature, °C"</span>, shrink<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Summer 2022 median surface temperature"</span>)</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(229, 225) EPSG:32611 | 30 m | range 37.5 to 56.3 degrees C</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-31-output-2.png" width="556" height="481" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The temperature varies by about 10 degrees across the area. The image is much coarser than the aerial photographs, because each pixel is 30 m and blends many tree crowns, roofs and roads. That is one reason to measure canopy over a block group and not over a pixel.</p>
+<p>Now find the mean temperature for each block group. The two layers are in slightly different coordinate systems, so reproject the block groups first. Use only the labeled part of each block group, because that is where canopy was measured.</p>
+<div id="02d62e1c" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>grid_all <span class="op">=</span> gpd.read_file(find(<span class="st">"samplegrid.shp"</span>))</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>labeled_area <span class="op">=</span> grid_all[grid_all.Selection <span class="op">==</span> <span class="dv">1</span>].geometry.union_all()</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>bgs_l <span class="op">=</span> bgs.to_crs(lst_crs)</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>lab_l <span class="op">=</span> gpd.GeoSeries([labeled_area], crs<span class="op">=</span><span class="dv">26911</span>).to_crs(lst_crs).iloc[<span class="dv">0</span>]</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> zonal_mean(geom):</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> rasterize([(geom, <span class="dv">1</span>)], out_shape<span class="op">=</span>lst.shape, transform<span class="op">=</span>lst_t, fill<span class="op">=</span><span class="dv">0</span>) <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> lst[m]</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> v[<span class="op">~</span>np.isnan(v)]</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> v.mean() <span class="cf">if</span> <span class="bu">len</span>(v) <span class="op">&gt;=</span> <span class="dv">4</span> <span class="cf">else</span> np.nan</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>bgs[<span class="st">"lst"</span>] <span class="op">=</span> [zonal_mean(g.intersection(lab_l)) <span class="cf">for</span> g <span class="kw">in</span> bgs_l.geometry]</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> bgs.drop(columns<span class="op">=</span><span class="st">"geometry"</span>).merge(trees, on<span class="op">=</span><span class="st">"geoid"</span>).dropna(subset<span class="op">=</span>[<span class="st">"lst"</span>])</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(data), <span class="st">"block groups with a temperature"</span>)</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>data[[<span class="st">"canopy_pct"</span>, <span class="st">"lst"</span>]].describe().<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>87 block groups with a temperature</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">canopy_pct</th>
+<th data-quarto-table-cell-role="th">lst</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">count</th>
+<td>87.0</td>
+<td>87.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">mean</th>
+<td>9.7</td>
+<td>47.8</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">std</th>
+<td>4.3</td>
+<td>1.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">min</th>
+<td>0.3</td>
+<td>44.4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">25%</th>
+<td>7.4</td>
+<td>47.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">50%</th>
+<td>9.6</td>
+<td>47.9</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">75%</th>
+<td>11.2</td>
+<td>48.6</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">max</th>
+<td>23.4</td>
+<td>50.2</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="canopy-and-heat" class="level3">
+<h3 class="anchored" data-anchor-id="canopy-and-heat"><span class="header-section-number">4.2.2.9.3</span> Canopy and heat</h3>
+<p>Plot the temperature of each block group against its canopy.</p>
+<div id="22f4fbc4" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> np.polyfit(data.canopy_pct, data.lst, <span class="dv">1</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> np.corrcoef(data.canopy_pct, data.lst)[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">5.5</span>, <span class="dv">4</span>))</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>ax.scatter(data.canopy_pct, data.lst, s<span class="op">=</span><span class="dv">18</span>, color<span class="op">=</span><span class="st">"#5b4fc4"</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> np.array([data.canopy_pct.<span class="bu">min</span>(), data.canopy_pct.<span class="bu">max</span>()])</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>ax.plot(xs, np.polyval(fit, xs), color<span class="op">=</span><span class="st">"#d9534f"</span>)</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Tree canopy, percent of labeled area"</span>, ylabel<span class="op">=</span><span class="st">"Surface temperature, °C"</span>,</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="ss">f"Correlation </span><span class="sc">{</span>r<span class="sc">:.2f}</span><span class="ss">, slope </span><span class="sc">{</span>fit[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss"> °C per point"</span>)</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"each additional point of canopy goes with </span><span class="sc">{</span>fit[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss"> degrees C, or </span><span class="sc">{</span><span class="dv">10</span> <span class="op">*</span> fit[<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss"> degrees C for 10 points"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>each additional point of canopy goes with -0.13 degrees C, or -1.3 degrees C for 10 points</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.2.2-segmentation-datasets_files/figure-html/cell-33-output-2.png" width="518" height="374" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The correlation is −0.45 and the slope is −0.13 °C per point. By this estimate, block groups that differ by 10 points of canopy differ by about 1.3 °C in summer surface temperature. The relation is clear but far from tight. The square of the correlation is 0.20, so canopy accounts for about a fifth of the variation in temperature between block groups, and many block groups with about 10 percent canopy differ by 3 degrees or more.</p>
+<p>This is a correlation between neighborhoods at one time, and it does not show that planting a tree lowers temperature by that amount. Block groups with more canopy are also likely to have more lawns, fewer roofs and less pavement. A fair test needs to control for some of these. Income is one control that we have. Check whether the relation survives it.</p>
+<div id="2ecde9d9" class="cell" data-execution_count="33">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> data[data.med_inc <span class="op">&gt;</span> <span class="dv">0</span>]</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>X_ <span class="op">=</span> np.column_stack([np.ones(<span class="bu">len</span>(d)), d.canopy_pct, np.log(d.med_inc)])</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>beta <span class="op">=</span> np.linalg.lstsq(X_, d.lst, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"slope for canopy with income held fixed: </span><span class="sc">{</span>beta[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss"> degrees C per point (n = </span><span class="sc">{</span><span class="bu">len</span>(d)<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"correlation of canopy with log income:"</span>, <span class="bu">round</span>(np.corrcoef(d.canopy_pct, np.log(d.med_inc))[<span class="dv">0</span>, <span class="dv">1</span>], <span class="dv">2</span>))</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"correlation of temperature with log income:"</span>, <span class="bu">round</span>(np.corrcoef(d.lst, np.log(d.med_inc))[<span class="dv">0</span>, <span class="dv">1</span>], <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>slope for canopy with income held fixed: -0.13 degrees C per point (n = 84)
+correlation of canopy with log income: -0.02
+correlation of temperature with log income: 0.03</code></pre>
+</div>
+</div>
+<p>The slope does not change when income is held fixed. In these block groups canopy and income are unrelated, with a correlation of −0.02, and so are temperature and income, at 0.03, so income cannot explain the relation. This says nothing about the rest of Los Angeles, since the data cover only two neighborhoods. The next page asks whether the count of trees explains heat as well as canopy area does.</p>
+<p>Your turn. Replace the canopy percent by the share of pixels with an NDVI above 0.15 in the practice area, and think about how you would repeat the plot for all block groups. What does the comparison say about whether a hand-drawn mask is needed, or whether a vegetation index is enough?</p>
+<div id="134cc813" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="co"># your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="documenting-the-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="documenting-the-dataset"><span class="header-section-number">4.2.2.10</span> Documenting the dataset</h2>
+<p>Write the record of what was built while the choices are fresh.</p>
+<div id="5cef0073" class="cell" data-execution_count="35">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>card <span class="op">=</span> {</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"name"</span>: <span class="st">"Los Angeles tree canopy tiles, practice area"</span>,</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"question"</span>: <span class="st">"How much cooler are block groups with more tree canopy, and does tree count or canopy area explain it better?"</span>,</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unit"</span>: <span class="st">"Tile of 320 x 320 pixels at 0.6 m, which is 192 m square"</span>,</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"label"</span>: <span class="st">"Mask with 1 = tree, 0 = not tree, 255 = unlabeled. Made by rasterizing hand-drawn polygons from Yoo et al. 2025"</span>,</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"imagery"</span>: <span class="st">"NAIP 2022 color-infrared, bands near-infrared, red, green, uint8, EPSG:26911"</span>,</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"labeled_area"</span>: <span class="st">"Only the cells marked Selection = 1 in the authors' 384 m grid. All other pixels are 255"</span>,</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"split"</span>: <span class="st">"Boyle Heights cells for train and validation, City Terrace for test"</span>,</span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"size"</span>: <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(keep)<span class="sc">}</span><span class="ss"> tiles from two practice areas of 1,152 m square"</span>,</span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"outcome"</span>: <span class="st">"Landsat 8 and 9 land surface temperature, median of seven scenes from 2022-06-15 to 2022-09-03, by census block group"</span>,</span>
+<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"known_issues"</span>: [</span>
+<span id="cb52-12"><a href="#cb52-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Polygons were simplified to 5 cm, which changes total area by 0.2 percent"</span>,</span>
+<span id="cb52-13"><a href="#cb52-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Large polygons are several touching crowns drawn as one"</span>,</span>
+<span id="cb52-14"><a href="#cb52-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Only half of the area is labeled, so canopy is measured over the labeled area"</span>,</span>
+<span id="cb52-15"><a href="#cb52-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Land surface temperature is not air temperature"</span>,</span>
+<span id="cb52-16"><a href="#cb52-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"The practice area is far smaller than the full data set"</span>,</span>
+<span id="cb52-17"><a href="#cb52-17" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb52-18"><a href="#cb52-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb52-19"><a href="#cb52-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(json.dumps(card, indent<span class="op">=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{
+  "name": "Los Angeles tree canopy tiles, practice area",
+  "question": "How much cooler are block groups with more tree canopy, and does tree count or canopy area explain it better?",
+  "unit": "Tile of 320 x 320 pixels at 0.6 m, which is 192 m square",
+  "label": "Mask with 1 = tree, 0 = not tree, 255 = unlabeled. Made by rasterizing hand-drawn polygons from Yoo et al. 2025",
+  "imagery": "NAIP 2022 color-infrared, bands near-infrared, red, green, uint8, EPSG:26911",
+  "labeled_area": "Only the cells marked Selection = 1 in the authors' 384 m grid. All other pixels are 255",
+  "split": "Boyle Heights cells for train and validation, City Terrace for test",
+  "size": "40 tiles from two practice areas of 1,152 m square",
+  "outcome": "Landsat 8 and 9 land surface temperature, median of seven scenes from 2022-06-15 to 2022-09-03, by census block group",
+  "known_issues": [
+    "Polygons were simplified to 5 cm, which changes total area by 0.2 percent",
+    "Large polygons are several touching crowns drawn as one",
+    "Only half of the area is labeled, so canopy is measured over the labeled area",
+    "Land surface temperature is not air temperature",
+    "The practice area is far smaller than the full data set"
+  ]
+}</code></pre>
+</div>
+</div>
+<div id="bf012b69" class="cell" data-execution_count="36">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>json.dump(card, <span class="bu">open</span>(WORK <span class="op">/</span> <span class="st">"segmentation"</span> <span class="op">/</span> <span class="st">"dataset_card.json"</span>, <span class="st">"w"</span>), indent<span class="op">=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="questions-to-consider" class="level2">
+<h2 class="anchored" data-anchor-id="questions-to-consider"><span class="header-section-number">4.2.2.11</span> Questions to consider</h2>
+<ol type="1">
+<li>The mask has three values. What would a model learn if the unlabeled pixels were set to 0 instead of 255, and which kind of error would it show?</li>
+<li>Tiles are 320 pixels, or 192 m. What changes if they are 128 pixels or 640 pixels? What does a larger tile give the model, and what does it cost?</li>
+<li>The test tiles come from a different neighborhood. What would a random split by tile do to the reported accuracy, and why?</li>
+<li>The canopy measure covers only the labeled half of each block group. How could that bias the comparison between block groups, and how would you check?</li>
+<li>Land surface temperature is a measure of the ground and not of the air. Which would a resident feel, and how could you find air temperature data?</li>
+<li>A vegetation index finds lawns as well as trees. When would that matter for the question, and when would it not?</li>
+<li>A city wants to use a trained model to map canopy for all of Los Angeles. What would you check first before trusting it outside these two neighborhoods?</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled" title="Frontier">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Frontier
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The standard model for this kind of dataset is the U-Net <span class="citation" data-cites="ronneberger2015">(<a href="../references.html#ref-ronneberger2015" role="doc-biblioref">Ronneberger et al. 2015</a>)</span>, a network that reads a tile and returns a mask of the same size. The data set used here comes with a U-Net and a YOLO detector that the authors trained on their tiles, and the pipeline is in a companion repository. Hand-drawn masks are expensive, so much current research looks for ways to train on fewer labels, for example by using a model from one region to propose labels for another that a person then corrects.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="What could go wrong">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>What could go wrong
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A mask is only as good as its polygons. A person who outlines trees misses small ones and merges touching ones, and the model learns those habits. The unlabeled half of each neighborhood can mislead if it is mistaken for background. The temperature measure is for the ground and has a pixel of 30 m, which is larger than a tree, so a block group’s average hides the cool spot under each crown. A strong correlation between canopy and temperature does not mean that adding canopy would cool a neighborhood by that amount, since roofs, pavement and irrigation differ too. Finally, a result from two neighborhoods in one city does not carry to other cities.</p>
+</div>
+</div>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary"><span class="header-section-number">4.2.2.12</span> Summary</h2>
+<ul>
+<li>A research question decides the label. Canopy area needs a mask, and a tree count needs boxes.</li>
+<li>Color-infrared imagery stores near-infrared, red and green, so vegetation looks red.</li>
+<li>Check how a label set was made. In this data only a sample of the cells was outlined, so unlabeled pixels need a value of their own and a model must skip them.</li>
+<li>Rasterize polygons onto the image grid and check the alignment with an overlay.</li>
+<li>Class imbalance is typical, and the share of the target class in the labeled data sets how to score a model.</li>
+<li>Split by place so the test area is a different neighborhood, and keep whole cells in one group.</li>
+<li>An outcome from a public catalog, such as temperature from Landsat, can be joined to labels by area. It gives the dataset a question to answer.</li>
+</ul>
+<p>Next: <a href="../chapters/4.2.3-detection-datasets.html">4.2.3 Detection datasets</a> builds a box dataset from the same polygons, counts the trees, and compares the count with canopy area as a predictor of heat.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-ronneberger2015" class="csl-entry" role="listitem">
+Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net</span>: Convolutional Networks for Biomedical Image Segmentation.”</span> <em>Medical Image Computing and Computer-Assisted Intervention (MICCAI)</em>, Lecture notes in computer science, vol. 9351: 234–41.
+</div>
+<div id="ref-yoo2025" class="csl-entry" role="listitem">
+Yoo, Jooyoung, Yi Qi, Isaac Ashe-McNally, Beau MacDonald, and John P. Wilson. 2025. <em>Urban Tree Canopy Data for Deep Learning Applications in Boyle Heights and City Terrace, Los Angeles, California, USA</em>. Zenodo. <a href="https://doi.org/10.5281/zenodo.17459767">https://doi.org/10.5281/zenodo.17459767</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<style>
+  iframe.explorer-frame { display: block; width: 100%; height: 720px; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 8px; margin: 1.5rem 0 0.25rem; }
+  p.explorer-note { font-size: 0.85rem; margin: 0 0 1.5rem; text-align: right; }
+</style>
+<script>
+/* Sizes embedded explorers to their content and keeps their theme in step with the book's light/dark toggle. */
+(function () {
+  function frames() { return document.querySelectorAll('iframe.explorer-frame'); }
+  function isDark() { return document.body.classList.contains('quarto-dark'); }
+  function pushTheme(win) { try { win.postMessage({ type: 'explorer-theme', dark: isDark() }, '*'); } catch (e) {} }
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.type) return;
+    frames().forEach(function (f) {
+      if (f.contentWindow !== e.source) return;
+      if (e.data.type === 'explorer-height') f.style.height = e.data.height + 'px';
+      if (e.data.type === 'explorer-ready') pushTheme(f.contentWindow);
+    });
+  });
+  new MutationObserver(function () { frames().forEach(function (f) { pushTheme(f.contentWindow); }); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+/* Sidebar and title extras: nests pages like 4.2.1 under 4.2 with a chevron, and adds a "Part" label above chapter titles. */
+(function () {
+  function init() {
+    var side = document.getElementById('quarto-sidebar');
+    if (!side) return;
+    function num(li) {
+      var t = li.querySelector('.chapter-title');
+      var m = t && t.textContent.trim().match(/^(\d+(?:\.\d+)+)\s/);
+      return m ? m[1] : null;
+    }
+    side.querySelectorAll('li.sidebar-item .chapter-title').forEach(function (t) {
+      var m = t.textContent.match(/^(\d+(?:\.\d+)+)\s+Lab:\s*(.*)$/);
+      if (m) {
+        t.textContent = '';
+        t.appendChild(document.createTextNode(m[1] + ' '));
+        var tag = document.createElement('span');
+        tag.className = 'lab-tag'; tag.textContent = 'Lab';
+        t.appendChild(tag);
+        t.appendChild(document.createTextNode(' ' + m[2]));
+        t.closest('li.sidebar-item').classList.add('is-lab');
+      }
+    });
+    var items = Array.prototype.slice.call(side.querySelectorAll('li.sidebar-item:not(.sidebar-item-section)'));
+    items.forEach(function (parent) {
+      var n = num(parent);
+      if (!n || n.split('.').length !== 2) return;
+      var kids = [], s = parent.nextElementSibling;
+      while (s && num(s) && num(s).indexOf(n + '.') === 0) { kids.push(s); s = s.nextElementSibling; }
+      if (!kids.length) return;
+      var list = document.createElement('ul');
+      list.className = 'sidebar-nest list-unstyled';
+      kids.forEach(function (k) { k.classList.add('sidebar-sub'); list.appendChild(k); });
+      parent.appendChild(list);
+      parent.classList.add('has-nest');
+      var open = parent.querySelector('a.active') || list.querySelector('a.active');
+      if (open) parent.classList.add('nest-open');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'nest-toggle';
+      btn.setAttribute('aria-label', 'Show or hide the pages under ' + n);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<i class="bi bi-chevron-right" aria-hidden="true"></i>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var o = parent.classList.toggle('nest-open');
+        btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      parent.querySelector('.sidebar-item-container').appendChild(btn);
+    });
+
+    var active = side.querySelector('a.sidebar-link.active');
+    var header = document.getElementById('title-block-header');
+    if (active && header && !header.querySelector('.eyebrow')) {
+      var section = active.closest('li.sidebar-item-section');
+      var label = section && section.querySelector('.menu-text');
+      var m = label && label.textContent.trim().match(/^(\d+)\s+(.*)$/);
+      if (m) {
+        var e = document.createElement('div');
+        e.className = 'eyebrow';
+        e.textContent = 'Part ' + m[1] + ' · ' + m[2];
+        header.insertBefore(e, header.firstChild);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/4.2.1-classification-and-regression-datasets.html" class="pagination-link" aria-label="4.2.1 Classification and regression datasets">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.2.1 Classification and regression datasets</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/4.2.3-detection-datasets.html" class="pagination-link" aria-label="4.2.3 Detection datasets">
+        <span class="nav-page-text"><span class="chapter-title">4.2.3 Detection datasets</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

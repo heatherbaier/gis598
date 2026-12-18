@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4.3.1 CNN architectures and pretraining – Geospatial Artificial Intelligence with Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/4.3.1-lab-cnn-architectures.html" rel="next">
+<link href="../chapters/4.3-cnns.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-c574da2d31fc5263fda40f92451c7bf2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.3.1-cnn-architectures-and-pretraining.html"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Geospatial Artificial Intelligence with Python</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">1 Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-gis-and-spatial-analysis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 What is GIS and spatial analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-ai-and-machine-learning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 What are AI and ML</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/sorting-activity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sorting activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-what-is-geoai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 What is GeoAI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2 Environments and spatial data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.1-hpc-and-class-setup.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 Introduction to the HPC and class setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.2-python-for-spatial-vector-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 Python for spatial vector data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.3-python-for-raster-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Python for raster data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.4-engineering-spatial-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Engineering spatial datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">3 Tabular models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.1-supervised-learning-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 The basics of supervised learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2-creating-tabular-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 Creating tabular datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2.1-features-from-vector-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2.1 Features from vector data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2.1-lab-california-housing-features.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2.1 Lab: California housing features</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2.2-features-from-imagery.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2.2 Features from imagery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2.2-lab-arizona-imagery-features.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2.2 Lab: Imagery summaries for Arizona block groups</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2.3-spatial-context-features.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2.3 Spatial context features</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2.3-lab-la-trees-context-features.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2.3 Lab: Neighbor tree density and heat in Los Angeles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3-models-for-tabular-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Models for tabular data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3.1-decision-trees-and-random-forests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3.1 Decision trees and random forests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3.1-lab-trees-and-forests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3.1 Lab: Trees and forests on housing data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3.2-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3.2 Neural networks for tabular data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3.2-lab-mlp-on-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3.2 Lab: An MLP on the same table</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.4-evaluating-spatial-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Evaluating spatial models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.4.1-spatial-cross-validation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4.1 Spatial cross-validation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.4.1-lab-spatial-cross-validation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4.1 Lab: Random versus spatial cross-validation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.5-unit-project-choose-your-own-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 Unit project: Choose your own model</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">4 Computer vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.1-computer-vision-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 Computer vision basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2-creating-imagery-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Creating imagery datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.1-classification-and-regression-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.1 Classification and regression datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.2-segmentation-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.2 Segmentation datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.3-detection-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.3 Detection datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3-cnns.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 Convolutional neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-cnn-architectures-and-pretraining.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-lab-cnn-architectures.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 Lab: Convolutions, shapes, and pretrained networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-cnn-classification-and-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 CNNs for classification and regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4-transformers-and-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 Transformers and foundation models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4.1-attention-and-vision-transformers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4.1 Attention and vision transformers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4.1-lab-vision-transformers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4.1 Lab: A vision transformer on satellite chips</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.5-unit-project-block-group-prediction.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 Unit project: Predicting block-group characteristics from imagery</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">5 Graph neural networks</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1-graph-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1 Graph basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.1-graphs-and-spatial-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.1 Graphs and spatial data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.1-lab-graph-from-trajectories.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.1 Lab: Building a graph from GPS trajectories</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.2-message-passing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.2 Message passing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1.2-lab-message-passing-by-hand.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1.2 Lab: Message passing by hand</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2-creating-graph-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Creating graph datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.1-node-level-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.1 Node-level datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.1-lab-geolife-node-dataset.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.1 Lab: GeoLife cell graph with node features and labels</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.2-edge-level-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.2 Edge-level datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.2-lab-geolife-flow-edges.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.2 Lab: GeoLife transition edges and link splits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2.3-grid-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2.3 Grid datasets from hazard data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3-graph-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Graph neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.1-architectures.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.1 GNN architectures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.1-lab-gcn-and-pyg.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.1 Lab: From one GCN layer to PyG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.2-node-classification.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.2 Node classification and regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.2-lab-geolife-node-classification.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.2 Lab: Predicting dominant mode per cell</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.3-link-prediction.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.3 Link prediction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3.3-lab-geolife-link-prediction.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3.3 Lab: Predicting flows between cells</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4-self-supervised-and-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4 Self-supervised and foundation models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.1-self-supervised-pretraining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.1 Self-supervised pretraining on graphs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.1-lab-graphmae-geolife.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.1 Lab: GraphMAE on GeoLife</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.2-unsupervised-risk-profiling.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.2 Unsupervised risk profiling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.3-spatio-temporal-graphs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.3 Spatio-temporal graphs and learned simulators</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.3-lab-spatio-temporal-geolife.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.3 Lab: Forecasting hourly cell activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.4-graph-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.4 Graph foundation models and embeddings</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.4.4-lab-embeddings-as-node-features.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.4.4 Lab: Earth-observation embeddings as node features</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.5-unit-project-flood-risk-profiles.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.5 Unit project: Flood risk profiles with graphs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#origins-of-cnns" id="toc-origins-of-cnns" class="nav-link active" data-scroll-target="#origins-of-cnns"><span class="header-section-number">4.3.1.1</span> Origins of CNNs</a>
+  <ul class="collapse">
+  <li><a href="#from-the-visual-cortex-to-handwritten-digits" id="toc-from-the-visual-cortex-to-handwritten-digits" class="nav-link" data-scroll-target="#from-the-visual-cortex-to-handwritten-digits"><span class="header-section-number">4.3.1.1.1</span> From the visual cortex to handwritten digits</a></li>
+  <li><a href="#the-imagenet-turning-point" id="toc-the-imagenet-turning-point" class="nav-link" data-scroll-target="#the-imagenet-turning-point"><span class="header-section-number">4.3.1.1.2</span> The ImageNet turning point</a></li>
+  <li><a href="#cnns-and-satellite-imagery" id="toc-cnns-and-satellite-imagery" class="nav-link" data-scroll-target="#cnns-and-satellite-imagery"><span class="header-section-number">4.3.1.1.3</span> CNNs and satellite imagery</a></li>
+  </ul></li>
+  <li><a href="#components-of-a-cnn" id="toc-components-of-a-cnn" class="nav-link" data-scroll-target="#components-of-a-cnn"><span class="header-section-number">4.3.1.2</span> Components of a CNN</a>
+  <ul class="collapse">
+  <li><a href="#the-input" id="toc-the-input" class="nav-link" data-scroll-target="#the-input"><span class="header-section-number">4.3.1.2.1</span> The input</a></li>
+  <li><a href="#convolutional-layers" id="toc-convolutional-layers" class="nav-link" data-scroll-target="#convolutional-layers"><span class="header-section-number">4.3.1.2.2</span> Convolutional layers</a></li>
+  <li><a href="#activation-functions" id="toc-activation-functions" class="nav-link" data-scroll-target="#activation-functions"><span class="header-section-number">4.3.1.2.3</span> Activation functions</a></li>
+  <li><a href="#pooling-layers" id="toc-pooling-layers" class="nav-link" data-scroll-target="#pooling-layers"><span class="header-section-number">4.3.1.2.4</span> Pooling layers</a></li>
+  <li><a href="#linear-layers" id="toc-linear-layers" class="nav-link" data-scroll-target="#linear-layers"><span class="header-section-number">4.3.1.2.5</span> Linear layers</a></li>
+  <li><a href="#the-output-layer" id="toc-the-output-layer" class="nav-link" data-scroll-target="#the-output-layer"><span class="header-section-number">4.3.1.2.6</span> The output layer</a></li>
+  <li><a href="#reading-an-architecture-diagram" id="toc-reading-an-architecture-diagram" class="nav-link" data-scroll-target="#reading-an-architecture-diagram"><span class="header-section-number">4.3.1.2.7</span> Reading an architecture diagram</a></li>
+  </ul></li>
+  <li><a href="#common-architectures" id="toc-common-architectures" class="nav-link" data-scroll-target="#common-architectures"><span class="header-section-number">4.3.1.3</span> Common architectures</a>
+  <ul class="collapse">
+  <li><a href="#depth-and-skip-connections" id="toc-depth-and-skip-connections" class="nav-link" data-scroll-target="#depth-and-skip-connections"><span class="header-section-number">4.3.1.3.1</span> Depth and skip connections</a></li>
+  <li><a href="#following-an-image-through-resnet-18" id="toc-following-an-image-through-resnet-18" class="nav-link" data-scroll-target="#following-an-image-through-resnet-18"><span class="header-section-number">4.3.1.3.2</span> Following an image through ResNet-18</a></li>
+  <li><a href="#efficient-networks" id="toc-efficient-networks" class="nav-link" data-scroll-target="#efficient-networks"><span class="header-section-number">4.3.1.3.3</span> Efficient networks</a></li>
+  <li><a href="#choosing-an-architecture" id="toc-choosing-an-architecture" class="nav-link" data-scroll-target="#choosing-an-architecture"><span class="header-section-number">4.3.1.3.4</span> Choosing an architecture</a></li>
+  </ul></li>
+  <li><a href="#pretraining-and-transfer-learning" id="toc-pretraining-and-transfer-learning" class="nav-link" data-scroll-target="#pretraining-and-transfer-learning"><span class="header-section-number">4.3.1.4</span> Pretraining and transfer learning</a>
+  <ul class="collapse">
+  <li><a href="#ways-to-use-a-pretrained-network" id="toc-ways-to-use-a-pretrained-network" class="nav-link" data-scroll-target="#ways-to-use-a-pretrained-network"><span class="header-section-number">4.3.1.4.1</span> Ways to use a pretrained network</a></li>
+  <li><a href="#differences-between-source-and-target" id="toc-differences-between-source-and-target" class="nav-link" data-scroll-target="#differences-between-source-and-target"><span class="header-section-number">4.3.1.4.2</span> Differences between source and target</a></li>
+  <li><a href="#when-pretraining-helps" id="toc-when-pretraining-helps" class="nav-link" data-scroll-target="#when-pretraining-helps"><span class="header-section-number">4.3.1.4.3</span> When pretraining helps</a></li>
+  </ul></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions"><span class="header-section-number">4.3.1.5</span> Review questions</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.3.1.6</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.3.1-cnn-architectures-and-pretraining.html"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+  LECTURE PAGE. Students read this before class. The lab for the same topic is 4.3.1 Lab. Light code only.
+  Text from the old single 4.3 page, with new sections on common architectures and on pretraining.
+-->
+<p>This page covers what a convolutional neural network is made of, how the standard architectures differ, and what it means to start from a network that was trained on another task. The lab that goes with it is <a href="../chapters/4.3.1-lab-cnn-architectures.html">4.3.1 Lab</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Learning objectives">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this page you should be able to</p>
+<ul>
+<li>describe where CNNs came from and how they came to be used with satellite imagery</li>
+<li>name the main layers of a CNN and say what each one does</li>
+<li>explain what a convolutional filter detects, and why a CNN learns its filters instead of having them chosen</li>
+<li>compute the output size and the number of parameters of a convolutional layer</li>
+<li>read a CNN architecture diagram and follow the shape of the data through it</li>
+<li>compare the common CNN architectures and explain what a residual connection does</li>
+<li>define pretraining and transfer learning, and name the ways that a pretrained network can be used</li>
+</ul>
+</div>
+</div>
+<section id="origins-of-cnns" class="level2">
+<h2 class="anchored" data-anchor-id="origins-of-cnns"><span class="header-section-number">4.3.1.1</span> Origins of CNNs</h2>
+<section id="from-the-visual-cortex-to-handwritten-digits" class="level3">
+<h3 class="anchored" data-anchor-id="from-the-visual-cortex-to-handwritten-digits"><span class="header-section-number">4.3.1.1.1</span> From the visual cortex to handwritten digits</h3>
+<p>The design of a CNN follows an observation about animal vision. Hubel and Wiesel recorded from single neurons in the visual cortex of cats and found that each neuron responds to light in only a small region of the visual field, and that many respond most strongly to an edge at a particular angle <span class="citation" data-cites="hubel1962">(<a href="../references.html#ref-hubel1962" role="doc-biblioref">Hubel and Wiesel 1962</a>)</span>. The cells were arranged in stages, with later stages combining the responses of earlier ones. A small region of input, a pattern that the cell prefers, and a layered arrangement are the three ideas that a CNN carries over.</p>
+<p>Fukushima built the first network with this structure, which he called the <strong>neocognitron</strong>. It alternated layers that detected features with layers that tolerated small shifts in position <span class="citation" data-cites="fukushima1980">(<a href="../references.html#ref-fukushima1980" role="doc-biblioref">Fukushima 1980</a>)</span>. It was not trained with backpropagation, the method used to fit modern networks. LeCun and colleagues did that. They trained a convolutional network by backpropagation to read handwritten zip code digits for the U.S. Postal Service <span class="citation" data-cites="lecun1989">(<a href="../references.html#ref-lecun1989" role="doc-biblioref">LeCun et al. 1989</a>)</span>, and a later version, LeNet-5, read digits and was part of a system that read bank checks <span class="citation" data-cites="lecun1998">(<a href="../references.html#ref-lecun1998" role="doc-biblioref">LeCun et al. 1998</a>)</span>. These networks were small. LeNet-5 took images of 32 by 32 pixels.</p>
+</section>
+<section id="the-imagenet-turning-point" class="level3">
+<h3 class="anchored" data-anchor-id="the-imagenet-turning-point"><span class="header-section-number">4.3.1.1.2</span> The ImageNet turning point</h3>
+<p>For most of the 2000s, CNNs were a minor method. Training them on large images needed more computing power than was practical, and there were not enough labeled images to train a large network. Two developments removed those limits. The first was <strong>ImageNet</strong>, a collection of millions of photographs labeled with the objects that they contain <span class="citation" data-cites="deng2009">(<a href="../references.html#ref-deng2009" role="doc-biblioref">Deng et al. 2009</a>)</span>. Its yearly competition used about 1.2 million training images in 1,000 categories <span class="citation" data-cites="russakovsky2015">(<a href="../references.html#ref-russakovsky2015" role="doc-biblioref">Russakovsky et al. 2015</a>)</span>. The second was the use of graphics processing units (GPUs), which could do the arithmetic of a large CNN many times faster than a standard processor.</p>
+<p>In 2012, a CNN known as <strong>AlexNet</strong> won the ImageNet competition with a top-5 error of about 15 percent, where the next best entry had about 26 percent <span class="citation" data-cites="krizhevsky2012">(<a href="../references.html#ref-krizhevsky2012" role="doc-biblioref">Krizhevsky et al. 2012</a>)</span>. AlexNet used GPUs, ReLU activations, and a regularization method called dropout. The result persuaded most of the field to adopt deep CNNs. Deeper networks followed. VGG showed that stacking many layers of small 3 by 3 filters worked well <span class="citation" data-cites="simonyan2015">(<a href="../references.html#ref-simonyan2015" role="doc-biblioref">Simonyan and Zisserman 2015</a>)</span>, and ResNet introduced skip connections that made it possible to train networks with more than 100 layers <span class="citation" data-cites="he2016">(<a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span>.</p>
+</section>
+<section id="cnns-and-satellite-imagery" class="level3">
+<h3 class="anchored" data-anchor-id="cnns-and-satellite-imagery"><span class="header-section-number">4.3.1.1.3</span> CNNs and satellite imagery</h3>
+<p>Remote sensing researchers had long used hand-designed features, such as spectral indices and texture measures, with classifiers like random forests. Neural networks applied to patches of high-resolution aerial images appeared by 2010 <span class="citation" data-cites="mnih2010">(<a href="../references.html#ref-mnih2010" role="doc-biblioref">Mnih and Hinton 2010</a>)</span>, but the wider move to CNNs came after AlexNet.</p>
+<p>Penatti and colleagues asked whether a CNN trained on everyday photographs of objects could be used on aerial and satellite scenes. It could, but not uniformly. The CNN did well on aerial images, and on a set of remote sensing scenes it was matched by simple color descriptors <span class="citation" data-cites="penatti2015">(<a href="../references.html#ref-penatti2015" role="doc-biblioref">Penatti et al. 2015</a>)</span>. In the same year, Castelluccio and colleagues trained and fine-tuned CNNs for land use classification of image scenes <span class="citation" data-cites="castelluccio2015">(<a href="../references.html#ref-castelluccio2015" role="doc-biblioref">Castelluccio et al. 2015</a>)</span>. Maggiori and colleagues then showed how a CNN could label every pixel in aerial images that covered large areas <span class="citation" data-cites="maggiori2017">(<a href="../references.html#ref-maggiori2017" role="doc-biblioref">Maggiori et al. 2017</a>)</span>. Jean and colleagues trained a CNN on daytime satellite imagery to estimate village-level wealth in five African countries, which made the link to social science questions in this book <span class="citation" data-cites="jean2016">(<a href="../references.html#ref-jean2016" role="doc-biblioref">Jean et al. 2016</a>)</span>.</p>
+<p>Two things then made the work easier to enter and to compare. Reviews collected the methods and the data in one place <span class="citation" data-cites="zhu2017 ma2019">(<a href="../references.html#ref-zhu2017" role="doc-biblioref">Zhu et al. 2017</a>; <a href="../references.html#ref-ma2019" role="doc-biblioref">Ma et al. 2019</a>)</span>. Benchmark datasets such as EuroSAT, which has 27,000 labeled patches of Sentinel-2 imagery in 10 land use and land cover classes, gave researchers a shared test <span class="citation" data-cites="helber2019">(<a href="../references.html#ref-helber2019" role="doc-biblioref">Helber et al. 2019</a>)</span>. EuroSAT patches are 64 by 64 pixels, the size of the example network in the next section.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Development</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1962</td>
+<td>Single neurons in the cat visual cortex respond to local patterns <span class="citation" data-cites="hubel1962">(<a href="../references.html#ref-hubel1962" role="doc-biblioref">Hubel and Wiesel 1962</a>)</span></td>
+<td>The biological idea behind the design</td>
+</tr>
+<tr class="even">
+<td>1980</td>
+<td>The neocognitron <span class="citation" data-cites="fukushima1980">(<a href="../references.html#ref-fukushima1980" role="doc-biblioref">Fukushima 1980</a>)</span></td>
+<td>First layered network of feature detectors</td>
+</tr>
+<tr class="odd">
+<td>1989</td>
+<td>Backpropagation applied to a CNN for zip codes <span class="citation" data-cites="lecun1989">(<a href="../references.html#ref-lecun1989" role="doc-biblioref">LeCun et al. 1989</a>)</span></td>
+<td>First practical trained CNN</td>
+</tr>
+<tr class="even">
+<td>1998</td>
+<td>LeNet-5 <span class="citation" data-cites="lecun1998">(<a href="../references.html#ref-lecun1998" role="doc-biblioref">LeCun et al. 1998</a>)</span></td>
+<td>Used to read digits and bank checks</td>
+</tr>
+<tr class="odd">
+<td>2009</td>
+<td>ImageNet <span class="citation" data-cites="deng2009">(<a href="../references.html#ref-deng2009" role="doc-biblioref">Deng et al. 2009</a>)</span></td>
+<td>Large labeled image dataset</td>
+</tr>
+<tr class="even">
+<td>2012</td>
+<td>AlexNet <span class="citation" data-cites="krizhevsky2012">(<a href="../references.html#ref-krizhevsky2012" role="doc-biblioref">Krizhevsky et al. 2012</a>)</span></td>
+<td>Started the deep CNN era</td>
+</tr>
+<tr class="odd">
+<td>2015</td>
+<td>VGG and ResNet <span class="citation" data-cites="simonyan2015 he2016">(<a href="../references.html#ref-simonyan2015" role="doc-biblioref">Simonyan and Zisserman 2015</a>; <a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span></td>
+<td>Much deeper networks</td>
+</tr>
+<tr class="even">
+<td>2015</td>
+<td>CNNs for aerial and satellite scenes <span class="citation" data-cites="penatti2015 castelluccio2015">(<a href="../references.html#ref-penatti2015" role="doc-biblioref">Penatti et al. 2015</a>; <a href="../references.html#ref-castelluccio2015" role="doc-biblioref">Castelluccio et al. 2015</a>)</span></td>
+<td>First wave of CNNs in remote sensing</td>
+</tr>
+<tr class="odd">
+<td>2016</td>
+<td>Poverty from daytime imagery <span class="citation" data-cites="jean2016">(<a href="../references.html#ref-jean2016" role="doc-biblioref">Jean et al. 2016</a>)</span></td>
+<td>Social science use of CNNs on satellite data</td>
+</tr>
+<tr class="even">
+<td>2017</td>
+<td>Reviews of deep learning in remote sensing <span class="citation" data-cites="zhu2017">(<a href="../references.html#ref-zhu2017" role="doc-biblioref">Zhu et al. 2017</a>)</span></td>
+<td>The field takes stock</td>
+</tr>
+<tr class="odd">
+<td>2019</td>
+<td>EuroSAT <span class="citation" data-cites="helber2019">(<a href="../references.html#ref-helber2019" role="doc-biblioref">Helber et al. 2019</a>)</span></td>
+<td>A shared benchmark</td>
+</tr>
+</tbody>
+</table>
+<p>Since about 2020, a second architecture called the transformer has been used for images as well. It is the subject of 4.4.</p>
+</section>
+</section>
+<section id="components-of-a-cnn" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="components-of-a-cnn"><span class="header-section-number">4.3.1.2</span> Components of a CNN</h2>
+<p>A CNN is a sequence of layers. Each layer takes an array of numbers, applies one operation to it, and passes the result to the next layer. Five kinds of layer account for most of what is in a basic CNN. <strong>Convolutional layers</strong> find local patterns. <strong>Activation functions</strong> let the network represent more than straight-line relationships. <strong>Pooling layers</strong> make the data smaller. <strong>Linear layers</strong> combine all of the features at once. A final <strong>output layer</strong> turns the result into predictions. The figure shows a small CNN that classifies 64 by 64 images with three bands into 10 classes. The sections below take the layers in order.</p>
+<div class="wf">
+<svg viewbox="0 0 780 232" role="img" aria-label="Architecture diagram of a small convolutional neural network. A 3 by 64 by 64 image passes through a convolution with 16 filters and ReLU, a 2 by 2 max pool, a convolution with 32 filters and ReLU, and another max pool, which gives 32 feature maps of 16 by 16. The result is flattened into 8192 values, and a linear layer with softmax gives 10 class probabilities.">
+<defs><marker id="wf-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path></marker></defs> <rect x="28" y="45" width="28" height="96" rx="3"></rect> <rect x="21" y="52" width="28" height="96" rx="3"></rect> <rect x="14" y="59" width="28" height="96" rx="3"></rect> <text x="35" y="200">Input</text><text class="small" x="35" y="220">3 × 64 × 64</text> <rect class="set" x="161" y="42" width="28" height="96" rx="3"></rect> <rect class="set" x="154" y="48" width="28" height="96" rx="3"></rect> <rect class="set" x="147" y="56" width="28" height="96" rx="3"></rect> <rect class="set" x="140" y="62" width="28" height="96" rx="3"></rect> <text x="164" y="200">Conv 1</text><text class="small" x="164" y="220">16 × 64 × 64</text> <rect x="291" y="66" width="28" height="48" rx="3"></rect> <rect x="284" y="72" width="28" height="48" rx="3"></rect> <rect x="277" y="80" width="28" height="48" rx="3"></rect> <rect x="270" y="86" width="28" height="48" rx="3"></rect> <text x="294" y="200">Pool 1</text><text class="small" x="294" y="220">16 × 32 × 32</text> <rect class="set" x="428" y="62" width="28" height="48" rx="3"></rect> <rect class="set" x="421" y="69" width="28" height="48" rx="3"></rect> <rect class="set" x="414" y="76" width="28" height="48" rx="3"></rect> <rect class="set" x="407" y="83" width="28" height="48" rx="3"></rect> <rect class="set" x="400" y="90" width="28" height="48" rx="3"></rect> <text x="428" y="200">Conv 2</text><text class="small" x="428" y="220">32 × 32 × 32</text> <rect x="563" y="74" width="28" height="24" rx="3"></rect> <rect x="556" y="81" width="28" height="24" rx="3"></rect> <rect x="549" y="88" width="28" height="24" rx="3"></rect> <rect x="542" y="95" width="28" height="24" rx="3"></rect> <rect x="535" y="102" width="28" height="24" rx="3"></rect> <text x="563" y="200">Pool 2</text><text class="small" x="563" y="220">32 × 16 × 16</text> <rect x="660" y="45" width="12" height="110" rx="3"></rect> <text x="666" y="200">Flatten</text><text class="small" x="666" y="220">8192 values</text> <rect class="set" x="745" y="75" width="12" height="50" rx="3"></rect> <text x="751" y="200">Output</text><text class="small" x="751" y="220">10 scores</text> <path class="arr" marker-end="url(#wf-head)" d="M62,100 L134,100"></path> <text class="small" x="98" y="76">3×3 conv</text> <text class="small" x="98" y="90">+ ReLU</text> <path class="arr" marker-end="url(#wf-head)" d="M195,100 L264,100"></path> <text class="small" x="230" y="76">2×2</text> <text class="small" x="230" y="90">max pool</text> <path class="arr" marker-end="url(#wf-head)" d="M325,100 L394,100"></path> <text class="small" x="360" y="76">3×3 conv</text> <text class="small" x="360" y="90">+ ReLU</text> <path class="arr" marker-end="url(#wf-head)" d="M462,100 L529,100"></path> <text class="small" x="496" y="76">2×2</text> <text class="small" x="496" y="90">max pool</text> <path class="arr" marker-end="url(#wf-head)" d="M597,100 L654,100"></path> <text class="small" x="626" y="90">flatten</text> <path class="arr" marker-end="url(#wf-head)" d="M678,100 L739,100"></path> <text class="small" x="708" y="76">linear +</text> <text class="small" x="708" y="90">softmax</text>
+</svg>
+</div>
+<div class="figcap">
+A small CNN for 64 by 64 images with three bands. Each block shows the data after one step, and the numbers give its channels, height, and width. Each arrow is an operation. As the data move to the right, the height and width shrink and the number of channels grows.
+</div>
+<section id="the-input" class="level3">
+<h3 class="anchored" data-anchor-id="the-input"><span class="header-section-number">4.3.1.2.1</span> The input</h3>
+<p>An image enters a CNN as an array with three dimensions, written as channels by height by width. A three-band image of 64 by 64 pixels is an array of shape 3 × 64 × 64. In PyTorch the channel dimension comes first. Landsat or Sentinel-2 imagery can have more than three channels, one for each band the model should use. The values are usually scaled before they enter the network, which 4.3.2 covers.</p>
+</section>
+<section id="convolutional-layers" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="convolutional-layers"><span class="header-section-number">4.3.1.2.2</span> Convolutional layers</h3>
+<p>A <strong>filter</strong>, also called a <strong>kernel</strong>, is a small grid of numbers called <strong>weights</strong>. A typical filter is 3 by 3 pixels in size, with one set of weights for each input channel. To apply it, place the filter over a window of the image, multiply each weight by the pixel under it, and add up the products. The sum, plus a number called the <strong>bias</strong>, is one pixel of the output. Slide the window one pixel at a time, repeating the calculation at each position, and the results form a new image called a <strong>feature map</strong>.</p>
+<div class="definition">
+<p>The <strong>convolution</strong> that a CNN performs at one position is</p>
+<p><span class="math display">\[
+\text{out}[i, j] = b + \sum_{c} \sum_{m=0}^{k-1} \sum_{n=0}^{k-1} K_c[m, n] \; X_c[i + m, \, j + n]
+\]</span></p>
+<p>where <span class="math inline">\(X_c\)</span> is input channel <span class="math inline">\(c\)</span>, <span class="math inline">\(K_c\)</span> is the filter’s weights for that channel, <span class="math inline">\(k\)</span> is the filter size, and <span class="math inline">\(b\)</span> is the bias. Strictly, this operation is a cross-correlation, because the filter is not flipped as it is in the mathematical definition of convolution. Deep learning libraries use the term convolution for it anyway.</p>
+</div>
+<p>The calculation is easy to follow on a small example. A 5 by 5 image and a 3 by 3 filter give a 3 by 3 output, because the filter fits in 3 positions across and 3 down. The filter below has −1 in its left column and 1 in its right, so it responds to places where the image gets brighter from left to right.</p>
+<div id="f20d8375" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">2</span>],</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>],</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>]])</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> np.array([[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>              [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>              [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>out <span class="op">=</span> np.zeros((<span class="dv">3</span>, <span class="dv">3</span>), dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        out[i, j] <span class="op">=</span> (X[i:i <span class="op">+</span> <span class="dv">3</span>, j:j <span class="op">+</span> <span class="dv">3</span>] <span class="op">*</span> K).<span class="bu">sum</span>()</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>out</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>array([[ 0, -2,  3],
+       [ 2,  2, -1],
+       [ 0,  3, -1]])</code></pre>
+</div>
+</div>
+<p>The value at the top right is 3. Its window is <code>X[0:3, 2:5]</code>, which is <code>[[0, 1, 3], [3, 1, 2], [0, 0, 1]]</code>. The right column adds to 6 and the left column adds to 3, and the middle column has weight 0, so the output is 6 − 3 = 3. A positive value means that the image gets brighter from left to right in that window. The −2 at the top middle comes from a window that gets darker from left to right.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Try it">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Work out <code>out[1, 0]</code> by hand from its window and the filter, and compare it with the array. Then change <code>K</code> so that the filter responds to places where the image gets brighter from top to bottom, and run the cell again.</p>
+</div>
+</div>
+<section id="a-filter-is-a-pattern-detector" class="level4 page-columns page-full">
+<h4 class="anchored" data-anchor-id="a-filter-is-a-pattern-detector"><span class="header-section-number">4.3.1.2.2.1</span> A filter is a pattern detector</h4>
+<p>The weights of a filter describe a pattern, and the output at each position says how well the pattern matches the window beneath it. The filter above is large and positive where the right column is brighter than the left, large and negative where the left is brighter, and near zero where the window is flat. It is an edge detector. Other sets of weights detect other patterns, such as a blur, a line, or a difference between two bands.</p>
+<p>The explorer below applies some well-known filters to a piece of the Landsat scene from 2.3. Choose a filter, then move the pointer over the image to place the window. The middle panel shows the pixels in the window for each band, the weights, and the sum that becomes one pixel of the output. Press Play to watch the window slide across the image and fill in the output.</p>
+<div class="column-screen-inset-right">
+<iframe class="explorer-frame" src="../explorers/conv-filters.html" title="Convolution explorer" scrolling="no" loading="lazy" style="height:780px"></iframe>
+<p class="explorer-note"><a href="../explorers/conv-filters.html" target="_blank" rel="noopener">Open this explorer in its own tab</a></p>
+</div>
+<p>The filters in the explorer were chosen by people. The weights of a filter in a CNN are different, since the network <strong>learns</strong> them. At the start of training they are random, and training changes them to reduce the loss, as described in 3.1. The filters that result are often like the ones in the explorer. Studies of trained networks have found that filters in the first layer tend to detect edges at different angles and blobs of color, while filters in later layers respond to textures, then to parts of objects, and then to whole objects <span class="citation" data-cites="zeiler2014">(<a href="../references.html#ref-zeiler2014" role="doc-biblioref">Zeiler and Fergus 2014</a>)</span>. For satellite imagery, a first-layer filter might respond to the straight edge of a field or a road, and a deep layer might respond to the repeating pattern of a street grid.</p>
+<p>The lab for this section uses the explorer for a set of guided exercises.</p>
+</section>
+<section id="padding-stride-and-the-size-of-the-output" class="level4">
+<h4 class="anchored" data-anchor-id="padding-stride-and-the-size-of-the-output"><span class="header-section-number">4.3.1.2.2.2</span> Padding, stride, and the size of the output</h4>
+<p>Two settings control how the window moves. <strong>Padding</strong> adds a border of zeros around the image, so the window can be centered on the pixels at the edge. With a 3 by 3 filter, a padding of 1 keeps the output the same size as the input. The explorer pads with zeros, which is why the window shows 0.00 at the edge of the image. <strong>Stride</strong> is the number of pixels that the window moves each time. A stride of 2 skips every other position and halves the height and width of the output. For an input of size <span class="math inline">\(n\)</span>, a filter of size <span class="math inline">\(k\)</span>, padding <span class="math inline">\(p\)</span>, and stride <span class="math inline">\(s\)</span>, the output size is</p>
+<p><span class="math display">\[
+\left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1
+\]</span></p>
+<p>where the brackets round down <span class="citation" data-cites="dumoulin2016">(<a href="../references.html#ref-dumoulin2016" role="doc-biblioref">Dumoulin and Visin 2016</a>)</span>.</p>
+<div id="3a5ce509" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> conv_out(n, k<span class="op">=</span><span class="dv">3</span>, p<span class="op">=</span><span class="dv">0</span>, s<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (n <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> p <span class="op">-</span> k) <span class="op">//</span> s <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, p, s <span class="kw">in</span> [(<span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">2</span>), (<span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">1</span>), (<span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">2</span>)]:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"kernel </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">, padding </span><span class="sc">{</span>p<span class="sc">}</span><span class="ss">, stride </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">: a 64-pixel input gives </span><span class="sc">{</span>conv_out(<span class="dv">64</span>, k, p, s)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>kernel 3, padding 0, stride 1: a 64-pixel input gives 62
+kernel 3, padding 1, stride 1: a 64-pixel input gives 64
+kernel 3, padding 1, stride 2: a 64-pixel input gives 32
+kernel 5, padding 2, stride 1: a 64-pixel input gives 64
+kernel 7, padding 3, stride 2: a 64-pixel input gives 32</code></pre>
+</div>
+</div>
+</section>
+<section id="many-filters-and-many-layers" class="level4">
+<h4 class="anchored" data-anchor-id="many-filters-and-many-layers"><span class="header-section-number">4.3.1.2.2.3</span> Many filters and many layers</h4>
+<p>One filter detects one pattern. A convolutional layer uses many filters at once, and each one makes its own feature map. A layer with 16 filters turns a 3 × 64 × 64 image into 16 feature maps of 64 × 64, which is the array in the second block of the figure. The next layer treats those 16 maps as its input channels, so each of its filters has 3 × 3 weights for each of the 16 channels.</p>
+<p>Stacking layers makes the network see more of the image. A pixel in the output of one 3 by 3 layer depends on a 3 by 3 window of the input. A pixel in the output of a second 3 by 3 layer depends on a 3 by 3 window of the first layer’s output, and so on a 5 by 5 window of the image. The region of the input that affects one output value is its <strong>receptive field</strong>, and it grows with each layer. This is how a network built from small filters can respond to patterns that are much larger than the filters.</p>
+<div class="keyidea">
+<p>A convolutional layer reuses the same few weights at every position in the image. This <strong>weight sharing</strong> has two effects. It means that a pattern is found wherever it appears, and it keeps the number of weights small. A layer with 16 filters of 3 × 3 on three bands has <span class="math inline">\((3 \times 3 \times 3 + 1) \times 16 = 448\)</span> parameters, whatever the size of the image.</p>
+</div>
+</section>
+</section>
+<section id="activation-functions" class="level3">
+<h3 class="anchored" data-anchor-id="activation-functions"><span class="header-section-number">4.3.1.2.3</span> Activation functions</h3>
+<p>The output of a convolutional layer is a weighted sum, so a stack of convolutional layers with nothing between them could be replaced by a single layer. An <strong>activation function</strong> is applied to each value of a feature map to prevent that. The one used most often is the rectified linear unit, or <strong>ReLU</strong>, which was shown to work well in deep networks by Nair and Hinton <span class="citation" data-cites="nair2010">(<a href="../references.html#ref-nair2010" role="doc-biblioref">Nair and Hinton 2010</a>)</span> and was central to AlexNet <span class="citation" data-cites="krizhevsky2012">(<a href="../references.html#ref-krizhevsky2012" role="doc-biblioref">Krizhevsky et al. 2012</a>)</span>. It replaces every negative value with zero.</p>
+<p><span class="math display">\[
+\text{ReLU}(x) = \max(0, x)
+\]</span></p>
+<p>A filter followed by ReLU is a detector with a threshold. It reports how strongly its pattern is present, and it reports nothing where the pattern is absent. The Dark-surface detector in the explorer is an example. Section 3.3.2 covers activation functions in more detail.</p>
+</section>
+<section id="pooling-layers" class="level3">
+<h3 class="anchored" data-anchor-id="pooling-layers"><span class="header-section-number">4.3.1.2.4</span> Pooling layers</h3>
+<p>A <strong>pooling layer</strong> makes the feature maps smaller by summarizing each small block of values with one number. The most common type, <strong>max pooling</strong>, takes the largest value in each block. A 2 by 2 max pool with a stride of 2 halves the height and width of the maps.</p>
+<div id="61dcd7dd" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>],</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">2</span>],</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">7</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">4</span>, <span class="dv">9</span>]])</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>A.reshape(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>).<span class="bu">max</span>(axis<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<pre><code>array([[6, 5],
+       [8, 9]])</code></pre>
+</div>
+</div>
+<p>Each output value is the maximum of one 2 by 2 block, so the 6 in the top left comes from the block <code>[[1, 3], [4, 6]]</code>. Pooling does three things. It reduces the number of values the next layer has to handle. It increases the receptive field of later layers. It also makes the output less sensitive to small shifts of a pattern, since a strong response anywhere in the block gives the same maximum. Some networks use average pooling, and some replace pooling with a convolution that has a stride of 2. Many modern networks finish with <strong>global average pooling</strong>, which averages each whole feature map down to one number.</p>
+</section>
+<section id="linear-layers" class="level3">
+<h3 class="anchored" data-anchor-id="linear-layers"><span class="header-section-number">4.3.1.2.5</span> Linear layers</h3>
+<p>After the convolutional and pooling layers, the feature maps hold information about patterns and where they occur. To make a prediction, the network flattens them into one long list and passes the list to a <strong>linear layer</strong>, also called a <strong>fully connected layer</strong>. A linear layer is the one from 3.3.2. Each of its outputs is a weighted sum of all of its inputs, with its own weight for each input.</p>
+<p>In the example network, two rounds of pooling leave 32 feature maps of 16 by 16. Flattened, that is 32 × 16 × 16 = 8,192 values. A linear layer from 8,192 values to 10 outputs has 8,192 × 10 + 10 = 81,930 parameters, which is many more than all the convolutional layers together. This is part of the reason that CNNs use convolutions for most of their layers.</p>
+</section>
+<section id="the-output-layer" class="level3">
+<h3 class="anchored" data-anchor-id="the-output-layer"><span class="header-section-number">4.3.1.2.6</span> The output layer</h3>
+<p>The last layer gives one number for each thing the network predicts, and what happens next depends on the task.</p>
+<ul>
+<li><strong>Classification.</strong> The layer gives one score for each class. The softmax function from 3.3.2 turns the scores into probabilities that add up to one. The network predicts the class with the highest probability.</li>
+<li><strong>Regression.</strong> The layer gives a single number, such as a poverty rate, and there is no softmax.</li>
+<li><strong>Segmentation.</strong> The prediction is a class for every pixel, so the network keeps the height and width of its feature maps and ends with a convolution instead of a linear layer. The next sections of this chapter cover it, and 4.3.3 explains the architectures. In detection, the network predicts a list of boxes with a class for each, which 4.3.4 covers.</li>
+</ul>
+</section>
+<section id="reading-an-architecture-diagram" class="level3">
+<h3 class="anchored" data-anchor-id="reading-an-architecture-diagram"><span class="header-section-number">4.3.1.2.7</span> Reading an architecture diagram</h3>
+<p>An architecture diagram shows the data after each step as a block, and each step as an arrow. To read one, start at the input and track three things from left to right. Track the shape of the data, which says how many channels it has and how large the maps are. Track the operation between each pair of blocks. Track the number of parameters that the operation holds. Convolutional layers and linear layers have parameters, and pooling, ReLU, and flatten do not.</p>
+<p>Most CNN diagrams have the same pattern, which you can see in the figure. The height and width of the maps shrink as the data move through, and the number of channels grows. The early layers keep fine detail in space and detect simple patterns. The later layers detect complicated patterns and keep little information about where they are, which is the form that a final linear layer needs.</p>
+<p>The code below traces the example network from the figure. For each layer it works out the shape of the output and the number of parameters.</p>
+<div id="ee4564be" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [(<span class="st">"Input"</span>, (<span class="dv">3</span>, <span class="dv">64</span>, <span class="dv">64</span>), <span class="dv">0</span>)]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>c, n <span class="op">=</span> <span class="dv">3</span>, <span class="dv">64</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> filters <span class="kw">in</span> (<span class="dv">16</span>, <span class="dv">32</span>):</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    params <span class="op">=</span> (<span class="dv">3</span> <span class="op">*</span> <span class="dv">3</span> <span class="op">*</span> c <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> filters</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    c, n <span class="op">=</span> filters, conv_out(n, k<span class="op">=</span><span class="dv">3</span>, p<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    rows.append((<span class="ss">f"Conv 3x3, </span><span class="sc">{</span>filters<span class="sc">}</span><span class="ss"> filters, ReLU"</span>, (c, n, n), params))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    n <span class="op">//=</span> <span class="dv">2</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    rows.append((<span class="st">"Max pool 2x2"</span>, (c, n, n), <span class="dv">0</span>))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>flat <span class="op">=</span> c <span class="op">*</span> n <span class="op">*</span> n</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>rows.append((<span class="st">"Flatten"</span>, (flat,), <span class="dv">0</span>))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>rows.append((<span class="st">"Linear, 10 outputs"</span>, (<span class="dv">10</span>,), flat <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">10</span>))</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame(rows, columns<span class="op">=</span>[<span class="st">"Layer"</span>, <span class="st">"Output shape"</span>, <span class="st">"Parameters"</span>])</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"Output shape"</span>] <span class="op">=</span> table[<span class="st">"Output shape"</span>].<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">" x "</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, s)))</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>table.loc[<span class="bu">len</span>(table)] <span class="op">=</span> [<span class="st">"Total"</span>, <span class="st">""</span>, table[<span class="st">"Parameters"</span>].<span class="bu">sum</span>()]</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Layer</th>
+<th data-quarto-table-cell-role="th">Output shape</th>
+<th data-quarto-table-cell-role="th">Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Input</td>
+<td>3 x 64 x 64</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Conv 3x3, 16 filters, ReLU</td>
+<td>16 x 64 x 64</td>
+<td>448</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Max pool 2x2</td>
+<td>16 x 32 x 32</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Conv 3x3, 32 filters, ReLU</td>
+<td>32 x 32 x 32</td>
+<td>4640</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Max pool 2x2</td>
+<td>32 x 16 x 16</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>Flatten</td>
+<td>8192</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>Linear, 10 outputs</td>
+<td>10</td>
+<td>81930</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>Total</td>
+<td></td>
+<td>87018</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Try it">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Change the loop to <code>for filters in (16, 32, 64):</code> and run the cell again. What is the size of the data after the third pooling layer, and how many parameters does the linear layer now have? Why does adding a layer make the linear layer smaller?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Other layers you will see">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Other layers you will see
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Real networks include a few layers that this chapter does not cover in detail. <strong>Batch normalization</strong> rescales the values in each feature map during training, which makes training faster and more stable <span class="citation" data-cites="ioffe2015">(<a href="../references.html#ref-ioffe2015" role="doc-biblioref">Ioffe and Szegedy 2015</a>)</span>. <strong>Dropout</strong> sets a random share of values to zero during training, which reduces overfitting <span class="citation" data-cites="srivastava2014">(<a href="../references.html#ref-srivastava2014" role="doc-biblioref">Srivastava et al. 2014</a>)</span>. <strong>Residual connections</strong> add the input of a block to its output, which lets very deep networks train <span class="citation" data-cites="he2016">(<a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span>. They are used in most of the networks in the table above.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="common-architectures" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="common-architectures"><span class="header-section-number">4.3.1.3</span> Common architectures</h2>
+<p>The networks in use today are variations on a small number of designs. They differ in depth, in the number of parameters, and in how much computation they need for one image. The table lists the ones that appear most often. The parameter counts are those of the standard versions in the torchvision library.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Network</th>
+<th>Year</th>
+<th>Layers</th>
+<th>Parameters</th>
+<th>Main idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LeNet-5 <span class="citation" data-cites="lecun1998">(<a href="../references.html#ref-lecun1998" role="doc-biblioref">LeCun et al. 1998</a>)</span></td>
+<td>1998</td>
+<td>7</td>
+<td>about 60 thousand</td>
+<td>Convolution and pooling with a linear classifier</td>
+</tr>
+<tr class="even">
+<td>AlexNet <span class="citation" data-cites="krizhevsky2012">(<a href="../references.html#ref-krizhevsky2012" role="doc-biblioref">Krizhevsky et al. 2012</a>)</span></td>
+<td>2012</td>
+<td>8</td>
+<td>61.1 million</td>
+<td>ReLU, dropout, and training on GPUs</td>
+</tr>
+<tr class="odd">
+<td>VGG-16 <span class="citation" data-cites="simonyan2015">(<a href="../references.html#ref-simonyan2015" role="doc-biblioref">Simonyan and Zisserman 2015</a>)</span></td>
+<td>2014</td>
+<td>16</td>
+<td>138.4 million</td>
+<td>Many layers of small 3 by 3 filters</td>
+</tr>
+<tr class="even">
+<td>GoogLeNet <span class="citation" data-cites="szegedy2015">(<a href="../references.html#ref-szegedy2015" role="doc-biblioref">Szegedy et al. 2015</a>)</span></td>
+<td>2014</td>
+<td>22</td>
+<td>6.6 million</td>
+<td>Parallel filters of several sizes, and 1 by 1 convolutions to save computation</td>
+</tr>
+<tr class="odd">
+<td>ResNet-18 and ResNet-50 <span class="citation" data-cites="he2016">(<a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span></td>
+<td>2015</td>
+<td>18 and 50</td>
+<td>11.7 and 25.6 million</td>
+<td>Skip connections</td>
+</tr>
+<tr class="even">
+<td>DenseNet-121 <span class="citation" data-cites="huang2017">(<a href="../references.html#ref-huang2017" role="doc-biblioref">Huang et al. 2017</a>)</span></td>
+<td>2017</td>
+<td>121</td>
+<td>8.0 million</td>
+<td>Each layer receives the output of all earlier layers</td>
+</tr>
+<tr class="odd">
+<td>MobileNetV3-Large <span class="citation" data-cites="howard2019">(<a href="../references.html#ref-howard2019" role="doc-biblioref">Howard et al. 2019</a>)</span></td>
+<td>2019</td>
+<td></td>
+<td>5.5 million</td>
+<td>Cheap convolutions for phones and small devices</td>
+</tr>
+<tr class="even">
+<td>EfficientNet-B0 <span class="citation" data-cites="tan2019">(<a href="../references.html#ref-tan2019" role="doc-biblioref">Tan and Le 2019</a>)</span></td>
+<td>2019</td>
+<td></td>
+<td>5.3 million</td>
+<td>Depth, width, and image size scaled together</td>
+</tr>
+</tbody>
+</table>
+<section id="depth-and-skip-connections" class="level3">
+<h3 class="anchored" data-anchor-id="depth-and-skip-connections"><span class="header-section-number">4.3.1.3.1</span> Depth and skip connections</h3>
+<p>Between AlexNet and ResNet, researchers made networks deeper, and deeper networks were more accurate until about 20 layers. Beyond that, a plain stack of layers became harder to train. A network with 56 layers had a higher training error than one with 20, which is not overfitting, since the error on the training data itself was worse <span class="citation" data-cites="he2016">(<a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span>. The deeper network could have copied the shallower one and set its extra layers to do nothing, and the optimizer did not find that solution.</p>
+<p>ResNet solved the problem with a <strong>residual block</strong>. The block computes a change to its input, <span class="math inline">\(F(x)\)</span>, and adds the input back, so its output is</p>
+<p><span class="math display">\[
+y = F(x) + x .
+\]</span></p>
+<p>The connection that carries <span class="math inline">\(x\)</span> around the layers is a <strong>skip connection</strong>. If the best thing for a block to do is nothing, its layers only have to learn weights near zero, which is easy. The gradient also reaches early layers along the skip connections, which is what lets networks with more than 100 layers train. Skip connections are in almost every network that came after, including the transformer in 4.4.</p>
+<div id="d2c4470d" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ResidualBlock(nn.Module):</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Two 3 by 3 convolutions whose result is added to the input."""</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, channels):</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.body <span class="op">=</span> nn.Sequential(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>            nn.Conv2d(channels, channels, <span class="dv">3</span>, padding<span class="op">=</span><span class="dv">1</span>), nn.BatchNorm2d(channels), nn.ReLU(),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>            nn.Conv2d(channels, channels, <span class="dv">3</span>, padding<span class="op">=</span><span class="dv">1</span>), nn.BatchNorm2d(channels))</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> torch.relu(<span class="va">self</span>.body(x) <span class="op">+</span> x)          <span class="co"># F(x) + x</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">16</span>, <span class="dv">32</span>, <span class="dv">32</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"input"</span>, <span class="bu">tuple</span>(x.shape), <span class="st">"-&gt; output"</span>, <span class="bu">tuple</span>(ResidualBlock(<span class="dv">16</span>)(x).shape), <span class="st">"| parameters"</span>, <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> ResidualBlock(<span class="dv">16</span>).parameters()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>input (1, 16, 32, 32) -&gt; output (1, 16, 32, 32) | parameters 4704</code></pre>
+</div>
+</div>
+<p>The shape does not change, which is what allows the output to be added to the input. When a block changes the number of channels or the size of the maps, the skip connection includes a 1 by 1 convolution that changes the input to the same shape.</p>
+</section>
+<section id="following-an-image-through-resnet-18" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="following-an-image-through-resnet-18"><span class="header-section-number">4.3.1.3.2</span> Following an image through ResNet-18</h3>
+<p>ResNet-18 has 18 layers with weights, grouped into a first convolution, a max pooling layer, four stages of residual blocks, and a final linear layer. The explorer below shows what each stage produces for an aerial image. The images come from the UC Merced Land Use dataset, which has 2,100 aerial images of 21 land use classes such as airplane, freeway, and harbor, at a resolution of 1 foot <span class="citation" data-cites="yang2010">(<a href="../references.html#ref-yang2010" role="doc-biblioref">Yang and Newsam 2010</a>)</span>. The network is a ResNet-18 that was pretrained on ImageNet and then trained on the UC Merced images, so that its last layer predicts the 21 classes. Section 4.3.2 describes this process, and the lab for 4.3.1 loads the pretrained network.</p>
+<p>On the left is the network. Click a stage to see an explanation of it and its output. Each stage turns the image into a stack of <strong>feature maps</strong>, one for each filter, and the grid shows the maps with the strongest average response. Click a map to select it. The selected feature map is shown next to the input image, and the weights of the filter that made it are shown below. Move the pointer over the selected map, and a red box on the image shows the region that the cell under the pointer depends on, which is its receptive field.</p>
+<div class="column-screen-inset-right">
+<iframe class="explorer-frame" src="../explorers/resnet-layers.html" title="ResNet-18 layer explorer" scrolling="no" loading="lazy" style="height:1500px"></iframe>
+<p class="explorer-note"><a href="../explorers/resnet-layers.html" target="_blank" rel="noopener">Open this explorer in its own tab</a></p>
+</div>
+<p>Four patterns are worth finding in the explorer.</p>
+<ul>
+<li><strong>The maps get smaller and more numerous.</strong> The first stage has 64 maps of 64 by 64 cells. The last has 512 maps of 4 by 4. The network trades spatial detail for a longer description of each location.</li>
+<li><strong>The maps look less like the image.</strong> In conv1, many maps are recognizable versions of the image that emphasize edges in one direction, a color, or a bright surface. In layer3 and layer4 the maps no longer look like the image. They record where some pattern was found, and a person cannot easily say what the pattern is.</li>
+<li><strong>The receptive field grows.</strong> One cell of conv1 sees a patch of 7 by 7 pixels. One cell of layer2 sees 99 by 99 pixels, and one cell of layer4 sees more than the whole image. This is how a network built from small filters responds to large patterns.</li>
+<li><strong>The kernels are the weights that were learned.</strong> In conv1, each filter has a 7 by 7 kernel for each band. In the later stages the kernels are 3 by 3, and each map is made from many input maps at once.</li>
+</ul>
+<p>The receptive field in the explorer is the theoretical size, the largest region that could affect a cell. The pixels near the center of that region matter much more than those at its edge, so the region that effectively matters is smaller <span class="citation" data-cites="luo2016">(<a href="../references.html#ref-luo2016" role="doc-biblioref">Luo et al. 2016</a>)</span>. The last stage turns the 512 averaged maps into one score for each of the 21 classes, and the prediction on the last stage shows the result for the chosen image.</p>
+</section>
+<section id="efficient-networks" class="level3">
+<h3 class="anchored" data-anchor-id="efficient-networks"><span class="header-section-number">4.3.1.3.3</span> Efficient networks</h3>
+<p>A network with fewer parameters and less arithmetic is easier to train on small datasets and cheaper to run on large areas. Two ideas account for most of the savings. A <strong>1 by 1 convolution</strong> has a filter of one pixel, so it combines the channels at each position and does not look at neighbors. It is used to reduce or expand the number of channels cheaply <span class="citation" data-cites="szegedy2015">(<a href="../references.html#ref-szegedy2015" role="doc-biblioref">Szegedy et al. 2015</a>)</span>. A <strong>depthwise separable convolution</strong> splits a convolution into a spatial filter applied to each channel alone and a 1 by 1 convolution that combines channels, which needs far fewer weights. MobileNet is built from these <span class="citation" data-cites="howard2019">(<a href="../references.html#ref-howard2019" role="doc-biblioref">Howard et al. 2019</a>)</span>. EfficientNet adds a rule for scaling a network up, by growing its depth, its width, and the size of its input images together <span class="citation" data-cites="tan2019">(<a href="../references.html#ref-tan2019" role="doc-biblioref">Tan and Le 2019</a>)</span>.</p>
+</section>
+<section id="choosing-an-architecture" class="level3">
+<h3 class="anchored" data-anchor-id="choosing-an-architecture"><span class="header-section-number">4.3.1.3.4</span> Choosing an architecture</h3>
+<p>For a first model on a new problem, a ResNet-18 or ResNet-50 is a sound default. Both are well tested, and pretrained weights are available for both. The choice among architectures matters less than the data and the labels. A larger network is not better when the data are few, since it has more capacity to memorize them. The cost of a network at prediction time also matters when it has to cover a country at 10 m resolution, and a small network can be the right choice for that reason alone.</p>
+</section>
+</section>
+<section id="pretraining-and-transfer-learning" class="level2">
+<h2 class="anchored" data-anchor-id="pretraining-and-transfer-learning"><span class="header-section-number">4.3.1.4</span> Pretraining and transfer learning</h2>
+<p><strong>Pretraining</strong> is training a network on one large task, so that its weights can be reused on another. The first task is the <strong>source task</strong> and the second is the <strong>target task</strong>. The usual source for vision is ImageNet, the collection of photographs from the section on origins <span class="citation" data-cites="deng2009">(<a href="../references.html#ref-deng2009" role="doc-biblioref">Deng et al. 2009</a>)</span>. Libraries such as torchvision provide the weights of many architectures that were trained on it, and downloading them takes a few seconds on a fast connection.</p>
+<p><strong>Transfer learning</strong> is the use of those weights for the target task. It helps because the early layers of a CNN learn general patterns, such as edges, colors, and simple textures, which are useful for almost any image. The later layers learn patterns that are specific to the source task, such as the shape of a dog’s ear. Experiments that moved layers from one network to another found that the early layers transferred well and the later layers less so, and that the transfer was weaker as the two tasks differed more <span class="citation" data-cites="yosinski2014">(<a href="../references.html#ref-yosinski2014" role="doc-biblioref">Yosinski et al. 2014</a>)</span>.</p>
+<section id="ways-to-use-a-pretrained-network" class="level3">
+<h3 class="anchored" data-anchor-id="ways-to-use-a-pretrained-network"><span class="header-section-number">4.3.1.4.1</span> Ways to use a pretrained network</h3>
+<p>A pretrained network can be used in three ways. They differ in how much of the network is trained again.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>What is trained</th>
+<th>Data needed</th>
+<th>Main risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Use as is</td>
+<td>Nothing</td>
+<td>None, but the target must be a source class</td>
+<td>The classes do not match the problem</td>
+</tr>
+<tr class="even">
+<td>Feature extraction</td>
+<td>A new output layer or a simple model on the frozen network’s features</td>
+<td>Little</td>
+<td>The features may not suit the target</td>
+</tr>
+<tr class="odd">
+<td>Fine-tuning</td>
+<td>The whole network, or its later layers, starting from the pretrained weights</td>
+<td>Moderate</td>
+<td>Overfitting, or forgetting the useful weights</td>
+</tr>
+</tbody>
+</table>
+<p>In <strong>feature extraction</strong> the network is frozen. Each image is passed through it, the output of its last layer before the classifier is saved as a feature vector, and a simple model such as a ridge regression is fitted to the vectors. In <strong>fine-tuning</strong> the original output layer is replaced with a new one for the target task, and the whole network is trained, usually with a smaller learning rate than from scratch so that the pretrained weights are changed gently. A common variation freezes the first layers and trains only the later ones.</p>
+</section>
+<section id="differences-between-source-and-target" class="level3">
+<h3 class="anchored" data-anchor-id="differences-between-source-and-target"><span class="header-section-number">4.3.1.4.2</span> Differences between source and target</h3>
+<p>Three differences between photographs and satellite imagery affect transfer.</p>
+<ul>
+<li><strong>Bands.</strong> A network pretrained on photographs expects three channels, red, green, and blue. Sentinel-2 chips can have a near-infrared band as well. The options are to use only the three visible bands, or to widen the first convolutional layer to take more channels, with the weights of the new channel set to the average of the existing ones.</li>
+<li><strong>Scale.</strong> An ImageNet photograph shows an object that fills much of the frame. A pixel of Sentinel-2 imagery covers 10 m, so a house is a few pixels and the textures that the pretrained filters learned are on a different scale.</li>
+<li><strong>Normalization.</strong> The pretrained weights expect inputs scaled in the way that they were scaled during pretraining, usually the ImageNet mean and standard deviation of each band. Different scaling makes the pretrained filters respond differently.</li>
+</ul>
+<p>The evidence from remote sensing is mixed in the way that these differences suggest. Penatti and colleagues found that CNNs pretrained on photographs worked well on aerial images and less well on some other kinds of scenes <span class="citation" data-cites="penatti2015">(<a href="../references.html#ref-penatti2015" role="doc-biblioref">Penatti et al. 2015</a>)</span>, and Castelluccio and colleagues found that fine-tuning improved land use classification <span class="citation" data-cites="castelluccio2015">(<a href="../references.html#ref-castelluccio2015" role="doc-biblioref">Castelluccio et al. 2015</a>)</span>.</p>
+</section>
+<section id="when-pretraining-helps" class="level3">
+<h3 class="anchored" data-anchor-id="when-pretraining-helps"><span class="header-section-number">4.3.1.4.3</span> When pretraining helps</h3>
+<p>Pretraining helps most when the target dataset is small and the target images resemble the source images. It helps less when the images are of a different kind, or when the target task depends on the detail that the source task ignored. It is never guaranteed. The only way to know is to compare a pretrained network with one trained from scratch under the same split and the same metric, which the lab for the next page does on the Arizona chips. 4.4 covers networks that were pretrained on satellite imagery, which reduces the gap between source and target.</p>
+</section>
+</section>
+<section id="review-questions" class="level2">
+<h2 class="anchored" data-anchor-id="review-questions"><span class="header-section-number">4.3.1.5</span> Review questions</h2>
+<ol type="1">
+<li>A convolutional layer has 32 filters of 3 by 3 on an input with 16 channels. How many parameters does it have, including biases? How does the number change if the image doubles in height and width?</li>
+<li>Why does a stack of convolutional layers with no activation function between them reduce to a single layer?</li>
+<li>What does a residual block compute, and why does it make a very deep network easier to train?</li>
+<li>A pretrained ResNet expects three channels, and your imagery has four. List two ways to use the network and one risk of each.</li>
+<li>You fine-tune a pretrained network and its test score is no better than a small network trained from scratch. Give two possible reasons.</li>
+</ol>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary"><span class="header-section-number">4.3.1.6</span> Summary</h2>
+<ul>
+<li>A CNN is built from layers that find local patterns with small filters, reuse the same weights at every position, and shrink the data as they go.</li>
+<li>A filter is a grid of weights that works as a pattern detector. A CNN learns its filters from data.</li>
+<li>A convolutional layer has <span class="math inline">\((k \times k \times C_{in} + 1) \times C_{out}\)</span> parameters. Its output size follows from the input size, the filter size, the padding, and the stride.</li>
+<li>Activation functions, pooling layers, and linear layers complete a basic CNN, and the output layer depends on the task.</li>
+<li>To read an architecture diagram, follow the shape of the data and the parameters from the input to the output.</li>
+<li>Skip connections let very deep networks train, and most modern architectures use them. Efficient networks use 1 by 1 and depthwise convolutions to cut cost.</li>
+<li>Pretraining reuses weights learned on a large source task. A pretrained network can be used for feature extraction or fine-tuned.</li>
+<li>Differences in bands, scale, and normalization between photographs and satellite imagery can limit transfer. Compare against a network trained from scratch.</li>
+</ul>
+<p>Next, the lab <a href="../chapters/4.3.1-lab-cnn-architectures.html">4.3.1 Lab</a> works with these ideas, and <a href="../chapters/4.3.2-cnn-classification-and-regression.html">4.3.2</a> trains a CNN.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-castelluccio2015" class="csl-entry" role="listitem">
+Castelluccio, Marco, Giovanni Poggi, Carlo Sansone, and Luisa Verdoliva. 2015. <em>Land Use Classification in Remote Sensing Images by Convolutional Neural Networks</em>.
+</div>
+<div id="ref-deng2009" class="csl-entry" role="listitem">
+Deng, Jia, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li Fei-Fei. 2009. <span>“<span>ImageNet</span>: A Large-Scale Hierarchical Image Database.”</span> <em>2009 IEEE Conference on Computer Vision and Pattern Recognition</em>, 248–55.
+</div>
+<div id="ref-dumoulin2016" class="csl-entry" role="listitem">
+Dumoulin, Vincent, and Francesco Visin. 2016. <em>A Guide to Convolution Arithmetic for Deep Learning</em>.
+</div>
+<div id="ref-fukushima1980" class="csl-entry" role="listitem">
+Fukushima, Kunihiko. 1980. <span>“Neocognitron: A Self-Organizing Neural Network Model for a Mechanism of Pattern Recognition Unaffected by Shift in Position.”</span> <em>Biological Cybernetics</em> 36 (4): 193–202.
+</div>
+<div id="ref-he2016" class="csl-entry" role="listitem">
+He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016. <span>“Deep Residual Learning for Image Recognition.”</span> <em>2016 IEEE Conference on Computer Vision and Pattern Recognition</em>, 770–78.
+</div>
+<div id="ref-helber2019" class="csl-entry" role="listitem">
+Helber, Patrick, Benjamin Bischke, Andreas Dengel, and Damian Borth. 2019. <span>“<span>EuroSAT</span>: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification.”</span> <em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em> 12 (7): 2217–26.
+</div>
+<div id="ref-howard2019" class="csl-entry" role="listitem">
+Howard, Andrew, Mark Sandler, Grace Chu, et al. 2019. <span>“Searching for <span>MobileNetV3</span>.”</span> <em>IEEE International Conference on Computer Vision</em>, 1314–24.
+</div>
+<div id="ref-huang2017" class="csl-entry" role="listitem">
+Huang, Gao, Zhuang Liu, Laurens van der Maaten, and Kilian Q. Weinberger. 2017. <span>“Densely Connected Convolutional Networks.”</span> <em>IEEE Conference on Computer Vision and Pattern Recognition</em>, 4700–4708.
+</div>
+<div id="ref-hubel1962" class="csl-entry" role="listitem">
+Hubel, David H., and Torsten N. Wiesel. 1962. <span>“Receptive Fields, Binocular Interaction and Functional Architecture in the Cat’s Visual Cortex.”</span> <em>The Journal of Physiology</em> 160 (1): 106–54.
+</div>
+<div id="ref-ioffe2015" class="csl-entry" role="listitem">
+Ioffe, Sergey, and Christian Szegedy. 2015. <span>“Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift.”</span> <em>Proceedings of the 32nd International Conference on Machine Learning</em>, 448–56.
+</div>
+<div id="ref-jean2016" class="csl-entry" role="listitem">
+Jean, Neal, Marshall Burke, Michael Xie, W. Matthew Davis, David B. Lobell, and Stefano Ermon. 2016. <span>“Combining Satellite Imagery and Machine Learning to Predict Poverty.”</span> <em>Science</em> 353 (6301): 790–94.
+</div>
+<div id="ref-krizhevsky2012" class="csl-entry" role="listitem">
+Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. 2012. <span>“<span>ImageNet</span> Classification with Deep Convolutional Neural Networks.”</span> <em>Advances in Neural Information Processing Systems</em> 25: 1097–105.
+</div>
+<div id="ref-lecun1989" class="csl-entry" role="listitem">
+LeCun, Yann, Bernhard Boser, John S. Denker, et al. 1989. <span>“Backpropagation Applied to Handwritten Zip Code Recognition.”</span> <em>Neural Computation</em> 1 (4): 541–51.
+</div>
+<div id="ref-lecun1998" class="csl-entry" role="listitem">
+LeCun, Yann, Léon Bottou, Yoshua Bengio, and Patrick Haffner. 1998. <span>“Gradient-Based Learning Applied to Document Recognition.”</span> <em>Proceedings of the IEEE</em> 86 (11): 2278–324.
+</div>
+<div id="ref-luo2016" class="csl-entry" role="listitem">
+Luo, Wenjie, Yujia Li, Raquel Urtasun, and Richard Zemel. 2016. <span>“Understanding the Effective Receptive Field in Deep Convolutional Neural Networks.”</span> <em>Advances in Neural Information Processing Systems</em> 29.
+</div>
+<div id="ref-ma2019" class="csl-entry" role="listitem">
+Ma, Lei, Yu Liu, Xueliang Zhang, Yuanxin Ye, Gaofei Yin, and Brian Alan Johnson. 2019. <span>“Deep Learning in Remote Sensing Applications: A Meta-Analysis and Review.”</span> <em>ISPRS Journal of Photogrammetry and Remote Sensing</em> 152: 166–77.
+</div>
+<div id="ref-maggiori2017" class="csl-entry" role="listitem">
+Maggiori, Emmanuel, Yuliya Tarabalka, Guillaume Charpiat, and Pierre Alliez. 2017. <span>“Convolutional Neural Networks for Large-Scale Remote-Sensing Image Classification.”</span> <em>IEEE Transactions on Geoscience and Remote Sensing</em> 55 (2): 645–57.
+</div>
+<div id="ref-mnih2010" class="csl-entry" role="listitem">
+Mnih, Volodymyr, and Geoffrey E. Hinton. 2010. <span>“Learning to Detect Roads in High-Resolution Aerial Images.”</span> <em>Computer Vision – ECCV 2010</em>, Lecture notes in computer science, vol. 6316: 210–23.
+</div>
+<div id="ref-nair2010" class="csl-entry" role="listitem">
+Nair, Vinod, and Geoffrey E. Hinton. 2010. <span>“Rectified Linear Units Improve Restricted <span>Boltzmann</span> Machines.”</span> <em>Proceedings of the 27th International Conference on Machine Learning</em>, 807–14.
+</div>
+<div id="ref-penatti2015" class="csl-entry" role="listitem">
+Penatti, Otávio A. B., Keiller Nogueira, and Jefersson A. dos Santos. 2015. <span>“Do Deep Features Generalize from Everyday Objects to Remote Sensing and Aerial Scenes Domains?”</span> <em>2015 IEEE Conference on Computer Vision and Pattern Recognition Workshops</em>, 44–51.
+</div>
+<div id="ref-russakovsky2015" class="csl-entry" role="listitem">
+Russakovsky, Olga, Jia Deng, Hao Su, et al. 2015. <span>“<span>ImageNet</span> Large Scale Visual Recognition Challenge.”</span> <em>International Journal of Computer Vision</em> 115 (3): 211–52.
+</div>
+<div id="ref-simonyan2015" class="csl-entry" role="listitem">
+Simonyan, Karen, and Andrew Zisserman. 2015. <span>“Very Deep Convolutional Networks for Large-Scale Image Recognition.”</span> <em>International Conference on Learning Representations</em>.
+</div>
+<div id="ref-srivastava2014" class="csl-entry" role="listitem">
+Srivastava, Nitish, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov. 2014. <span>“Dropout: A Simple Way to Prevent Neural Networks from Overfitting.”</span> <em>Journal of Machine Learning Research</em> 15: 1929–58.
+</div>
+<div id="ref-szegedy2015" class="csl-entry" role="listitem">
+Szegedy, Christian, Wei Liu, Yangqing Jia, et al. 2015. <span>“Going Deeper with Convolutions.”</span> <em>IEEE Conference on Computer Vision and Pattern Recognition</em>, 1–9.
+</div>
+<div id="ref-tan2019" class="csl-entry" role="listitem">
+Tan, Mingxing, and Quoc V. Le. 2019. <span>“<span>EfficientNet</span>: Rethinking Model Scaling for Convolutional Neural Networks.”</span> <em>Proceedings of the 36th International Conference on Machine Learning</em>, 6105–14.
+</div>
+<div id="ref-yang2010" class="csl-entry" role="listitem">
+Yang, Yi, and Shawn Newsam. 2010. <span>“Bag-of-Visual-Words and Spatial Extensions for Land-Use Classification.”</span> <em>Proceedings of the 18th SIGSPATIAL International Conference on Advances in Geographic Information Systems</em>, 270–79.
+</div>
+<div id="ref-yosinski2014" class="csl-entry" role="listitem">
+Yosinski, Jason, Jeff Clune, Yoshua Bengio, and Hod Lipson. 2014. <span>“How Transferable Are Features in Deep Neural Networks?”</span> <em>Advances in Neural Information Processing Systems</em> 27.
+</div>
+<div id="ref-zeiler2014" class="csl-entry" role="listitem">
+Zeiler, Matthew D., and Rob Fergus. 2014. <span>“Visualizing and Understanding Convolutional Networks.”</span> <em>Computer Vision – ECCV 2014</em>, Lecture notes in computer science, vol. 8689: 818–33.
+</div>
+<div id="ref-zhu2017" class="csl-entry" role="listitem">
+Zhu, Xiao Xiang, Devis Tuia, Lichao Mou, et al. 2017. <span>“Deep Learning in Remote Sensing: A Comprehensive Review and List of Resources.”</span> <em>IEEE Geoscience and Remote Sensing Magazine</em> 5 (4): 8–36.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<style>
+  iframe.explorer-frame { display: block; width: 100%; height: 720px; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 8px; margin: 1.5rem 0 0.25rem; }
+  p.explorer-note { font-size: 0.85rem; margin: 0 0 1.5rem; text-align: right; }
+</style>
+<script>
+/* Sizes embedded explorers to their content and keeps their theme in step with the book's light/dark toggle. */
+(function () {
+  function frames() { return document.querySelectorAll('iframe.explorer-frame'); }
+  function isDark() { return document.body.classList.contains('quarto-dark'); }
+  function pushTheme(win) { try { win.postMessage({ type: 'explorer-theme', dark: isDark() }, '*'); } catch (e) {} }
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.type) return;
+    frames().forEach(function (f) {
+      if (f.contentWindow !== e.source) return;
+      if (e.data.type === 'explorer-height') f.style.height = e.data.height + 'px';
+      if (e.data.type === 'explorer-ready') pushTheme(f.contentWindow);
+    });
+  });
+  new MutationObserver(function () { frames().forEach(function (f) { pushTheme(f.contentWindow); }); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+/* Sidebar and title extras: nests pages like 4.2.1 under 4.2 with a chevron, and adds a "Part" label above chapter titles. */
+(function () {
+  function init() {
+    var side = document.getElementById('quarto-sidebar');
+    if (!side) return;
+    function num(li) {
+      var t = li.querySelector('.chapter-title');
+      var m = t && t.textContent.trim().match(/^(\d+(?:\.\d+)+)\s/);
+      return m ? m[1] : null;
+    }
+    side.querySelectorAll('li.sidebar-item .chapter-title').forEach(function (t) {
+      var m = t.textContent.match(/^(\d+(?:\.\d+)+)\s+Lab:\s*(.*)$/);
+      if (m) {
+        t.textContent = '';
+        t.appendChild(document.createTextNode(m[1] + ' '));
+        var tag = document.createElement('span');
+        tag.className = 'lab-tag'; tag.textContent = 'Lab';
+        t.appendChild(tag);
+        t.appendChild(document.createTextNode(' ' + m[2]));
+        t.closest('li.sidebar-item').classList.add('is-lab');
+      }
+    });
+    var items = Array.prototype.slice.call(side.querySelectorAll('li.sidebar-item:not(.sidebar-item-section)'));
+    items.forEach(function (parent) {
+      var n = num(parent);
+      if (!n || n.split('.').length !== 2) return;
+      var kids = [], s = parent.nextElementSibling;
+      while (s && num(s) && num(s).indexOf(n + '.') === 0) { kids.push(s); s = s.nextElementSibling; }
+      if (!kids.length) return;
+      var list = document.createElement('ul');
+      list.className = 'sidebar-nest list-unstyled';
+      kids.forEach(function (k) { k.classList.add('sidebar-sub'); list.appendChild(k); });
+      parent.appendChild(list);
+      parent.classList.add('has-nest');
+      var open = parent.querySelector('a.active') || list.querySelector('a.active');
+      if (open) parent.classList.add('nest-open');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'nest-toggle';
+      btn.setAttribute('aria-label', 'Show or hide the pages under ' + n);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<i class="bi bi-chevron-right" aria-hidden="true"></i>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var o = parent.classList.toggle('nest-open');
+        btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      parent.querySelector('.sidebar-item-container').appendChild(btn);
+    });
+
+    var active = side.querySelector('a.sidebar-link.active');
+    var header = document.getElementById('title-block-header');
+    if (active && header && !header.querySelector('.eyebrow')) {
+      var section = active.closest('li.sidebar-item-section');
+      var label = section && section.querySelector('.menu-text');
+      var m = label && label.textContent.trim().match(/^(\d+)\s+(.*)$/);
+      if (m) {
+        var e = document.createElement('div');
+        e.className = 'eyebrow';
+        e.textContent = 'Part ' + m[1] + ' · ' + m[2];
+        header.insertBefore(e, header.firstChild);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/4.3-cnns.html" class="pagination-link" aria-label="4.3 Convolutional neural networks">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.3 Convolutional neural networks</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/4.3.1-lab-cnn-architectures.html" class="pagination-link" aria-label="4.3.1 Lab: Convolutions, shapes, and pretrained networks">
+        <span class="nav-page-text"><span class="chapter-title">4.3.1 Lab: Convolutions, shapes, and pretrained networks</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4.4.1 Attention and vision transformers – Geospatial Artificial Intelligence with Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/4.4.1-lab-vision-transformers.html" rel="next">
+<link href="../chapters/4.4-transformers-and-foundation-models.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-c574da2d31fc5263fda40f92451c7bf2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.4.1-attention-and-vision-transformers.html"><span class="chapter-title">4.4.1 Attention and vision transformers</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Geospatial Artificial Intelligence with Python</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">1 Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-gis-and-spatial-analysis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 What is GIS and spatial analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-ai-and-machine-learning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 What are AI and ML</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/sorting-activity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sorting activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-what-is-geoai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 What is GeoAI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2 Environments and spatial data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.1-hpc-and-class-setup.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 Introduction to the HPC and class setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.2-python-for-spatial-vector-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 Python for spatial vector data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.3-python-for-raster-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Python for raster data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.4-engineering-spatial-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Engineering spatial datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">3 Tabular models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.1-supervised-learning-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 The basics of supervised learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2-decision-trees.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 Decision trees</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3-random-forests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Random forests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.4-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.5-spatial-cross-validation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 Spatial cross-validation in practice</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">4 Computer vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.1-computer-vision-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 Computer vision basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2-creating-imagery-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Creating imagery datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.1-classification-and-regression-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.1 Classification and regression datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.2-segmentation-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.2 Segmentation datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.3-detection-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.3 Detection datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3-cnns.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 Convolutional neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-cnn-architectures-and-pretraining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-lab-cnn-architectures.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 Lab: Convolutions, shapes, and pretrained networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-cnn-classification-and-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 CNNs for classification and regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-lab-cnn-classification-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 Lab: Estimating income and density from satellite chips</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4-transformers-and-foundation-models.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 Transformers and foundation models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4.1-attention-and-vision-transformers.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.4.1 Attention and vision transformers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4.1-lab-vision-transformers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4.1 Lab: A vision transformer on satellite chips</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">5 Graph neural networks</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1-graph-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1 Graph neural network basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2-creating-graph-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Creating graph datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3-training-evaluating-explaining-gnns.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Training, evaluating, and explaining a GNN</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#what-a-transformer-is" id="toc-what-a-transformer-is" class="nav-link active" data-scroll-target="#what-a-transformer-is"><span class="header-section-number">4.4.1.1</span> What a transformer is</a>
+  <ul class="collapse">
+  <li><a href="#origin-in-language" id="toc-origin-in-language" class="nav-link" data-scroll-target="#origin-in-language"><span class="header-section-number">4.4.1.1.1</span> Origin in language</a></li>
+  <li><a href="#the-same-idea-for-images" id="toc-the-same-idea-for-images" class="nav-link" data-scroll-target="#the-same-idea-for-images"><span class="header-section-number">4.4.1.1.2</span> The same idea for images</a></li>
+  <li><a href="#why-it-matters-for-geoai" id="toc-why-it-matters-for-geoai" class="nav-link" data-scroll-target="#why-it-matters-for-geoai"><span class="header-section-number">4.4.1.1.3</span> Why it matters for GeoAI</a></li>
+  </ul></li>
+  <li><a href="#architecture-overview" id="toc-architecture-overview" class="nav-link" data-scroll-target="#architecture-overview"><span class="header-section-number">4.4.1.2</span> Architecture overview</a></li>
+  <li><a href="#step-1.-patches" id="toc-step-1.-patches" class="nav-link" data-scroll-target="#step-1.-patches"><span class="header-section-number">4.4.1.3</span> Step 1. Patches</a></li>
+  <li><a href="#step-2.-tokens" id="toc-step-2.-tokens" class="nav-link" data-scroll-target="#step-2.-tokens"><span class="header-section-number">4.4.1.4</span> Step 2. Tokens</a></li>
+  <li><a href="#step-3.-position" id="toc-step-3.-position" class="nav-link" data-scroll-target="#step-3.-position"><span class="header-section-number">4.4.1.5</span> Step 3. Position</a></li>
+  <li><a href="#step-4.-self-attention" id="toc-step-4.-self-attention" class="nav-link" data-scroll-target="#step-4.-self-attention"><span class="header-section-number">4.4.1.6</span> Step 4. Self-attention</a>
+  <ul class="collapse">
+  <li><a href="#intuition" id="toc-intuition" class="nav-link" data-scroll-target="#intuition"><span class="header-section-number">4.4.1.6.1</span> Intuition</a></li>
+  <li><a href="#queries-keys-and-values" id="toc-queries-keys-and-values" class="nav-link" data-scroll-target="#queries-keys-and-values"><span class="header-section-number">4.4.1.6.2</span> Queries, keys, and values</a></li>
+  <li><a href="#computing-the-weights" id="toc-computing-the-weights" class="nav-link" data-scroll-target="#computing-the-weights"><span class="header-section-number">4.4.1.6.3</span> Computing the weights</a></li>
+  <li><a href="#a-worked-example" id="toc-a-worked-example" class="nav-link" data-scroll-target="#a-worked-example"><span class="header-section-number">4.4.1.6.4</span> A worked example</a></li>
+  <li><a href="#attention-explorer" id="toc-attention-explorer" class="nav-link" data-scroll-target="#attention-explorer"><span class="header-section-number">4.4.1.6.5</span> Attention explorer</a></li>
+  <li><a href="#heads" id="toc-heads" class="nav-link" data-scroll-target="#heads"><span class="header-section-number">4.4.1.6.6</span> Heads</a></li>
+  <li><a href="#what-the-network-learns" id="toc-what-the-network-learns" class="nav-link" data-scroll-target="#what-the-network-learns"><span class="header-section-number">4.4.1.6.7</span> What the network learns</a></li>
+  </ul></li>
+  <li><a href="#step-5.-the-transformer-block" id="toc-step-5.-the-transformer-block" class="nav-link" data-scroll-target="#step-5.-the-transformer-block"><span class="header-section-number">4.4.1.7</span> Step 5. The transformer block</a></li>
+  <li><a href="#step-6.-the-output" id="toc-step-6.-the-output" class="nav-link" data-scroll-target="#step-6.-the-output"><span class="header-section-number">4.4.1.8</span> Step 6. The output</a>
+  <ul class="collapse">
+  <li><a href="#the-shapes-in-a-small-network" id="toc-the-shapes-in-a-small-network" class="nav-link" data-scroll-target="#the-shapes-in-a-small-network"><span class="header-section-number">4.4.1.8.1</span> The shapes in a small network</a></li>
+  </ul></li>
+  <li><a href="#comparison-with-cnns" id="toc-comparison-with-cnns" class="nav-link" data-scroll-target="#comparison-with-cnns"><span class="header-section-number">4.4.1.9</span> Comparison with CNNs</a></li>
+  <li><a href="#variants-for-imagery" id="toc-variants-for-imagery" class="nav-link" data-scroll-target="#variants-for-imagery"><span class="header-section-number">4.4.1.10</span> Variants for imagery</a></li>
+  <li><a href="#interpreting-attention" id="toc-interpreting-attention" class="nav-link" data-scroll-target="#interpreting-attention"><span class="header-section-number">4.4.1.11</span> Interpreting attention</a></li>
+  <li><a href="#terms" id="toc-terms" class="nav-link" data-scroll-target="#terms"><span class="header-section-number">4.4.1.12</span> Terms</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions"><span class="header-section-number">4.4.1.13</span> Review questions</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.4.1.14</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.4.1-attention-and-vision-transformers.html"><span class="chapter-title">4.4.1 Attention and vision transformers</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.4.1 Attention and vision transformers</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+  LECTURE PAGE. Students read this before class. The lab is 4.4.1 Lab, which builds and trains a small vision transformer.
+  Two explorers are embedded: vit-patches (cutting an image into patches, tokens, and position) and vit-attention (what attention computes).
+  Both are built by scripts/build_vit_assets.py from scripts/templates.
+  Written for students who have not seen a transformer. Every term is defined where it first appears.
+-->
+<p>The convolutional networks in 4.3 were the standard tool for imagery for about a decade. Since 2020, a second design has become just as important, the <strong>transformer</strong>. Almost every large model in the rest of this chapter is a transformer, including the models that are pretrained on millions of satellite images. This page explains what a transformer is and how one reads an image, one step at a time, with two interactive explorers and a small amount of code. The lab that follows is <a href="../chapters/4.4.1-lab-vision-transformers.html">4.4.1 Lab</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Learning objectives">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this page you should be able to</p>
+<ul>
+<li>say what a transformer is and what problem attention solves</li>
+<li>describe the five steps that turn an image into a prediction in a vision transformer</li>
+<li>explain how an image is cut into patches and why each patch becomes a token</li>
+<li>explain why position information has to be added</li>
+<li>describe what self-attention computes, in terms of queries, keys, values, and weights</li>
+<li>compute the number of tokens and the size of the attention matrix for a given patch size</li>
+<li>compare a CNN and a vision transformer on assumptions, data requirements, and cost</li>
+<li>say how transformers are used as backbones for segmentation and detection</li>
+</ul>
+</div>
+</div>
+<section id="what-a-transformer-is" class="level2">
+<h2 class="anchored" data-anchor-id="what-a-transformer-is"><span class="header-section-number">4.4.1.1</span> What a transformer is</h2>
+<p>A <strong>transformer</strong> is a neural network that handles its input as a list of pieces and lets every piece collect information from every other piece. The mechanism that does this is called <strong>attention</strong>. Everything else in the network is built around it.</p>
+<section id="origin-in-language" class="level3">
+<h3 class="anchored" data-anchor-id="origin-in-language"><span class="header-section-number">4.4.1.1.1</span> Origin in language</h3>
+<p>Transformers were designed to process text <span class="citation" data-cites="vaswani2017">(<a href="../references.html#ref-vaswani2017" role="doc-biblioref">Vaswani et al. 2017</a>)</span>. A sentence is a list of words, and the meaning of a word depends on the others. In “She sat on the bank of the river” and “She deposited the check at the bank”, the word <em>bank</em> is the same, and its meaning comes from the words around it. A model that reads a sentence has to let each word look at the other words and decide which ones matter. Attention does this. The word <em>bank</em> gives more weight to <em>river</em> in the first sentence and to <em>deposited</em> and <em>check</em> in the second.</p>
+<p>Earlier models read text one word at a time, in order. A transformer reads all of the words at once, and every word can look at every other word in a single step. This made transformers faster to train on large amounts of text, and it is the design behind modern large language models.</p>
+</section>
+<section id="the-same-idea-for-images" class="level3">
+<h3 class="anchored" data-anchor-id="the-same-idea-for-images"><span class="header-section-number">4.4.1.1.2</span> The same idea for images</h3>
+<p>Pixels have the same property. A gray patch of image is a road, a roof, or a parking lot, depending on what is around it. A patch of green is a park next to a street and a field next to an irrigation canal. To label a piece of an image correctly, a model has to look at its context. A vision transformer applies the language design to images by cutting the image into patches and treating the patches the way a language model treats words <span class="citation" data-cites="dosovitskiy2021">(<a href="../references.html#ref-dosovitskiy2021" role="doc-biblioref">Dosovitskiy et al. 2021</a>)</span>.</p>
+<p>Geographers already have a tool with the same purpose. A <strong>spatial weights matrix</strong>, used in spatial statistics, says how much each place should be influenced by each other place, usually based on distance, following Tobler’s first law that near things are more related than distant things <span class="citation" data-cites="tobler1970">(<a href="../references.html#ref-tobler1970" role="doc-biblioref">Tobler 1970</a>)</span>. Attention builds a matrix of the same kind for the patches of an image. The difference is that the weights are not set by distance. They are computed from the content of the image, and the network learns how to compute them.</p>
+</section>
+<section id="why-it-matters-for-geoai" class="level3">
+<h3 class="anchored" data-anchor-id="why-it-matters-for-geoai"><span class="header-section-number">4.4.1.1.3</span> Why it matters for GeoAI</h3>
+<p>The pretrained models that are now common in Earth observation are mostly transformers. Understanding the architecture is the first step to understanding how those models are trained, what they can and cannot do, and how to use them. The next three sections of this chapter build on this page.</p>
+</section>
+</section>
+<section id="architecture-overview" class="level2">
+<h2 class="anchored" data-anchor-id="architecture-overview"><span class="header-section-number">4.4.1.2</span> Architecture overview</h2>
+<p>A vision transformer turns an image into a prediction in five steps.</p>
+<div class="wf">
+<svg viewbox="0 0 780 250" role="img" aria-label="Overview of a vision transformer in five steps. Step 1 cuts the image into patches. Step 2 turns each patch into a token. Step 3 adds position information to each token. Step 4 passes the tokens through a stack of transformer blocks, each made of attention and an MLP. Step 5 reads out a prediction from the tokens.">
+  <defs>
+    <marker id="ov-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#ov-head)" d="M146,90 L168,90"></path>
+  <path class="arr" marker-end="url(#ov-head)" d="M296,90 L318,90"></path>
+  <path class="arr" marker-end="url(#ov-head)" d="M446,90 L468,90"></path>
+  <path class="arr" marker-end="url(#ov-head)" d="M606,90 L628,90"></path>
+  <rect x="6" y="50" width="140" height="80" rx="8"></rect>
+  <rect class="set" x="168" y="50" width="128" height="80" rx="8"></rect>
+  <rect class="set" x="318" y="50" width="128" height="80" rx="8"></rect>
+  <rect class="set" x="468" y="50" width="138" height="80" rx="8"></rect>
+  <rect class="touch" x="628" y="50" width="146" height="80" rx="8"></rect>
+  <text class="small" x="76" y="30">Input</text>
+  <text class="small" x="232" y="30">Step 1</text>
+  <text class="small" x="382" y="30">Step 2 and 3</text>
+  <text class="small" x="537" y="30">Step 4</text>
+  <text class="small" x="701" y="30">Step 5</text>
+  <text x="76" y="86">Image</text><text class="small" x="76" y="106">one chip</text>
+  <text x="232" y="86">Patches</text><text class="small" x="232" y="106">cut into a grid</text>
+  <text x="382" y="86">Tokens</text><text class="small" x="382" y="106">embed, add position</text>
+  <text x="537" y="86">Blocks</text><text class="small" x="537" y="106">attention, MLP, repeat</text>
+  <text x="701" y="86">Output</text><text class="small" x="701" y="106">a prediction</text>
+  <text class="small" x="232" y="160">Each patch is a</text>
+  <text class="small" x="232" y="176">small piece</text>
+  <text class="small" x="232" y="192">of the image</text>
+  <text class="small" x="382" y="160">Each patch becomes</text>
+  <text class="small" x="382" y="176">a vector that knows</text>
+  <text class="small" x="382" y="192">where it came from</text>
+  <text class="small" x="537" y="160">Tokens exchange</text>
+  <text class="small" x="537" y="176">information with</text>
+  <text class="small" x="537" y="192">one another</text>
+  <text class="small" x="701" y="160">A number or class</text>
+  <text class="small" x="701" y="176">for the image, or</text>
+  <text class="small" x="701" y="192">one per patch</text>
+</svg>
+</div>
+<ol type="1">
+<li><strong>Cut the image into patches.</strong> The image is divided into a grid of equal squares.</li>
+<li><strong>Embed each patch.</strong> Each patch is turned into a vector of numbers, called a token.</li>
+<li><strong>Add position.</strong> Each token receives information about where its patch came from.</li>
+<li><strong>Apply blocks.</strong> The tokens pass through a stack of transformer blocks. Each block has an attention layer, in which every token gathers information from the others, and a small network that processes each token separately.</li>
+<li><strong>Read out a prediction.</strong> One token, or the average of the tokens, is passed to a final layer that gives the prediction.</li>
+</ol>
+<p>The sections below take the steps in order. Two explorers let you try the first four steps on real chips from 4.2.1. After the steps, a second diagram shows the same network with the shapes of the data at each stage.</p>
+</section>
+<section id="step-1.-patches" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="step-1.-patches"><span class="header-section-number">4.4.1.3</span> Step 1. Patches</h2>
+<p>A transformer reads a list, so the first step turns the image into one. The image is cut into square <strong>patches</strong>, and each patch is flattened into a single row of numbers. A chip with 4 bands and 128 by 128 pixels, cut into patches of 16 by 16 pixels, gives a grid of 8 by 8, which is 64 patches. Each patch holds 4 × 16 × 16 = 1,024 numbers.</p>
+<p>The explorer below cuts three of the chips from 4.2.1. Choose a patch size, move the pointer over the chip, and watch the numbers change.</p>
+<div class="column-screen-inset-right">
+<iframe class="explorer-frame" src="../explorers/vit-patches.html" title="Patch explorer" scrolling="no" loading="lazy" style="height:1150px"></iframe>
+<p class="explorer-note"><a href="../explorers/vit-patches.html" target="_blank" rel="noopener">Open this explorer in its own tab</a></p>
+</div>
+<p>The patch size is a trade between detail and cost. Smaller patches keep more detail and give more tokens. The cell below shows the numbers for one chip.</p>
+<div id="730cfae1" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> patchify(x, p):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cut images (batch, bands, rows, columns) into flattened patches (batch, patches, bands * p * p)."""</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    b, c, h, w <span class="op">=</span> x.shape</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x.reshape(b, c, h <span class="op">//</span> p, p, w <span class="op">//</span> p, p).permute(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x.reshape(b, (h <span class="op">//</span> p) <span class="op">*</span> (w <span class="op">//</span> p), c <span class="op">*</span> p <span class="op">*</span> p)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>chip <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">128</span>, <span class="dv">128</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [<span class="dv">32</span>, <span class="dv">16</span>, <span class="dv">8</span>, <span class="dv">4</span>]:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> patchify(chip, p).shape[<span class="dv">1</span>]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"patch </span><span class="sc">{</span>p<span class="sc">:&gt;2}</span><span class="ss"> x </span><span class="sc">{</span>p<span class="sc">:&lt;2}</span><span class="ss"> -&gt; </span><span class="sc">{</span>n<span class="sc">:&gt;4}</span><span class="ss"> tokens, attention matrix </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> x </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>n <span class="op">*</span> n<span class="sc">:&gt;9,}</span><span class="ss"> entries"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>patch 32 x 32 -&gt;   16 tokens, attention matrix 16 x 16 =       256 entries
+patch 16 x 16 -&gt;   64 tokens, attention matrix 64 x 64 =     4,096 entries
+patch  8 x 8  -&gt;  256 tokens, attention matrix 256 x 256 =    65,536 entries
+patch  4 x 4  -&gt; 1024 tokens, attention matrix 1024 x 1024 = 1,048,576 entries</code></pre>
+</div>
+</div>
+<p>The last number in each line is the cost of attention. Attention compares every token with every other token, so the size of the attention matrix grows with the square of the number of tokens. Halving the patch size quadruples the tokens and multiplies the attention matrix by sixteen. A large image of 1,024 pixels at a patch size of 16 gives 4,096 tokens and an attention matrix of 16.8 million entries for every head in every layer, which is why large images are usually cut into smaller windows first, as in 4.2.</p>
+</section>
+<section id="step-2.-tokens" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.-tokens"><span class="header-section-number">4.4.1.4</span> Step 2. Tokens</h2>
+<p>A patch of 1,024 raw numbers is a poor input for a network, since neighboring pixels in a patch are highly correlated and the numbers are in the order of the pixels. A single linear layer is applied to every patch. It multiplies the 1,024 numbers by a matrix of learned weights and gives a shorter vector, for example 64 numbers. This vector is the <strong>token</strong>, and its length is the <strong>width</strong> of the network. The same weights are used for every patch, as a convolution reuses its filter.</p>
+<p>This step is a convolution in disguise. A convolution with a filter the size of a patch and a stride equal to the patch size applies one set of weights to each patch and nothing else, and libraries compute the embedding that way because it is faster. The lab checks that the two give the same numbers.</p>
+<p>The word <strong>embedding</strong> appears throughout this chapter. An embedding is a vector that represents something, here a patch, in a form that a network can work with. Patches that look alike should end up with vectors that are close together, and the network learns the weights that make this happen.</p>
+</section>
+<section id="step-3.-position" class="level2">
+<h2 class="anchored" data-anchor-id="step-3.-position"><span class="header-section-number">4.4.1.5</span> Step 3. Position</h2>
+<p>The attention mechanism, described next, looks only at the content of the tokens. It has no sense of where a token came from, so it would give the same answer if the patches were shuffled. The bottom panel of the explorer shows the problem. The shuffled picture is not an image of anything, and a transformer without position information cannot tell the two pictures apart, because both contain the same set of patches.</p>
+<p>To fix this, a <strong>position embedding</strong> is added to each token. It is a vector of the same length as the token, with a separate vector for each of the 64 positions. The position vectors are learned along with the other weights, so the network decides what to encode about a position. After the addition, two patches that look the same but sit in different places have different tokens.</p>
+<p>Because the position embeddings form a table with one row for each patch location, a network trained on chips of 128 pixels expects exactly 64 patches. A chip of a different size needs the table to be resized, which is one of the practical limits of the design.</p>
+</section>
+<section id="step-4.-self-attention" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="step-4.-self-attention"><span class="header-section-number">4.4.1.6</span> Step 4. Self-attention</h2>
+<p><strong>Self-attention</strong> is the mechanism at the center of the network. It lets each token collect information from all of the tokens, including itself, and it makes the amount that it takes from each one depend on the content of both.</p>
+<section id="intuition" class="level3">
+<h3 class="anchored" data-anchor-id="intuition"><span class="header-section-number">4.4.1.6.1</span> Intuition</h3>
+<p>Take one token, the one for a patch of gray. To decide what the patch is, it helps to look at other patches. The token asks a question, something like “who around here is relevant to me?”. Every token has an answer, something like “this is what I contain”. Attention compares the question of one token with the answer of every token, and a good match means high relevance. The token then builds a new version of itself as a blend of all of the tokens, weighted by relevance. A gray patch that is surrounded by rows of small roofs ends up with a token that is mixed with the roofs, which helps the network to see that it is a street.</p>
+</section>
+<section id="queries-keys-and-values" class="level3">
+<h3 class="anchored" data-anchor-id="queries-keys-and-values"><span class="header-section-number">4.4.1.6.2</span> Queries, keys, and values</h3>
+<p>Each token is turned into three different vectors by three learned linear layers. A search engine works in a similar way.</p>
+<ul>
+<li>The <strong>query</strong> is what this token is looking for.</li>
+<li>The <strong>key</strong> is what this token offers to others, the label that a query is matched against.</li>
+<li>The <strong>value</strong> is the information that this token passes on if it is chosen.</li>
+</ul>
+</section>
+<section id="computing-the-weights" class="level3">
+<h3 class="anchored" data-anchor-id="computing-the-weights"><span class="header-section-number">4.4.1.6.3</span> Computing the weights</h3>
+<p>The steps for a single token are as follows.</p>
+<ol type="1">
+<li>Compare the query of the token with the key of every token. The comparison is a dot product, which is large when two vectors point in the same direction. This gives one score for each token.</li>
+<li>Divide the scores by the square root of the vector length. This keeps them from becoming too large.</li>
+<li>Apply the <strong>softmax</strong> function from 3.4 to the scores. It turns them into <strong>attention weights</strong> that are positive and add to one.</li>
+<li>The new token is the sum of the values of all the tokens, each multiplied by its weight.</li>
+</ol>
+<p>In symbols, with the queries, keys, and values of all tokens stacked as matrices <span class="math inline">\(Q\)</span>, <span class="math inline">\(K\)</span>, and <span class="math inline">\(V\)</span>, and <span class="math inline">\(d\)</span> the length of a key,</p>
+<p><span class="math display">\[
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^{\top}}{\sqrt{d}}\right) V .
+\]</span></p>
+<p>The matrix inside the softmax has one row and one column for every token. Its entry in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span> is the weight that token <span class="math inline">\(i\)</span> gives to token <span class="math inline">\(j\)</span>, which is the attention weight that the explorer below shows.</p>
+</section>
+<section id="a-worked-example" class="level3">
+<h3 class="anchored" data-anchor-id="a-worked-example"><span class="header-section-number">4.4.1.6.4</span> A worked example</h3>
+<p>The cell below does the calculation by hand for three tokens of two numbers each, so that every step can be seen. To keep the arithmetic simple, the queries, keys, and values are the tokens themselves. A real network computes them with learned layers.</p>
+<div id="0860de7e" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>tokens <span class="op">=</span> np.array([[<span class="fl">1.0</span>, <span class="fl">0.0</span>],      <span class="co"># token A</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                   [<span class="fl">0.0</span>, <span class="fl">1.0</span>],      <span class="co"># token B</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                   [<span class="fl">1.0</span>, <span class="fl">1.0</span>]])     <span class="co"># token C</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> tokens.shape[<span class="dv">1</span>]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> tokens <span class="op">@</span> tokens.T <span class="op">/</span> np.sqrt(d)                       <span class="co"># query of one token against the key of every token</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> np.exp(scores) <span class="op">/</span> np.exp(scores).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)   <span class="co"># softmax of each row</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>new_tokens <span class="op">=</span> weights <span class="op">@</span> tokens                                 <span class="co"># weighted sum of the values</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"scores (row = the token that asks, column = the token that answers):"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(scores.<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"attention weights, each row adds to 1:"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(weights.<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"new tokens:"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(new_tokens.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>scores (row = the token that asks, column = the token that answers):
+[[0.71 0.   0.71]
+ [0.   0.71 0.71]
+ [0.71 0.71 1.41]]
+attention weights, each row adds to 1:
+[[0.4  0.2  0.4 ]
+ [0.2  0.4  0.4 ]
+ [0.25 0.25 0.5 ]]
+new tokens:
+[[0.8  0.6 ]
+ [0.6  0.8 ]
+ [0.75 0.75]]</code></pre>
+</div>
+</div>
+<p>Read the first row of the weights. Token A has the same score against itself and against token C, since both have a 1 in the first position, and a lower score against token B, which shares nothing with it. So the new token A is a blend that leans toward A and C and takes less from B. Each token has been rewritten using the others, and the rewrite depends on what the tokens contain.</p>
+</section>
+<section id="attention-explorer" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="attention-explorer"><span class="header-section-number">4.4.1.6.5</span> Attention explorer</h3>
+<p>The explorer below does the same thing on the 8 by 8 patches of a chip. To keep it readable, the queries and keys are simple properties of each patch, its average color, its texture, or its brightness, and each “head” compares a different property. In a trained network the queries and keys are learned vectors, and what they compare is not something that a person chose. Click a patch to make it the query. The shading shows how much attention it gives to every patch, and the colors at the bottom show how the token changes.</p>
+<div class="column-screen-inset-right">
+<iframe class="explorer-frame" src="../explorers/vit-attention.html" title="Attention explorer" scrolling="no" loading="lazy" style="height:800px"></iframe>
+<p class="explorer-note"><a href="../explorers/vit-attention.html" target="_blank" rel="noopener">Open this explorer in its own tab</a></p>
+</div>
+<p>Try the following. Select a patch on a road and compare the heads. Move the Sharpness slider to zero, where every patch gets the same weight and the new token is the average of the whole chip, and to its maximum, where almost all of the weight goes to a few patches. Increase Position to see what happens when closeness is added to the score.</p>
+</section>
+<section id="heads" class="level3">
+<h3 class="anchored" data-anchor-id="heads"><span class="header-section-number">4.4.1.6.6</span> Heads</h3>
+<p>A <strong>head</strong> is one set of queries, keys, and values. A layer runs several heads side by side, each on a slice of the token, so that different heads can attend to different things, and then joins their results. The explorer’s three heads show the idea. One looks for patches that look alike, one for patches with similar texture, and one for patches that are brighter. A network does not have heads with names like these, since each head learns its own comparison from the data.</p>
+</section>
+<section id="what-the-network-learns" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-network-learns"><span class="header-section-number">4.4.1.6.7</span> What the network learns</h3>
+<p>The attention weights are computed from the data, separately for every image. The learned parameters are in the layers that make the queries, keys, and values. This is why a transformer can relate any two patches without a separate parameter for each pair of positions.</p>
+</section>
+</section>
+<section id="step-5.-the-transformer-block" class="level2">
+<h2 class="anchored" data-anchor-id="step-5.-the-transformer-block"><span class="header-section-number">4.4.1.7</span> Step 5. The transformer block</h2>
+<p>Attention is one part of a <strong>transformer block</strong>. The block has three other parts.</p>
+<ul>
+<li>A <strong>layer normalization</strong> rescales the values of each token so that they have a stable range. Training is slow and unstable without it.</li>
+<li>An <strong>MLP</strong>, a small two-layer network, is applied to each token separately. Attention moves information between tokens, and the MLP processes the information inside each token.</li>
+<li>A <strong>residual connection</strong> adds the input of each part to its output, the same trick that lets very deep CNNs train <span class="citation" data-cites="he2016">(<a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span>. It lets the network keep what a token already knows and add changes to it, instead of rewriting it at every layer.</li>
+</ul>
+<div class="wf">
+<svg viewbox="0 0 780 150" role="img" aria-label="Diagram of one transformer block. The input tokens go through layer normalization and attention, and the result is added to the input. That sum goes through layer normalization and an MLP, and the result is added to the sum. The output has the same shape as the input.">
+  <defs>
+    <marker id="blk-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#blk-head)" d="M95,60 L125,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M235,60 L265,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M375,60 L405,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M490,60 L520,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M630,60 L660,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M740,60 L770,60"></path>
+  <path class="arr" d="M105,60 L105,120 L447,120 L447,82"></path>
+  <path class="arr" d="M500,60 L500,120 L700,120 L700,82"></path>
+  <rect x="10" y="38" width="85" height="44" rx="8"></rect>
+  <rect class="set" x="125" y="38" width="110" height="44" rx="8"></rect>
+  <rect class="set" x="265" y="38" width="110" height="44" rx="8"></rect>
+  <rect x="405" y="38" width="85" height="44" rx="22"></rect>
+  <rect class="set" x="520" y="38" width="110" height="44" rx="8"></rect>
+  <rect class="set" x="660" y="38" width="80" height="44" rx="8"></rect>
+  <text x="52" y="65">Tokens</text>
+  <text x="180" y="65">LayerNorm</text>
+  <text x="320" y="65">Attention</text>
+  <text x="447" y="65">Add</text>
+  <text x="575" y="65">LayerNorm</text>
+  <text x="700" y="65">MLP</text>
+  <text class="small" x="590" y="142">the second residual connection adds the sum back in after the MLP</text>
+</svg>
+</div>
+<p>The output of a block has the same shape as its input, so blocks can be stacked. A network typically has between 4 and 24 blocks. After many blocks, each token has been mixed with the others many times. Early blocks tend to combine nearby patches and later blocks combine information from across the whole image.</p>
+</section>
+<section id="step-6.-the-output" class="level2">
+<h2 class="anchored" data-anchor-id="step-6.-the-output"><span class="header-section-number">4.4.1.8</span> Step 6. The output</h2>
+<p>After the last block, the network has one token for each patch. What it does with them depends on the task.</p>
+<ul>
+<li>For <strong>one prediction for the whole image</strong>, as in classification or regression, the network needs a single vector. A <strong>class token</strong>, an extra learned token added at the front of the sequence, takes part in attention like the others and has no patch of its own. After the last block, its vector is read as a summary of the whole image. An average of all of the tokens is a common alternative.</li>
+<li>For <strong>one prediction for each pixel</strong>, as in segmentation, the tokens themselves are used. Each patch token is mapped back to a small piece of the image, and the pieces are assembled into a map.</li>
+<li>For <strong>boxes</strong>, as in detection, the tokens are decoded into a set of boxes and classes.</li>
+</ul>
+<p>A final linear layer turns the vector into the prediction, one number for regression or one score per class for classification.</p>
+<section id="the-shapes-in-a-small-network" class="level3">
+<h3 class="anchored" data-anchor-id="the-shapes-in-a-small-network"><span class="header-section-number">4.4.1.8.1</span> The shapes in a small network</h3>
+<p>The diagram shows the network that the lab builds. Read it from left to right and track the shape of the data, as with a CNN. The shape goes from an image to a table of tokens, and from then on it does not change. Every block takes 65 tokens of 64 numbers, the 64 patches and the class token, and returns the same.</p>
+<div class="wf">
+<svg viewbox="0 0 780 210" role="img" aria-label="Diagram of a vision transformer. A chip of 4 bands and 128 by 128 pixels is cut into 64 patches of 16 by 16 pixels. Each patch is flattened to 1024 numbers and linearly projected to 64 numbers, called a token. A class token is added at the front and position information is added to every token, giving 65 tokens of 64 numbers. Four transformer blocks keep that shape. The class token is read out and a linear layer gives one number.">
+  <defs>
+    <marker id="vit-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#vit-head)" d="M120,70 L150,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M270,70 L300,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M430,70 L460,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M590,70 L620,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M700,100 L700,140"></path>
+  <rect x="10" y="40" width="110" height="60" rx="8"></rect>
+  <rect class="set" x="150" y="40" width="120" height="60" rx="8"></rect>
+  <rect class="set" x="300" y="40" width="130" height="60" rx="8"></rect>
+  <rect x="460" y="40" width="130" height="60" rx="8"></rect>
+  <rect x="620" y="40" width="160" height="60" rx="8"></rect>
+  <rect class="touch" x="620" y="140" width="160" height="50" rx="8"></rect>
+  <text x="65" y="66">Chip</text><text class="small" x="65" y="86">4 x 128 x 128</text>
+  <text x="210" y="62">Patches</text><text class="small" x="210" y="80">64 x 1,024</text><text class="small" x="210" y="95">cut and flatten</text>
+  <text x="365" y="62">Tokens</text><text class="small" x="365" y="80">65 x 64</text><text class="small" x="365" y="95">project, add class and position</text>
+  <text x="525" y="62">Blocks x 4</text><text class="small" x="525" y="80">65 x 64</text><text class="small" x="525" y="95">attention and MLP</text>
+  <text x="700" y="62">Class token</text><text class="small" x="700" y="80">64</text>
+  <text x="700" y="162">Linear</text><text class="small" x="700" y="180">one number</text>
+</svg>
+</div>
+</section>
+</section>
+<section id="comparison-with-cnns" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-with-cnns"><span class="header-section-number">4.4.1.9</span> Comparison with CNNs</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>CNN</th>
+<th>Vision transformer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Built-in assumptions</td>
+<td>Nearby pixels belong together, and the same filter is used everywhere</td>
+<td>Few. Position is added, and relations are learned</td>
+</tr>
+<tr class="even">
+<td>Data needed</td>
+<td>Modest</td>
+<td>Large, unless the model is pretrained</td>
+</tr>
+<tr class="odd">
+<td>Reach of one layer</td>
+<td>A small neighborhood</td>
+<td>The whole image</td>
+</tr>
+<tr class="even">
+<td>Cost as the image grows</td>
+<td>Grows with the number of pixels</td>
+<td>Grows with the square of the number of tokens</td>
+</tr>
+<tr class="odd">
+<td>Input size</td>
+<td>Any size</td>
+<td>A fixed grid, unless the position table is resized</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>A feature map at each scale</td>
+<td>One token for each patch, at a single scale</td>
+</tr>
+</tbody>
+</table>
+<p>A convolutional layer looks at a small neighborhood, and it takes many layers before a pixel can be related to a pixel far away. The two assumptions of a CNN, that nearby pixels belong together and that a pattern means the same thing wherever it appears, suit images and are the reason a CNN can learn from a modest amount of data. A transformer builds in much less, so it has to learn from the data what a CNN is given by its design. The original vision transformer paper found that on mid-sized datasets a ViT scored a few points below a comparable CNN, and that with very large datasets it matched or beat the CNN <span class="citation" data-cites="dosovitskiy2021">(<a href="../references.html#ref-dosovitskiy2021" role="doc-biblioref">Dosovitskiy et al. 2021</a>)</span>. This is why pretraining on large collections of images is central to transformers, and it is the subject of 4.4.2.</p>
+<p>The choice depends on the data and on the starting point. With a small dataset, limited computing, or a task that depends on fine local detail, a CNN is the safer default. With a large pretrained model, or when context from across the image matters, a transformer is often better. Since most people reuse a pretrained model, the decision usually comes down to which pretrained model is best for the task. 4.4.3 covers how to choose one.</p>
+</section>
+<section id="variants-for-imagery" class="level2">
+<h2 class="anchored" data-anchor-id="variants-for-imagery"><span class="header-section-number">4.4.1.10</span> Variants for imagery</h2>
+<p>The plain vision transformer has two weaknesses for imagery. Its cost grows with the square of the number of patches, and it produces one map at one scale. The <strong>Swin transformer</strong> limits attention to local windows that shift from layer to layer, and it builds features at several scales, as a CNN does <span class="citation" data-cites="liu2021">(<a href="../references.html#ref-liu2021" role="doc-biblioref">Liu et al. 2021</a>)</span>.</p>
+<p>Transformers are used as backbones in the segmentation and detection models of 4.3, with the same task heads. <strong>SegFormer</strong> pairs a multi-scale transformer with a light decoder to label every pixel <span class="citation" data-cites="xie2021">(<a href="../references.html#ref-xie2021" role="doc-biblioref">Xie et al. 2021</a>)</span>. <strong>DETR</strong> treats detection as predicting a set of boxes directly, with no anchors <span class="citation" data-cites="carion2020">(<a href="../references.html#ref-carion2020" role="doc-biblioref">Carion et al. 2020</a>)</span>. The task, the loss, and the metrics from 4.3.3 and 4.3.4 do not change when the backbone changes.</p>
+</section>
+<section id="interpreting-attention" class="level2">
+<h2 class="anchored" data-anchor-id="interpreting-attention"><span class="header-section-number">4.4.1.11</span> Interpreting attention</h2>
+<p>Attention gives a picture for free, since the weights of the class token say how much it listens to each patch. Attention weights are not a measure of how much a patch affected the prediction. A patch can get a high weight and carry a value that changes little, and a patch with a low weight can still matter through the other layers <span class="citation" data-cites="jain2019">(<a href="../references.html#ref-jain2019" role="doc-biblioref">Jain and Wallace 2019</a>)</span>. The lab applies the same checks as 4.3.2 to the attention maps.</p>
+</section>
+<section id="terms" class="level2">
+<h2 class="anchored" data-anchor-id="terms"><span class="header-section-number">4.4.1.12</span> Terms</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Patch</td>
+<td>A square piece of the image</td>
+</tr>
+<tr class="even">
+<td>Token</td>
+<td>The vector that represents one patch, or the class token</td>
+</tr>
+<tr class="odd">
+<td>Embedding</td>
+<td>A vector that represents something in a form that a network can use</td>
+</tr>
+<tr class="even">
+<td>Position embedding</td>
+<td>A learned vector added to each token to say where its patch came from</td>
+</tr>
+<tr class="odd">
+<td>Query, key, value</td>
+<td>The three vectors made from each token. A query is matched against keys, and the matching values are passed on</td>
+</tr>
+<tr class="even">
+<td>Attention weight</td>
+<td>How much one token takes from another. The weights of a token are positive and add to one</td>
+</tr>
+<tr class="odd">
+<td>Head</td>
+<td>One set of queries, keys, and values. A layer runs several</td>
+</tr>
+<tr class="even">
+<td>MLP</td>
+<td>A small network applied to each token separately</td>
+</tr>
+<tr class="odd">
+<td>Residual connection</td>
+<td>The input of a part is added to its output</td>
+</tr>
+<tr class="even">
+<td>Class token</td>
+<td>An extra token whose final vector summarizes the image</td>
+</tr>
+<tr class="odd">
+<td>Block</td>
+<td>Attention and an MLP with normalization and residual connections. A network stacks several</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="review-questions" class="level2">
+<h2 class="anchored" data-anchor-id="review-questions"><span class="header-section-number">4.4.1.13</span> Review questions</h2>
+<ol type="1">
+<li>A chip of 256 by 256 pixels is cut into patches of 16 by 16. How many tokens are there, and how many entries does the attention matrix have?</li>
+<li>Why does shuffling the patches of an image not change what an attention layer sees, and how does the network tell the difference?</li>
+<li>In the worked example, why does token A give the least weight to token B?</li>
+<li>What do the query and the key of a token represent, and what does the softmax do to the scores?</li>
+<li>A network trained on 128 by 128 chips is given a 256 by 256 chip. What breaks, and how can it be fixed?</li>
+<li>You have 60 labeled chips and no pretrained model. Would you start with a CNN or a vision transformer, and why?</li>
+</ol>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary"><span class="header-section-number">4.4.1.14</span> Summary</h2>
+<ul>
+<li>A transformer lets every part of its input collect information from every other part through attention.</li>
+<li>A vision transformer cuts an image into patches, turns each patch into a token, adds position information, and passes the tokens through blocks of attention and MLPs. A final layer gives the prediction.</li>
+<li>Self-attention compares the query of each token with the key of every token, turns the scores into weights with a softmax, and builds a new token as a weighted sum of the values.</li>
+<li>Attention cannot tell where a token is, so a position embedding is added, and it ties the network to one input size.</li>
+<li>The cost of attention grows with the square of the number of tokens, and the patch size sets that number.</li>
+<li>A transformer builds in fewer assumptions than a CNN and usually needs more data. It is most useful when it has been pretrained on a large collection of images.</li>
+<li>Transformers serve as backbones in segmentation and detection models, with the same heads, losses, and metrics as CNNs.</li>
+<li>Attention weights show where the class token looked, not why the network made its prediction.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-carion2020" class="csl-entry" role="listitem">
+Carion, Nicolas, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander Kirillov, and Sergey Zagoruyko. 2020. <span>“End-to-End Object Detection with Transformers.”</span> <em>European Conference on Computer Vision</em>, 213–29.
+</div>
+<div id="ref-dosovitskiy2021" class="csl-entry" role="listitem">
+Dosovitskiy, Alexey, Lucas Beyer, Alexander Kolesnikov, et al. 2021. <span>“An Image Is Worth 16x16 Words: Transformers for Image Recognition at Scale.”</span> <em>International Conference on Learning Representations</em>.
+</div>
+<div id="ref-he2016" class="csl-entry" role="listitem">
+He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016. <span>“Deep Residual Learning for Image Recognition.”</span> <em>2016 IEEE Conference on Computer Vision and Pattern Recognition</em>, 770–78.
+</div>
+<div id="ref-jain2019" class="csl-entry" role="listitem">
+Jain, Sarthak, and Byron C. Wallace. 2019. <span>“Attention Is Not Explanation.”</span> <em>Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics</em>, 3543–56.
+</div>
+<div id="ref-liu2021" class="csl-entry" role="listitem">
+Liu, Ze, Yutong Lin, Yue Cao, et al. 2021. <span>“Swin Transformer: Hierarchical Vision Transformer Using Shifted Windows.”</span> <em>IEEE International Conference on Computer Vision</em>, 10012–22.
+</div>
+<div id="ref-tobler1970" class="csl-entry" role="listitem">
+Tobler, Waldo R. 1970. <span>“A Computer Movie Simulating Urban Growth in the <span>Detroit</span> Region.”</span> <em>Economic Geography</em> 46 (sup1): 234–40.
+</div>
+<div id="ref-vaswani2017" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. 2017. <span>“Attention Is All You Need.”</span> <em>Advances in Neural Information Processing Systems</em> 30.
+</div>
+<div id="ref-xie2021" class="csl-entry" role="listitem">
+Xie, Enze, Wenhai Wang, Zhiding Yu, Anima Anandkumar, Jose M. Alvarez, and Ping Luo. 2021. <span>“<span>SegFormer</span>: Simple and Efficient Design for Semantic Segmentation with Transformers.”</span> <em>Advances in Neural Information Processing Systems</em> 34.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<style>
+  iframe.explorer-frame { display: block; width: 100%; height: 720px; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 8px; margin: 1.5rem 0 0.25rem; }
+  p.explorer-note { font-size: 0.85rem; margin: 0 0 1.5rem; text-align: right; }
+</style>
+<script>
+/* Sizes embedded explorers to their content and keeps their theme in step with the book's light/dark toggle. */
+(function () {
+  function frames() { return document.querySelectorAll('iframe.explorer-frame'); }
+  function isDark() { return document.body.classList.contains('quarto-dark'); }
+  function pushTheme(win) { try { win.postMessage({ type: 'explorer-theme', dark: isDark() }, '*'); } catch (e) {} }
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.type) return;
+    frames().forEach(function (f) {
+      if (f.contentWindow !== e.source) return;
+      if (e.data.type === 'explorer-height') f.style.height = e.data.height + 'px';
+      if (e.data.type === 'explorer-ready') pushTheme(f.contentWindow);
+    });
+  });
+  new MutationObserver(function () { frames().forEach(function (f) { pushTheme(f.contentWindow); }); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+/* Sidebar and title extras: nests pages like 4.2.1 under 4.2 with a chevron, and adds a "Part" label above chapter titles. */
+(function () {
+  function init() {
+    var side = document.getElementById('quarto-sidebar');
+    if (!side) return;
+    function num(li) {
+      var t = li.querySelector('.chapter-title');
+      var m = t && t.textContent.trim().match(/^(\d+(?:\.\d+)+)\s/);
+      return m ? m[1] : null;
+    }
+    side.querySelectorAll('li.sidebar-item .chapter-title').forEach(function (t) {
+      var m = t.textContent.match(/^(\d+(?:\.\d+)+)\s+Lab:\s*(.*)$/);
+      if (m) {
+        t.textContent = '';
+        t.appendChild(document.createTextNode(m[1] + ' '));
+        var tag = document.createElement('span');
+        tag.className = 'lab-tag'; tag.textContent = 'Lab';
+        t.appendChild(tag);
+        t.appendChild(document.createTextNode(' ' + m[2]));
+        t.closest('li.sidebar-item').classList.add('is-lab');
+      }
+    });
+    var items = Array.prototype.slice.call(side.querySelectorAll('li.sidebar-item:not(.sidebar-item-section)'));
+    items.forEach(function (parent) {
+      var n = num(parent);
+      if (!n || n.split('.').length !== 2) return;
+      var kids = [], s = parent.nextElementSibling;
+      while (s && num(s) && num(s).indexOf(n + '.') === 0) { kids.push(s); s = s.nextElementSibling; }
+      if (!kids.length) return;
+      var list = document.createElement('ul');
+      list.className = 'sidebar-nest list-unstyled';
+      kids.forEach(function (k) { k.classList.add('sidebar-sub'); list.appendChild(k); });
+      parent.appendChild(list);
+      parent.classList.add('has-nest');
+      var open = parent.querySelector('a.active') || list.querySelector('a.active');
+      if (open) parent.classList.add('nest-open');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'nest-toggle';
+      btn.setAttribute('aria-label', 'Show or hide the pages under ' + n);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<i class="bi bi-chevron-right" aria-hidden="true"></i>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var o = parent.classList.toggle('nest-open');
+        btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      parent.querySelector('.sidebar-item-container').appendChild(btn);
+    });
+
+    var active = side.querySelector('a.sidebar-link.active');
+    var header = document.getElementById('title-block-header');
+    if (active && header && !header.querySelector('.eyebrow')) {
+      var section = active.closest('li.sidebar-item-section');
+      var label = section && section.querySelector('.menu-text');
+      var m = label && label.textContent.trim().match(/^(\d+)\s+(.*)$/);
+      if (m) {
+        var e = document.createElement('div');
+        e.className = 'eyebrow';
+        e.textContent = 'Part ' + m[1] + ' · ' + m[2];
+        header.insertBefore(e, header.firstChild);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/4.4-transformers-and-foundation-models.html" class="pagination-link" aria-label="4.4 Transformers and foundation models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.4 Transformers and foundation models</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/4.4.1-lab-vision-transformers.html" class="pagination-link" aria-label="4.4.1 Lab: A vision transformer on satellite chips">
+        <span class="nav-page-text"><span class="chapter-title">4.4.1 Lab: A vision transformer on satellite chips</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

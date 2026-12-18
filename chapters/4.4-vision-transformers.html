@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4.4 Vision transformers – Geospatial Artificial Intelligence with Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/5.1-graph-basics.html" rel="next">
+<link href="../chapters/4.3.2-lab-cnn-classification-regression.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-c574da2d31fc5263fda40f92451c7bf2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f022d780b750e7be4dff70b272265075.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.4-vision-transformers.html"><span class="chapter-title">4.4 Vision transformers</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Geospatial Artificial Intelligence with Python</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">1 Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-gis-and-spatial-analysis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 What is GIS and spatial analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-ai-and-machine-learning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 What are AI and ML</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/sorting-activity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sorting activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-what-is-geoai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 What is GeoAI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2 Environments and spatial data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.1-hpc-and-class-setup.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 Introduction to the HPC and class setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.2-python-for-spatial-vector-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 Python for spatial vector data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.3-python-for-raster-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Python for raster data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/2.4-engineering-spatial-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Engineering spatial datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">3 Tabular models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.1-supervised-learning-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 The basics of supervised learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.2-decision-trees.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 Decision trees</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.3-random-forests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Random forests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.4-neural-networks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/3.5-spatial-cross-validation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 Spatial cross-validation in practice</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">4 Computer vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.1-computer-vision-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 Computer vision basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2-creating-imagery-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Creating imagery datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.1-classification-and-regression-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.1 Classification and regression datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.2-segmentation-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.2 Segmentation datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.2.3-detection-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2.3 Detection datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3-cnns.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 Convolutional neural networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-cnn-architectures-and-pretraining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 CNN architectures and pretraining</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.1-lab-cnn-architectures.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.1 Lab: Convolutions, shapes, and pretrained networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-cnn-classification-and-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 CNNs for classification and regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.3.2-lab-cnn-classification-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3.2 Lab: Estimating income and density from satellite chips</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/4.4-vision-transformers.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.4 Vision transformers</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">5 Graph neural networks</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.1-graph-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.1 Graph neural network basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.2-creating-graph-datasets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Creating graph datasets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/5.3-training-evaluating-explaining-gnns.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Training, evaluating, and explaining a GNN</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#why-another-architecture" id="toc-why-another-architecture" class="nav-link active" data-scroll-target="#why-another-architecture"><span class="header-section-number">4.4.1</span> Why another architecture</a></li>
+  <li><a href="#the-idea-and-how-to-read-the-diagram" id="toc-the-idea-and-how-to-read-the-diagram" class="nav-link" data-scroll-target="#the-idea-and-how-to-read-the-diagram"><span class="header-section-number">4.4.2</span> The idea and how to read the diagram</a>
+  <ul class="collapse">
+  <li><a href="#patches" id="toc-patches" class="nav-link" data-scroll-target="#patches"><span class="header-section-number">4.4.2.1</span> Patches</a></li>
+  <li><a href="#embedding-the-patches" id="toc-embedding-the-patches" class="nav-link" data-scroll-target="#embedding-the-patches"><span class="header-section-number">4.4.2.2</span> Embedding the patches</a></li>
+  <li><a href="#position" id="toc-position" class="nav-link" data-scroll-target="#position"><span class="header-section-number">4.4.2.3</span> Position</a></li>
+  <li><a href="#self-attention" id="toc-self-attention" class="nav-link" data-scroll-target="#self-attention"><span class="header-section-number">4.4.2.4</span> Self-attention</a></li>
+  <li><a href="#the-transformer-block-and-the-whole-network" id="toc-the-transformer-block-and-the-whole-network" class="nav-link" data-scroll-target="#the-transformer-block-and-the-whole-network"><span class="header-section-number">4.4.2.5</span> The transformer block and the whole network</a></li>
+  </ul></li>
+  <li><a href="#data-and-loaders" id="toc-data-and-loaders" class="nav-link" data-scroll-target="#data-and-loaders"><span class="header-section-number">4.4.3</span> Data and loaders</a></li>
+  <li><a href="#training-and-evaluation" id="toc-training-and-evaluation" class="nav-link" data-scroll-target="#training-and-evaluation"><span class="header-section-number">4.4.4</span> Training and evaluation</a>
+  <ul class="collapse">
+  <li><a href="#learning-curves" id="toc-learning-curves" class="nav-link" data-scroll-target="#learning-curves"><span class="header-section-number">4.4.4.1</span> Learning curves</a></li>
+  <li><a href="#what-to-conclude" id="toc-what-to-conclude" class="nav-link" data-scroll-target="#what-to-conclude"><span class="header-section-number">4.4.4.2</span> What to conclude</a></li>
+  </ul></li>
+  <li><a href="#explaining-a-transformer" id="toc-explaining-a-transformer" class="nav-link" data-scroll-target="#explaining-a-transformer"><span class="header-section-number">4.4.5</span> Explaining a transformer</a>
+  <ul class="collapse">
+  <li><a href="#checks-on-the-attention-map" id="toc-checks-on-the-attention-map" class="nav-link" data-scroll-target="#checks-on-the-attention-map"><span class="header-section-number">4.4.5.1</span> Checks on the attention map</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.4.6</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/4.1-computer-vision-basics.html">4 Computer vision</a></li><li class="breadcrumb-item"><a href="../chapters/4.4-vision-transformers.html"><span class="chapter-title">4.4 Vision transformers</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.4 Vision transformers</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+  The code on this page runs when the book is built (about four minutes on a CPU). It uses the 100 Arizona block-group chips
+  from 4.2.1 and the same split, loaders and training loop as 4.3, so that the two models can be compared. Pretrained
+  transformers and the Hugging Face library are in 4.6.
+-->
+<p>A <strong>transformer</strong> is a neural network that relates every part of its input to every other part through a mechanism called <strong>attention</strong>. Transformers were designed for text <span class="citation" data-cites="vaswani2017">(<a href="../references.html#ref-vaswani2017" role="doc-biblioref">Vaswani et al. 2017</a>)</span>, and they now drive most large language models. A <strong>vision transformer</strong> (ViT) applies the same design to images by cutting an image into patches and treating the patches the way a language model treats words <span class="citation" data-cites="dosovitskiy2021">(<a href="../references.html#ref-dosovitskiy2021" role="doc-biblioref">Dosovitskiy et al. 2021</a>)</span>. This chapter explains how a vision transformer works, builds a small one in PyTorch, trains it on the chips from 4.2.1, and compares it with the convolutional network from 4.3.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Learning objectives">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you should be able to</p>
+<ul>
+<li>describe how an image is cut into patches, embedded, and passed through attention layers</li>
+<li>compute the number of tokens, the size of the attention matrix, and the number of parameters of a vision transformer</li>
+<li>explain what attention computes and why a vision transformer needs position information</li>
+<li>read a transformer architecture diagram</li>
+<li>compare a CNN and a vision transformer on data requirements, cost, and behavior</li>
+<li>train a vision transformer with the same loaders and split as a CNN</li>
+<li>visualize attention, and explain what it does and does not show</li>
+</ul>
+</div>
+</div>
+<section id="why-another-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="why-another-architecture"><span class="header-section-number">4.4.1</span> Why another architecture</h2>
+<p>A convolutional layer looks at a small neighborhood, and it takes many layers before a pixel can be related to a pixel far away. That design builds in two assumptions. Nearby pixels belong together, and a pattern means the same thing wherever it appears. Both suit images, and they are the reason a CNN can learn from a modest amount of data.</p>
+<p>A transformer builds in much less. In its first layer, every patch of the image can look at every other patch, near or far, and the network learns which patches matter to which. A patch that holds a road can be related to a patch that holds a distant building in one step. The cost of the freedom is that the network has to learn from data what a CNN is given by its design, so transformers usually need more data. They have been most successful when they are trained on very large collections of images, and then adapted to a task, which is the subject of 4.6. This chapter shows what happens at the other extreme, a small transformer trained on 60 chips.</p>
+</section>
+<section id="the-idea-and-how-to-read-the-diagram" class="level2">
+<h2 class="anchored" data-anchor-id="the-idea-and-how-to-read-the-diagram"><span class="header-section-number">4.4.2</span> The idea and how to read the diagram</h2>
+<p>The diagram shows the path of a chip through a small vision transformer. Each step is explained below, with code, in the order that the data meet it.</p>
+<div class="wf">
+<svg viewbox="0 0 780 210" role="img" aria-label="Diagram of a vision transformer. A chip of 4 bands and 128 by 128 pixels is cut into 64 patches of 16 by 16 pixels. Each patch is flattened to 1024 numbers and linearly projected to 64 numbers, called a token. A class token is added at the front and position information is added to every token, giving 65 tokens of 64 numbers. Four transformer blocks keep that shape. The class token is read out and a linear layer gives one number.">
+  <defs>
+    <marker id="vit-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#vit-head)" d="M120,70 L150,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M270,70 L300,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M430,70 L460,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M590,70 L620,70"></path>
+  <path class="arr" marker-end="url(#vit-head)" d="M700,100 L700,140"></path>
+  <rect x="10" y="40" width="110" height="60" rx="8"></rect>
+  <rect class="set" x="150" y="40" width="120" height="60" rx="8"></rect>
+  <rect class="set" x="300" y="40" width="130" height="60" rx="8"></rect>
+  <rect x="460" y="40" width="130" height="60" rx="8"></rect>
+  <rect x="620" y="40" width="160" height="60" rx="8"></rect>
+  <rect class="touch" x="620" y="140" width="160" height="50" rx="8"></rect>
+  <text x="65" y="66">Chip</text><text class="small" x="65" y="86">4 x 128 x 128</text>
+  <text x="210" y="62">Patches</text><text class="small" x="210" y="80">64 x 1,024</text><text class="small" x="210" y="95">cut and flatten</text>
+  <text x="365" y="62">Tokens</text><text class="small" x="365" y="80">65 x 64</text><text class="small" x="365" y="95">project, add class and position</text>
+  <text x="525" y="62">Blocks x 4</text><text class="small" x="525" y="80">65 x 64</text><text class="small" x="525" y="95">attention and MLP</text>
+  <text x="700" y="62">Class token</text><text class="small" x="700" y="80">64</text>
+  <text x="700" y="162">Linear</text><text class="small" x="700" y="180">one number</text>
+</svg>
+</div>
+<p>Read it from left to right and track the shape, as with a CNN. The shape goes from an image to a table of tokens, and from then on it does not change. Every block takes 65 tokens of 64 numbers and returns the same, so the network is deep but not narrow or wide in the way that a CNN is.</p>
+<section id="patches" class="level3">
+<h3 class="anchored" data-anchor-id="patches"><span class="header-section-number">4.4.2.1</span> Patches</h3>
+<p>A transformer reads a sequence, so the first step turns the image into one. Cut the chip into square <strong>patches</strong> and flatten each patch into a vector. A chip of 4 bands and 128 by 128 pixels cut into patches of 16 by 16 pixels gives an 8 by 8 grid of 64 patches, and each patch holds 4 × 16 × 16 = 1,024 numbers. Load the chips and cut one.</p>
+<div id="05d0b339" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> copy</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> urllib.request</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rasterio</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.utils.data <span class="im">import</span> Dataset, DataLoader</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>LOCAL <span class="op">=</span> Path(<span class="st">"../data"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>URL <span class="op">=</span> <span class="st">"https://raw.githubusercontent.com/heatherbaier/gis598/master/data"</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>BASE <span class="op">=</span> LOCAL <span class="cf">if</span> LOCAL.exists() <span class="cf">else</span> URL</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>WORK <span class="op">=</span> Path(<span class="st">"az_blockgroups"</span>)          <span class="co"># the folder for your own files</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>SAVED <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>BASE<span class="sc">}</span><span class="ss">/az_blockgroups"</span>       <span class="co"># the same files, already made</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> find(name):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Your own copy of a file if you made it, otherwise the saved one."""</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(WORK <span class="op">/</span> name) <span class="cf">if</span> (WORK <span class="op">/</span> name).exists() <span class="cf">else</span> <span class="ss">f"</span><span class="sc">{</span>SAVED<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_json(name):</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    where <span class="op">=</span> find(name)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> where.startswith(<span class="st">"http"</span>):</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> urllib.request.urlopen(where) <span class="im">as</span> reply:</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> json.load(reply)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> json.load(<span class="bu">open</span>(where))</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>blocks <span class="op">=</span> pd.read_csv(find(<span class="st">"blockgroups.csv"</span>), dtype<span class="op">=</span>{<span class="st">"geoid"</span>: <span class="bu">str</span>})</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>ids <span class="op">=</span> <span class="bu">sorted</span>(Path(p).stem <span class="cf">for</span> p <span class="kw">in</span> read_json(<span class="st">"imagery/az_bg_ys.json"</span>))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> blocks.set_index(<span class="st">"geoid"</span>).loc[ids].reset_index()</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.stack([rasterio.<span class="bu">open</span>(find(<span class="ss">f"imagery/chips/</span><span class="sc">{</span>g<span class="sc">}</span><span class="ss">.tif"</span>)).read() <span class="cf">for</span> g <span class="kw">in</span> ids])</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(100, 4, 128, 128)</code></pre>
+</div>
+</div>
+<div id="f4d510ea" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> patchify(x, p):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cut a batch of images (batch, bands, rows, columns) into flattened patches (batch, patches, bands * p * p)."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    b, c, h, w <span class="op">=</span> x.shape</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x.reshape(b, c, h <span class="op">//</span> p, p, w <span class="op">//</span> p, p).permute(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x.reshape(b, (h <span class="op">//</span> p) <span class="op">*</span> (w <span class="op">//</span> p), c <span class="op">*</span> p <span class="op">*</span> p)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>chip <span class="op">=</span> torch.from_numpy(X[:<span class="dv">1</span>].astype(<span class="st">"float32"</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [<span class="dv">32</span>, <span class="dv">16</span>, <span class="dv">8</span>, <span class="dv">4</span>]:</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    tokens <span class="op">=</span> patchify(chip, p)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> tokens.shape[<span class="dv">1</span>]</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"patch </span><span class="sc">{</span>p<span class="sc">:&gt;2}</span><span class="ss"> x </span><span class="sc">{</span>p<span class="sc">:&lt;2}</span><span class="ss"> -&gt; </span><span class="sc">{</span>n<span class="sc">:&gt;4}</span><span class="ss"> patches of </span><span class="sc">{</span>tokens<span class="sc">.</span>shape[<span class="dv">2</span>]<span class="sc">:&gt;4}</span><span class="ss"> numbers, attention matrix </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> x </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>n <span class="op">*</span> n<span class="sc">:&gt;9,}</span><span class="ss"> entries"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>patch 32 x 32 -&gt;   16 patches of 4096 numbers, attention matrix 16 x 16 =       256 entries
+patch 16 x 16 -&gt;   64 patches of 1024 numbers, attention matrix 64 x 64 =     4,096 entries
+patch  8 x 8  -&gt;  256 patches of  256 numbers, attention matrix 256 x 256 =    65,536 entries
+patch  4 x 4  -&gt; 1024 patches of   64 numbers, attention matrix 1024 x 1024 = 1,048,576 entries</code></pre>
+</div>
+</div>
+<p>The patch size is a trade. Smaller patches keep more detail, and they give more tokens. Attention compares every token with every other, so the size of the attention matrix grows with the square of the number of tokens. Halving the patch size quadruples the tokens and multiplies the attention matrix by sixteen. For the chips here, a patch of 16 pixels gives 64 tokens, which is cheap. A large image of 1,024 pixels at the same patch size would give 4,096 tokens and an attention matrix of 16.8 million entries for every head in every layer, which is why large images are usually cut into smaller windows first, as in 4.2.</p>
+<div id="9731aa5f" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">4.4</span>), gridspec_kw<span class="op">=</span>{<span class="st">"width_ratios"</span>: [<span class="dv">1</span>, <span class="dv">1</span>]})</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>rgb <span class="op">=</span> np.clip(X[<span class="dv">0</span>, :<span class="dv">3</span>].transpose(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>).astype(<span class="st">"float32"</span>) <span class="op">/</span> <span class="dv">3000</span>, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].imshow(rgb)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">129</span>, <span class="dv">16</span>):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].axhline(k <span class="op">-</span> <span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].axvline(k <span class="op">-</span> <span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].add_patch(plt.Rectangle((<span class="fl">47.5</span>, <span class="fl">31.5</span>), <span class="dv">16</span>, <span class="dv">16</span>, fill<span class="op">=</span><span class="va">False</span>, ec<span class="op">=</span><span class="st">"#d9534f"</span>, lw<span class="op">=</span><span class="fl">2.5</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">"A chip cut into 64 patches"</span>)<span class="op">;</span> axes[<span class="dv">0</span>].axis(<span class="st">"off"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].imshow(rgb[<span class="dv">32</span>:<span class="dv">48</span>, <span class="dv">48</span>:<span class="dv">64</span>], interpolation<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">"One patch, 16 x 16 pixels,</span><span class="ch">\n</span><span class="st">flattened to 1,024 numbers"</span>)<span class="op">;</span> axes[<span class="dv">1</span>].axis(<span class="st">"off"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.4-vision-transformers_files/figure-html/cell-4-output-1.png" width="805" height="423" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="embedding-the-patches" class="level3">
+<h3 class="anchored" data-anchor-id="embedding-the-patches"><span class="header-section-number">4.4.2.2</span> Embedding the patches</h3>
+<p>A patch of 1,024 raw numbers is a poor input for a network. The next step applies one linear layer to every patch, which turns the 1,024 numbers into a shorter vector of learned features. The result is called a <strong>token</strong>, and the length of the token, here 64, is the width of the network. The same weights are used for every patch, as a convolution reuses its filter.</p>
+<p>In fact this step is a convolution. A convolution with a 16 by 16 filter and a stride of 16 applies a filter to each patch and nothing else, so it computes the same thing as flattening each patch and applying a linear layer. Libraries use the convolution because it is faster. The cell below checks that the two agree.</p>
+<div id="852ccf14" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>linear <span class="op">=</span> nn.Linear(<span class="dv">4</span> <span class="op">*</span> <span class="dv">16</span> <span class="op">*</span> <span class="dv">16</span>, <span class="dv">64</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>conv <span class="op">=</span> nn.Conv2d(<span class="dv">4</span>, <span class="dv">64</span>, kernel_size<span class="op">=</span><span class="dv">16</span>, stride<span class="op">=</span><span class="dv">16</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>conv.weight.data <span class="op">=</span> linear.weight.data.reshape(<span class="dv">64</span>, <span class="dv">4</span>, <span class="dv">16</span>, <span class="dv">16</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>conv.bias.data <span class="op">=</span> linear.bias.data</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">128</span>, <span class="dv">128</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> linear(patchify(x, <span class="dv">16</span>))                       <span class="co"># (2, 64 patches, 64 features)</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> conv(x).flatten(<span class="dv">2</span>).transpose(<span class="dv">1</span>, <span class="dv">2</span>)            <span class="co"># the same thing from the convolution</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a.shape, <span class="st">"| largest difference between the two:"</span>, <span class="bu">float</span>((a <span class="op">-</span> b).<span class="bu">abs</span>().<span class="bu">max</span>().detach()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>torch.Size([2, 64, 64]) | largest difference between the two: 3.2186508178710938e-06</code></pre>
+</div>
+</div>
+</section>
+<section id="position" class="level3">
+<h3 class="anchored" data-anchor-id="position"><span class="header-section-number">4.4.2.3</span> Position</h3>
+<p>Attention treats its input as a set. It looks at the content of every token and has no sense of where a token sits in the chip, so it would give the same answer if the patches were shuffled. The cell below shows this with a single attention layer, which is defined in the next part, and a shuffled copy of the same tokens.</p>
+<div id="6bf890c0" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Attention(nn.Module):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Multi-head self-attention."""</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, dim, heads):</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.heads <span class="op">=</span> heads</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.qkv <span class="op">=</span> nn.Linear(dim, <span class="dv">3</span> <span class="op">*</span> dim)       <span class="co"># one layer makes the queries, keys and values</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.out <span class="op">=</span> nn.Linear(dim, dim)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        b, n, d <span class="op">=</span> x.shape</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        q, k, v <span class="op">=</span> <span class="va">self</span>.qkv(x).reshape(b, n, <span class="dv">3</span>, <span class="va">self</span>.heads, d <span class="op">//</span> <span class="va">self</span>.heads).permute(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">4</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        weights <span class="op">=</span> (q <span class="op">@</span> k.transpose(<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>) <span class="op">/</span> (d <span class="op">//</span> <span class="va">self</span>.heads) <span class="op">**</span> <span class="fl">0.5</span>).softmax(dim<span class="op">=-</span><span class="dv">1</span>)    <span class="co"># (batch, heads, n, n)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.last <span class="op">=</span> weights                         <span class="co"># kept so that we can look at it later</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.out((weights <span class="op">@</span> v).transpose(<span class="dv">1</span>, <span class="dv">2</span>).reshape(b, n, d))</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>attn <span class="op">=</span> Attention(<span class="dv">64</span>, <span class="dv">4</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>tokens <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">64</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> torch.randperm(<span class="dv">10</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>same <span class="op">=</span> torch.allclose(attn(tokens)[:, order], attn(tokens[:, order]), atol<span class="op">=</span><span class="fl">1e-5</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"shuffling the tokens only shuffles the output:"</span>, same)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shuffling the tokens only shuffles the output: True</code></pre>
+</div>
+</div>
+<p>The output of each token is the same wherever it sits, so the network cannot tell that one patch is above another. To give it that information, add a <strong>position embedding</strong> to each token, a vector of numbers for each of the 64 positions. The vectors are learned along with the other weights. Because a position embedding is a table with one row for each patch location, a network trained on chips of 128 pixels expects 64 patches, and a larger chip needs the table to be resized.</p>
+</section>
+<section id="self-attention" class="level3">
+<h3 class="anchored" data-anchor-id="self-attention"><span class="header-section-number">4.4.2.4</span> Self-attention</h3>
+<p><strong>Self-attention</strong> lets each token collect information from the other tokens. It works in three steps for every token.</p>
+<ol type="1">
+<li>The token is turned into three vectors by three learned linear layers. The <strong>query</strong> says what this token is looking for. The <strong>key</strong> says what this token offers. The <strong>value</strong> is the information that it passes on.</li>
+<li>The query of the token is compared with the key of every token, by a dot product, and the scores are scaled by the square root of the vector length and turned into weights that add to one with the softmax function from 3.4.</li>
+<li>The new token is the sum of all the values, each multiplied by its weight.</li>
+</ol>
+<p>In symbols, with the queries, keys and values of all tokens stacked as matrices <span class="math inline">\(Q\)</span>, <span class="math inline">\(K\)</span> and <span class="math inline">\(V\)</span>, and <span class="math inline">\(d\)</span> the length of a key,</p>
+<p><span class="math display">\[
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^{\top}}{\sqrt{d}}\right) V .
+\]</span></p>
+<p>The matrix inside the softmax has one row and one column for every token. Its entry in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span> says how much token <span class="math inline">\(i\)</span> listens to token <span class="math inline">\(j\)</span>. The cell below shows it for four tokens, with the weights written out.</p>
+<div id="4a822793" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">1</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">4</span>, <span class="dv">8</span>)                                   <span class="co"># four tokens of eight numbers</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>Wq, Wk, Wv <span class="op">=</span> (torch.randn(<span class="dv">8</span>, <span class="dv">8</span>) <span class="op">/</span> <span class="dv">8</span> <span class="op">**</span> <span class="fl">0.5</span> <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>q, k, v <span class="op">=</span> x <span class="op">@</span> Wq, x <span class="op">@</span> Wk, x <span class="op">@</span> Wv</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> q <span class="op">@</span> k.T <span class="op">/</span> <span class="dv">8</span> <span class="op">**</span> <span class="fl">0.5</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> scores.softmax(dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"attention weights, one row for each token:"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(weights.<span class="bu">round</span>(decimals<span class="op">=</span><span class="dv">2</span>).numpy())</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"each row adds to"</span>, weights.<span class="bu">sum</span>(dim<span class="op">=-</span><span class="dv">1</span>).numpy().<span class="bu">round</span>(<span class="dv">2</span>), <span class="st">"| new tokens:"</span>, <span class="bu">tuple</span>((weights <span class="op">@</span> v).shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>attention weights, one row for each token:
+[[0.1  0.52 0.36 0.02]
+ [0.6  0.19 0.09 0.13]
+ [0.26 0.14 0.24 0.36]
+ [0.12 0.31 0.55 0.02]]
+each row adds to [1. 1. 1. 1.] | new tokens: (4, 8)</code></pre>
+</div>
+</div>
+<p>A <strong>head</strong> is one set of queries, keys and values. A layer runs several heads side by side, each on a slice of the token, so that different heads can attend to different things, and then it joins their results. The <code>Attention</code> class above does this with four heads, and it keeps the weights in <code>self.last</code> so that they can be looked at later.</p>
+</section>
+<section id="the-transformer-block-and-the-whole-network" class="level3">
+<h3 class="anchored" data-anchor-id="the-transformer-block-and-the-whole-network"><span class="header-section-number">4.4.2.5</span> The transformer block and the whole network</h3>
+<p>A <strong>transformer block</strong> wraps attention with three more parts. A layer normalization rescales each token, an MLP, a small two-layer network applied to each token separately, adds capacity, and a residual connection adds the input of each part to its output, the same trick that lets very deep CNNs train <span class="citation" data-cites="he2016">(<a href="../references.html#ref-he2016" role="doc-biblioref">He et al. 2016</a>)</span>. The block is repeated, here four times.</p>
+<div class="wf">
+<svg viewbox="0 0 780 150" role="img" aria-label="Diagram of one transformer block. The input tokens go through layer normalization and attention, and the result is added to the input. That sum goes through layer normalization and an MLP, and the result is added to the sum. The output has the same shape as the input.">
+  <defs>
+    <marker id="blk-head" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.7"></path>
+    </marker>
+  </defs>
+  <path class="arr" marker-end="url(#blk-head)" d="M95,60 L125,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M235,60 L265,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M375,60 L405,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M490,60 L520,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M630,60 L660,60"></path>
+  <path class="arr" marker-end="url(#blk-head)" d="M740,60 L770,60"></path>
+  <path class="arr" d="M105,60 L105,120 L447,120 L447,82"></path>
+  <path class="arr" d="M500,60 L500,120 L700,120 L700,82"></path>
+  <rect x="10" y="38" width="85" height="44" rx="8"></rect>
+  <rect class="set" x="125" y="38" width="110" height="44" rx="8"></rect>
+  <rect class="set" x="265" y="38" width="110" height="44" rx="8"></rect>
+  <rect x="405" y="38" width="85" height="44" rx="22"></rect>
+  <rect class="set" x="520" y="38" width="110" height="44" rx="8"></rect>
+  <rect class="set" x="660" y="38" width="80" height="44" rx="8"></rect>
+  <text x="52" y="65">Tokens</text>
+  <text x="180" y="65">LayerNorm</text>
+  <text x="320" y="65">Attention</text>
+  <text x="447" y="65">Add</text>
+  <text x="575" y="65">LayerNorm</text>
+  <text x="700" y="65">MLP</text>
+  <text class="small" x="590" y="142">the second residual connection adds the sum back in after the MLP</text>
+</svg>
+</div>
+<p>The cell below assembles the whole network, following the first diagram. It adds a <strong>class token</strong>, an extra learned token at the front of the sequence that takes part in attention like the others and that has no patch of its own. After the last block, its vector is read as a summary of the whole chip and passed to the final linear layer. An average of all the tokens is a common alternative.</p>
+<div id="ad8b82c2" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Block(nn.Module):</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, dim, heads, dropout):</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.norm1, <span class="va">self</span>.attn, <span class="va">self</span>.norm2 <span class="op">=</span> nn.LayerNorm(dim), Attention(dim, heads), nn.LayerNorm(dim)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.mlp <span class="op">=</span> nn.Sequential(nn.Linear(dim, <span class="dv">2</span> <span class="op">*</span> dim), nn.GELU(), nn.Dropout(dropout), nn.Linear(<span class="dv">2</span> <span class="op">*</span> dim, dim))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">+</span> <span class="va">self</span>.attn(<span class="va">self</span>.norm1(x))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> x <span class="op">+</span> <span class="va">self</span>.mlp(<span class="va">self</span>.norm2(x))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ViT(nn.Module):</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, bands<span class="op">=</span><span class="dv">4</span>, size<span class="op">=</span><span class="dv">128</span>, patch<span class="op">=</span><span class="dv">16</span>, dim<span class="op">=</span><span class="dv">64</span>, depth<span class="op">=</span><span class="dv">4</span>, heads<span class="op">=</span><span class="dv">4</span>, dropout<span class="op">=</span><span class="fl">0.1</span>):</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> (size <span class="op">//</span> patch) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.embed <span class="op">=</span> nn.Conv2d(bands, dim, kernel_size<span class="op">=</span>patch, stride<span class="op">=</span>patch)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cls <span class="op">=</span> nn.Parameter(torch.zeros(<span class="dv">1</span>, <span class="dv">1</span>, dim))</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.pos <span class="op">=</span> nn.Parameter(torch.randn(<span class="dv">1</span>, n <span class="op">+</span> <span class="dv">1</span>, dim) <span class="op">*</span> <span class="fl">0.02</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.blocks <span class="op">=</span> nn.Sequential(<span class="op">*</span>[Block(dim, heads, dropout) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(depth)])</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.norm <span class="op">=</span> nn.LayerNorm(dim)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.head <span class="op">=</span> nn.Linear(dim, <span class="dv">1</span>)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> <span class="va">self</span>.embed(x).flatten(<span class="dv">2</span>).transpose(<span class="dv">1</span>, <span class="dv">2</span>)                  <span class="co"># (batch, 64, dim)</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> torch.cat([<span class="va">self</span>.cls.expand(<span class="bu">len</span>(t), <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>), t], dim<span class="op">=</span><span class="dv">1</span>) <span class="op">+</span> <span class="va">self</span>.pos</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.head(<span class="va">self</span>.norm(<span class="va">self</span>.blocks(t))[:, <span class="dv">0</span>])             <span class="co"># read the class token</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>vit <span class="op">=</span> ViT()</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.zeros(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">128</span>, <span class="dv">128</span>)</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"tokens after the embedding:"</span>, <span class="bu">tuple</span>(vit.embed(x).flatten(<span class="dv">2</span>).transpose(<span class="dv">1</span>, <span class="dv">2</span>).shape), <span class="st">"plus one class token"</span>)</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"output shape:"</span>, <span class="bu">tuple</span>(vit(x).shape))</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>pd.Series({</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"patch embedding"</span>: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> vit.embed.parameters()),</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"class token and positions"</span>: vit.cls.numel() <span class="op">+</span> vit.pos.numel(),</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"four blocks"</span>: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> vit.blocks.parameters()),</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"final norm and linear"</span>: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> <span class="bu">list</span>(vit.norm.parameters()) <span class="op">+</span> <span class="bu">list</span>(vit.head.parameters())),</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"total"</span>: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> vit.parameters()),</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>}, name<span class="op">=</span><span class="st">"parameters"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>tokens after the embedding: (2, 64, 64) plus one class token
+output shape: (2, 1)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<pre><code>patch embedding               65600
+class token and positions      4224
+four blocks                  133888
+final norm and linear           193
+total                        203905
+Name: parameters, dtype: int64</code></pre>
+</div>
+</div>
+<p>The network has 203,905 parameters, more than three times the 60,721 of the CNN in 4.3. Two thirds of them, 133,888, are in the four blocks, 33,472 in each. The patch embedding holds 65,600, which is 1,024 weights for each of 64 features and 64 biases. The class token and the table of position embeddings hold 4,224, which is 65 positions of 64 numbers and the class token. The final layers hold 193. Attention itself has no weights for the comparison of tokens. The weights are in the layers that make the queries, keys and values. The attention weights are computed from the data for each chip, which is why a transformer can relate any two patches without a parameter for each pair.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Try it">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Change <code>patch=16</code> to <code>patch=8</code> and run the cell again. How many tokens are there now, and what happens to the number of parameters in the position table and in the blocks? Why does the count in the blocks not change?</p>
+</div>
+</div>
+</section>
+</section>
+<section id="data-and-loaders" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-loaders"><span class="header-section-number">4.4.3</span> Data and loaders</h2>
+<p>The loaders are those of 4.3, and the reasoning is the same. The bands and the labels are scaled with the training chips only, the training chips are augmented with flips and rotations of 90 degrees, and the validation and test chips are left as they are. The split is the one from 4.2.1, by 0.25 degree block, so a test chip is never next to a training chip. The code is repeated here so that the page runs on its own.</p>
+<div id="d7e54bbe" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>is_train <span class="op">=</span> (sample.split <span class="op">==</span> <span class="st">"train"</span>).to_numpy()</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>Xn <span class="op">=</span> ((X <span class="op">-</span> X[is_train].mean(axis<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>), keepdims<span class="op">=</span><span class="va">True</span>)) <span class="op">/</span> X[is_train].std(axis<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>), keepdims<span class="op">=</span><span class="va">True</span>)).astype(<span class="st">"float32"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> standardize(target):</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> sample[target].to_numpy().astype(<span class="st">"float32"</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (y <span class="op">-</span> y[is_train].mean()) <span class="op">/</span> y[is_train].std()</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> augment(x):</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> torch.rand(<span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">0.5</span>:</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x.flip(<span class="dv">2</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.rot90(x, <span class="bu">int</span>(torch.randint(<span class="dv">0</span>, <span class="dv">4</span>, (<span class="dv">1</span>,))), dims<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ChipDataset(Dataset):</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, rows, target, augment_chips<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.x, <span class="va">self</span>.y, <span class="va">self</span>.augment_chips <span class="op">=</span> Xn[rows], standardize(target)[rows], augment_chips</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__len__</span>(<span class="va">self</span>):</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">len</span>(<span class="va">self</span>.y)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__getitem__</span>(<span class="va">self</span>, i):</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> torch.from_numpy(<span class="va">self</span>.x[i])</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (augment(x) <span class="cf">if</span> <span class="va">self</span>.augment_chips <span class="cf">else</span> x), torch.tensor(<span class="va">self</span>.y[i])</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> loaders(target, batch_size<span class="op">=</span><span class="dv">12</span>):</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> {s: np.where(sample.split <span class="op">==</span> s)[<span class="dv">0</span>] <span class="cf">for</span> s <span class="kw">in</span> [<span class="st">"train"</span>, <span class="st">"val"</span>, <span class="st">"test"</span>]}</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (DataLoader(ChipDataset(rows[<span class="st">"train"</span>], target, <span class="va">True</span>), batch_size<span class="op">=</span>batch_size, shuffle<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>            DataLoader(ChipDataset(rows[<span class="st">"val"</span>], target), batch_size<span class="op">=</span><span class="dv">64</span>),</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>            DataLoader(ChipDataset(rows[<span class="st">"test"</span>], target), batch_size<span class="op">=</span><span class="dv">64</span>))</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>xb, yb <span class="op">=</span> <span class="bu">next</span>(<span class="bu">iter</span>(loaders(<span class="st">"log_inc"</span>)[<span class="dv">0</span>]))</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"one batch:"</span>, <span class="bu">tuple</span>(xb.shape), <span class="st">"| split:"</span>, sample.split.value_counts().to_dict())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>one batch: (12, 4, 128, 128) | split: {'train': 60, 'test': 22, 'val': 18}</code></pre>
+</div>
+</div>
+<p>Three things differ from a CNN. The patch size has to divide the chip size, so a chip of 128 pixels works with patches of 16 or 8 but not with 20. The position table is fixed in length, so every chip has to be the same size, or the table has to be resized. The number of bands is a setting of the patch embedding, <code>bands=4</code> in the code above, so a transformer takes four bands as easily as three. That matters because pretrained transformers are usually built for three-band photographs, and 4.6 shows how to deal with it.</p>
+</section>
+<section id="training-and-evaluation" class="level2">
+<h2 class="anchored" data-anchor-id="training-and-evaluation"><span class="header-section-number">4.4.4</span> Training and evaluation</h2>
+<p>The training loop is the one from 4.3 with the model passed in as a function, so that the same code trains a CNN and a transformer. The optimizer is AdamW with a learning rate of 0.001, and the weights with the best validation loss are kept. The weight decay is larger than for the CNN, which is common for transformers. The CNN is the network from 4.3, with the same four blocks and a global average pooling layer.</p>
+<div id="eb752cf1" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_cnn():</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> block(c_in, c_out):</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> nn.Sequential(nn.Conv2d(c_in, c_out, <span class="dv">3</span>, padding<span class="op">=</span><span class="dv">1</span>), nn.ReLU(), nn.MaxPool2d(<span class="dv">2</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nn.Sequential(block(<span class="dv">4</span>, <span class="dv">16</span>), block(<span class="dv">16</span>, <span class="dv">32</span>), block(<span class="dv">32</span>, <span class="dv">64</span>), block(<span class="dv">64</span>, <span class="dv">64</span>),</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>                         nn.AdaptiveAvgPool2d(<span class="dv">1</span>), nn.Flatten(), nn.Dropout(<span class="fl">0.3</span>), nn.Linear(<span class="dv">64</span>, <span class="dv">1</span>))</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate(model, dl):</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    model.<span class="bu">eval</span>()</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    preds, labels <span class="op">=</span> [], []</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> xb, yb <span class="kw">in</span> dl:</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>            preds.append(model(xb).squeeze(<span class="dv">1</span>))</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>            labels.append(yb)</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.cat(preds).numpy(), torch.cat(labels).numpy()</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> r2(pred, truth):</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">-</span> ((pred <span class="op">-</span> truth) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> ((truth <span class="op">-</span> truth.mean()) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train(make_model, target, seed, epochs<span class="op">=</span><span class="dv">60</span>, lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">1e-3</span>):</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(seed)</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    train_dl, val_dl, test_dl <span class="op">=</span> loaders(target)</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> make_model()</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    optimizer <span class="op">=</span> torch.optim.AdamW(model.parameters(), lr<span class="op">=</span>lr, weight_decay<span class="op">=</span>weight_decay)</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>    history, best <span class="op">=</span> [], (np.inf, <span class="va">None</span>)</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(epochs):</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>        model.train()</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>        total <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> xb, yb <span class="kw">in</span> train_dl:</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>            optimizer.zero_grad()</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>            loss <span class="op">=</span> ((model(xb).squeeze(<span class="dv">1</span>) <span class="op">-</span> yb) <span class="op">**</span> <span class="dv">2</span>).mean()</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>            loss.backward()</span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>            optimizer.step()</span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>            total <span class="op">+=</span> loss.item() <span class="op">*</span> <span class="bu">len</span>(yb)</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>        p, t <span class="op">=</span> evaluate(model, val_dl)</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>        history.append((total <span class="op">/</span> <span class="bu">len</span>(train_dl.dataset), <span class="bu">float</span>(((p <span class="op">-</span> t) <span class="op">**</span> <span class="dv">2</span>).mean())))</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> history[<span class="op">-</span><span class="dv">1</span>][<span class="dv">1</span>] <span class="op">&lt;</span> best[<span class="dv">0</span>]:</span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> (history[<span class="op">-</span><span class="dv">1</span>][<span class="dv">1</span>], copy.deepcopy(model.state_dict()))</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>    model.load_state_dict(best[<span class="dv">1</span>])</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>    p, t <span class="op">=</span> evaluate(model, test_dl)</span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> model, pd.DataFrame(history, columns<span class="op">=</span>[<span class="st">"train"</span>, <span class="st">"val"</span>]), <span class="bu">float</span>(r2(p, t))</span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a>runs <span class="op">=</span> {}</span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, make_model, wd <span class="kw">in</span> [(<span class="st">"CNN"</span>, make_cnn, <span class="fl">1e-3</span>), (<span class="st">"ViT"</span>, ViT, <span class="fl">1e-2</span>)]:</span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> target <span class="kw">in</span> [<span class="st">"log_inc"</span>, <span class="st">"log_dens"</span>]:</span>
+<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a>            runs[name, target, seed] <span class="op">=</span> train(make_model, target, seed, weight_decay<span class="op">=</span>wd)</span>
+<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> target <span class="kw">in</span> [<span class="st">"log_inc"</span>, <span class="st">"log_dens"</span>]:</span>
+<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name <span class="kw">in</span> [<span class="st">"CNN"</span>, <span class="st">"ViT"</span>]:</span>
+<span id="cb17-51"><a href="#cb17-51" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> [runs[name, target, seed][<span class="dv">2</span>] <span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)]</span>
+<span id="cb17-52"><a href="#cb17-52" aria-hidden="true" tabindex="-1"></a>        rows.append(<span class="bu">dict</span>(label<span class="op">=</span>target, model<span class="op">=</span>name, mean_r2<span class="op">=</span>np.mean(s), min_r2<span class="op">=</span>np.<span class="bu">min</span>(s), max_r2<span class="op">=</span>np.<span class="bu">max</span>(s)))</span>
+<span id="cb17-53"><a href="#cb17-53" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).set_index([<span class="st">"label"</span>, <span class="st">"model"</span>]).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mean_r2</th>
+<th data-quarto-table-cell-role="th">min_r2</th>
+<th data-quarto-table-cell-role="th">max_r2</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">label</th>
+<th data-quarto-table-cell-role="th">model</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">log_inc</th>
+<th data-quarto-table-cell-role="th">CNN</th>
+<td>0.08</td>
+<td>0.00</td>
+<td>0.27</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ViT</th>
+<td>0.30</td>
+<td>0.22</td>
+<td>0.37</td>
+</tr>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">log_dens</th>
+<th data-quarto-table-cell-role="th">CNN</th>
+<td>0.21</td>
+<td>0.11</td>
+<td>0.30</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ViT</th>
+<td>-0.13</td>
+<td>-0.32</td>
+<td>0.04</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The CNN rows reproduce the numbers in 4.3, since the code is the same. The transformer is better on income and worse on density. On income its mean R² is 0.30 against 0.08 for the CNN, and also above the ridge regression’s 0.06 in 4.3. On density its mean is −0.13 against 0.21 for the CNN, and its best run, 0.04, is below the CNN’s worst, 0.11. The order flips between the two labels, so neither design is better on these chips overall. One guess is that income depends more on the layout of a neighborhood, such as the curve of streets and the size of lots, which attention over the whole chip can use, and that density depends more on the local texture of roofs, which convolution finds easily. The data here cannot test that guess.</p>
+<section id="learning-curves" class="level3">
+<h3 class="anchored" data-anchor-id="learning-curves"><span class="header-section-number">4.4.4.1</span> Learning curves</h3>
+<p>Plot the loss on the training and validation chips for the first run of each model, on the income label.</p>
+<div id="61d0e9b0" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.6</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, name <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="st">"CNN"</span>, <span class="st">"ViT"</span>]):</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> runs[name, <span class="st">"log_inc"</span>, <span class="dv">0</span>][<span class="dv">1</span>]</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    ax.plot(history.train, label<span class="op">=</span><span class="st">"training"</span>, color<span class="op">=</span><span class="st">"#5b4fc4"</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    ax.plot(history.val, label<span class="op">=</span><span class="st">"validation"</span>, color<span class="op">=</span><span class="st">"#d9534f"</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">, log income"</span>, xlabel<span class="op">=</span><span class="st">"Epoch"</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Mean squared error, standardized label"</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend()</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.4-vision-transformers_files/figure-html/cell-11-output-1.png" width="950" height="336" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The two networks fit the training chips very differently. The CNN’s training loss falls to about 0.57, and the transformer’s falls to about 0.03, so it has memorized the 60 chips. The validation loss does not benefit. It stays between about 0.9 and 1.5 for both networks and is no lower at the end than at the start. The extra capacity of the transformer went into remembering the training chips. This is the usual picture of a model with few built-in assumptions on little data. Dropout, weight decay and augmentation slow it down and do not stop it.</p>
+</section>
+<section id="what-to-conclude" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-conclude"><span class="header-section-number">4.4.4.2</span> What to conclude</h3>
+<p>The comparison does not rank the two designs. Each is better on one label, the runs of one design differ from each other by 0.1 to 0.3, and the test set holds 22 chips. What the experiment does show is smaller and still useful. A small transformer trained from scratch on 60 chips is not hopeless, since it matches or beats the CNN on one label. It memorizes its training data much faster, and its validation curve gives no warning of which label it will do well on. Before saying that transformers suit one kind of target and CNNs another, repeat the comparison on more chips from more blocks. The larger lesson is that the usual way to use a transformer on a small dataset is to start from a network that was already trained on millions of images, which is 4.6.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Try it">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Train the transformer with <code>patch=8</code> and with <code>depth=2</code> for the density label over five seeds. Which change helps, and is the gain larger than the spread between seeds?</p>
+</div>
+</div>
+</section>
+</section>
+<section id="explaining-a-transformer" class="level2">
+<h2 class="anchored" data-anchor-id="explaining-a-transformer"><span class="header-section-number">4.4.5</span> Explaining a transformer</h2>
+<p>Attention gives a picture for free. The weights of the class token tell how much it listens to each patch, and the weights can be drawn on the chip. In the last block, take the row of the attention matrix that belongs to the class token, drop its entry for itself, average over the four heads, and lay the 64 remaining numbers out as the 8 by 8 grid of patches.</p>
+<div id="0c6cdcfc" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> class_attention(model, x):</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Attention from the class token to each patch in the last block, averaged over heads, as an 8 x 8 grid."""</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    model.<span class="bu">eval</span>()</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        model(x)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> model.blocks[<span class="op">-</span><span class="dv">1</span>].attn.last[:, :, <span class="dv">0</span>, <span class="dv">1</span>:].mean(dim<span class="op">=</span><span class="dv">1</span>)        <span class="co"># (batch, 64)</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w.reshape(<span class="bu">len</span>(x), <span class="dv">8</span>, <span class="dv">8</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>vit_inc <span class="op">=</span> runs[<span class="st">"ViT"</span>, <span class="st">"log_inc"</span>, <span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>test_rows <span class="op">=</span> np.where((sample.split <span class="op">==</span> <span class="st">"test"</span>).to_numpy())[<span class="dv">0</span>]</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>pred, truth <span class="op">=</span> evaluate(vit_inc, loaders(<span class="st">"log_inc"</span>)[<span class="dv">2</span>])</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> np.argsort(pred)</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>picks <span class="op">=</span> [order[<span class="dv">0</span>], order[<span class="bu">len</span>(order) <span class="op">//</span> <span class="dv">2</span>], order[<span class="op">-</span><span class="dv">1</span>]]</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">6</span>))</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col, j <span class="kw">in</span> <span class="bu">enumerate</span>(picks):</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> test_rows[j]</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    rgb <span class="op">=</span> np.clip(X[i, :<span class="dv">3</span>].transpose(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>).astype(<span class="st">"float32"</span>) <span class="op">/</span> <span class="dv">3000</span>, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    att <span class="op">=</span> class_attention(vit_inc, torch.from_numpy(Xn[i:i <span class="op">+</span> <span class="dv">1</span>]))[<span class="dv">0</span>]</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>, col].imshow(rgb)</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>, col].set_title(<span class="ss">f"predicted </span><span class="sc">{</span>pred[j]<span class="sc">:.2f}</span><span class="ss">, observed </span><span class="sc">{</span>truth[j]<span class="sc">:.2f}</span><span class="ss">"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>, col].imshow(rgb)</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>, col].imshow(att, extent<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">128</span>, <span class="dv">128</span>, <span class="dv">0</span>), cmap<span class="op">=</span><span class="st">"jet"</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, interpolation<span class="op">=</span><span class="st">"bilinear"</span>)</span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>, col].axis(<span class="st">"off"</span>)<span class="op">;</span> axes[<span class="dv">1</span>, col].axis(<span class="st">"off"</span>)</span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>, <span class="dv">0</span>].set_ylabel(<span class="st">"Chip"</span>)<span class="op">;</span> axes[<span class="dv">1</span>, <span class="dv">0</span>].set_ylabel(<span class="st">"Attention"</span>)</span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="4.4-vision-transformers_files/figure-html/cell-12-output-1.png" width="846" height="569" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The color scale is set for each chip, so the colors show which patches get more or less attention within that chip, and not how large the weights are. The maps are smooth because the 8 by 8 grid is stretched to the size of the chip. For the third chip, a subdivision on bare desert, the highest weights are on the subdivision and the road beside it, and the lowest are on the open ground at the right, which is a sensible place for a model of income to look. The other two chips have more scattered maps that are harder to tie to features such as parks or large roofs. For the two chips with the most extreme observed values, −1.97 and 1.53, the predictions of −0.72 and 0.29 are much closer to zero. This is the compression toward the middle that the CNN showed in 4.3.</p>
+<section id="checks-on-the-attention-map" class="level3">
+<h3 class="anchored" data-anchor-id="checks-on-the-attention-map"><span class="header-section-number">4.4.5.1</span> Checks on the attention map</h3>
+<p>Attention weights are not a measure of how much a patch affected the prediction. A patch can get a high weight and carry a value that changes little, and a patch with a low weight can still matter through the other layers <span class="citation" data-cites="jain2019">(<a href="../references.html#ref-jain2019" role="doc-biblioref">Jain and Wallace 2019</a>)</span>. The map from one layer is also only part of what happens, since the earlier layers have already mixed the tokens. Two simple checks show how much a map can be trusted. The first is whether the maps depend on the chip. If the transformer attended to the same patches on every chip, the map would reflect the learned position embedding and not the image. The second is whether the trained maps differ from those of a network with random weights.</p>
+<div id="c684a826" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>x_test <span class="op">=</span> torch.from_numpy(Xn[test_rows])</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>maps <span class="op">=</span> class_attention(vit_inc, x_test).reshape(<span class="bu">len</span>(test_rows), <span class="op">-</span><span class="dv">1</span>).numpy()</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> np.corrcoef(maps)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"mean correlation between the maps of different test chips:"</span>, <span class="bu">round</span>(corr[np.triu_indices(<span class="bu">len</span>(maps), <span class="dv">1</span>)].mean(), <span class="dv">2</span>))</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">123</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>random_vit <span class="op">=</span> ViT()</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>random_maps <span class="op">=</span> class_attention(random_vit, x_test).reshape(<span class="bu">len</span>(test_rows), <span class="op">-</span><span class="dv">1</span>).numpy()</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>same <span class="op">=</span> [np.corrcoef(a, b)[<span class="dv">0</span>, <span class="dv">1</span>] <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(maps, random_maps)]</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"mean correlation between trained and random-weight maps, same chip:"</span>, <span class="bu">round</span>(<span class="bu">float</span>(np.mean(same)), <span class="dv">2</span>))</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"share of attention in the most-attended patch, trained vs random:"</span>, <span class="bu">round</span>(<span class="bu">float</span>(maps.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>).mean()), <span class="dv">3</span>), <span class="st">"vs"</span>, <span class="bu">round</span>(<span class="bu">float</span>(random_maps.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>).mean()), <span class="dv">3</span>), <span class="st">"| uniform would be"</span>, <span class="bu">round</span>(<span class="dv">1</span> <span class="op">/</span> <span class="dv">64</span>, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>mean correlation between the maps of different test chips: -0.01
+mean correlation between trained and random-weight maps, same chip: 0.09
+share of attention in the most-attended patch, trained vs random: 0.018 vs 0.02 | uniform would be 0.016</code></pre>
+</div>
+</div>
+<p>The correlation between the maps of different chips is −0.01, so the maps depend on the chip and are not a copy of the position embedding. The correlation between the trained and the random network on the same chip is 0.09, so the trained maps differ from those of random weights. The third line is the caution. The most-attended patch gets on average 0.018 of the attention, against 0.016 if the 64 patches were treated equally, and 0.020 for the network with random weights. The class token spreads its attention almost evenly, and the colors in the figure stretch small differences. Attention in the last layer of this small network is a weak guide to what drove the prediction, and a trained network that looks no more peaked than a random one should make you careful about reading the picture.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Try it">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Plot the four heads of the last block for one chip, from <code>model.blocks[-1].attn.last[0, h, 0, 1:]</code> with <code>h</code> from 0 to 3. Do the heads look at the same patches? What would it mean if they did?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Frontier">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Frontier
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The plain vision transformer has two weaknesses for imagery. Its cost grows with the square of the number of patches, and it produces one map at one scale. The Swin transformer limits attention to local windows that shift from layer to layer, and it builds features at several scales, as a CNN does <span class="citation" data-cites="liu2021">(<a href="../references.html#ref-liu2021" role="doc-biblioref">Liu et al. 2021</a>)</span>. SegFormer uses a similar multi-scale design to label every pixel <span class="citation" data-cites="xie2021">(<a href="../references.html#ref-xie2021" role="doc-biblioref">Xie et al. 2021</a>)</span>. Both are common backbones for segmentation. Much of the progress in Earth observation now comes from large transformers that were pretrained on millions of satellite images, and 4.6 shows how to use them.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="What could go wrong">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>What could go wrong
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A transformer trained from scratch on a small dataset is easy to misjudge. Its score can be higher or lower than a CNN’s by chance, as the table shows, and a comparison on 22 test chips does not say which design is better. Its attention maps look like explanations and are not. The fixed patch grid cuts objects in arbitrary places and ties the network to one chip size. Finally, the cost of attention grows quickly with image size, so a model that works on chips of 128 pixels can be impractical on scenes.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary"><span class="header-section-number">4.4.6</span> Summary</h2>
+<ul>
+<li>A vision transformer cuts an image into patches, turns each patch into a token with one linear layer, adds position information, and passes the tokens through blocks of attention and MLPs.</li>
+<li>Self-attention compares every token with every other token, so its cost grows with the square of the number of tokens. Patch size sets the number of tokens.</li>
+<li>Attention alone cannot tell where a token is, so a position embedding is added. The table of position embeddings ties the network to one input size.</li>
+<li>A transformer builds in fewer assumptions than a CNN and usually needs more data. It is most useful when it has been pretrained on a large collection of images.</li>
+<li>On 60 training chips neither design wins reliably. Report the spread over several runs.</li>
+<li>Attention maps show where the class token looked and not why the network made its prediction. Check them against a random network and across chips.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-dosovitskiy2021" class="csl-entry" role="listitem">
+Dosovitskiy, Alexey, Lucas Beyer, Alexander Kolesnikov, et al. 2021. <span>“An Image Is Worth 16x16 Words: Transformers for Image Recognition at Scale.”</span> <em>International Conference on Learning Representations</em>.
+</div>
+<div id="ref-he2016" class="csl-entry" role="listitem">
+He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016. <span>“Deep Residual Learning for Image Recognition.”</span> <em>2016 IEEE Conference on Computer Vision and Pattern Recognition</em>, 770–78.
+</div>
+<div id="ref-jain2019" class="csl-entry" role="listitem">
+Jain, Sarthak, and Byron C. Wallace. 2019. <span>“Attention Is Not Explanation.”</span> <em>Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics</em>, 3543–56.
+</div>
+<div id="ref-liu2021" class="csl-entry" role="listitem">
+Liu, Ze, Yutong Lin, Yue Cao, et al. 2021. <span>“Swin Transformer: Hierarchical Vision Transformer Using Shifted Windows.”</span> <em>IEEE International Conference on Computer Vision</em>, 10012–22.
+</div>
+<div id="ref-vaswani2017" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. 2017. <span>“Attention Is All You Need.”</span> <em>Advances in Neural Information Processing Systems</em> 30.
+</div>
+<div id="ref-xie2021" class="csl-entry" role="listitem">
+Xie, Enze, Wenhai Wang, Zhiding Yu, Anima Anandkumar, Jose M. Alvarez, and Ping Luo. 2021. <span>“<span>SegFormer</span>: Simple and Efficient Design for Semantic Segmentation with Transformers.”</span> <em>Advances in Neural Information Processing Systems</em> 34.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<style>
+  iframe.explorer-frame { display: block; width: 100%; height: 720px; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 8px; margin: 1.5rem 0 0.25rem; }
+  p.explorer-note { font-size: 0.85rem; margin: 0 0 1.5rem; text-align: right; }
+</style>
+<script>
+/* Sizes embedded explorers to their content and keeps their theme in step with the book's light/dark toggle. */
+(function () {
+  function frames() { return document.querySelectorAll('iframe.explorer-frame'); }
+  function isDark() { return document.body.classList.contains('quarto-dark'); }
+  function pushTheme(win) { try { win.postMessage({ type: 'explorer-theme', dark: isDark() }, '*'); } catch (e) {} }
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.type) return;
+    frames().forEach(function (f) {
+      if (f.contentWindow !== e.source) return;
+      if (e.data.type === 'explorer-height') f.style.height = e.data.height + 'px';
+      if (e.data.type === 'explorer-ready') pushTheme(f.contentWindow);
+    });
+  });
+  new MutationObserver(function () { frames().forEach(function (f) { pushTheme(f.contentWindow); }); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+/* Sidebar and title extras: nests pages like 4.2.1 under 4.2 with a chevron, and adds a "Part" label above chapter titles. */
+(function () {
+  function init() {
+    var side = document.getElementById('quarto-sidebar');
+    if (!side) return;
+    function num(li) {
+      var t = li.querySelector('.chapter-title');
+      var m = t && t.textContent.trim().match(/^(\d+(?:\.\d+)+)\s/);
+      return m ? m[1] : null;
+    }
+    side.querySelectorAll('li.sidebar-item .chapter-title').forEach(function (t) {
+      var m = t.textContent.match(/^(\d+(?:\.\d+)+)\s+Lab:\s*(.*)$/);
+      if (m) {
+        t.textContent = '';
+        t.appendChild(document.createTextNode(m[1] + ' '));
+        var tag = document.createElement('span');
+        tag.className = 'lab-tag'; tag.textContent = 'Lab';
+        t.appendChild(tag);
+        t.appendChild(document.createTextNode(' ' + m[2]));
+        t.closest('li.sidebar-item').classList.add('is-lab');
+      }
+    });
+    var items = Array.prototype.slice.call(side.querySelectorAll('li.sidebar-item:not(.sidebar-item-section)'));
+    items.forEach(function (parent) {
+      var n = num(parent);
+      if (!n || n.split('.').length !== 2) return;
+      var kids = [], s = parent.nextElementSibling;
+      while (s && num(s) && num(s).indexOf(n + '.') === 0) { kids.push(s); s = s.nextElementSibling; }
+      if (!kids.length) return;
+      var list = document.createElement('ul');
+      list.className = 'sidebar-nest list-unstyled';
+      kids.forEach(function (k) { k.classList.add('sidebar-sub'); list.appendChild(k); });
+      parent.appendChild(list);
+      parent.classList.add('has-nest');
+      var open = parent.querySelector('a.active') || list.querySelector('a.active');
+      if (open) parent.classList.add('nest-open');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'nest-toggle';
+      btn.setAttribute('aria-label', 'Show or hide the pages under ' + n);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<i class="bi bi-chevron-right" aria-hidden="true"></i>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var o = parent.classList.toggle('nest-open');
+        btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      parent.querySelector('.sidebar-item-container').appendChild(btn);
+    });
+
+    var active = side.querySelector('a.sidebar-link.active');
+    var header = document.getElementById('title-block-header');
+    if (active && header && !header.querySelector('.eyebrow')) {
+      var section = active.closest('li.sidebar-item-section');
+      var label = section && section.querySelector('.menu-text');
+      var m = label && label.textContent.trim().match(/^(\d+)\s+(.*)$/);
+      if (m) {
+        var e = document.createElement('div');
+        e.className = 'eyebrow';
+        e.textContent = 'Part ' + m[1] + ' · ' + m[2];
+        header.insertBefore(e, header.firstChild);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/4.3.2-lab-cnn-classification-regression.html" class="pagination-link" aria-label="4.3.2 Lab: Estimating income and density from satellite chips">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.3.2 Lab: Estimating income and density from satellite chips</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/5.1-graph-basics.html" class="pagination-link" aria-label="5.1 Graph neural network basics">
+        <span class="nav-page-text"><span class="chapter-title">5.1 Graph neural network basics</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
