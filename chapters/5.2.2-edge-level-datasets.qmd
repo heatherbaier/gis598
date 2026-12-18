@@ -1,0 +1,20 @@
+---
+title: "5.2.2 Edge-level datasets"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 5.2.2. Lab: 5.2.2-lab-geolife-flow-edges.qmd
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Directed, weighted edges from consecutive points
+- Edge features
+- Negative edges
+- Leakage in link splits and spatial splitting
+
+## Summary
+
+*To be written.*

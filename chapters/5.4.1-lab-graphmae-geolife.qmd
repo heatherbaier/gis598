@@ -1,0 +1,19 @@
+---
+title: "5.4.1 Lab: GraphMAE on GeoLife"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 5.4.1. Lecture: 5.4.1-self-supervised-pretraining.qmd
+-->
+
+*To be written.* Goes with the lecture page [5.4.1](5.4.1-self-supervised-pretraining.qmd).
+
+## Steps
+
+- Pretrain GraphMAE on all GeoLife cells
+- Fit a classifier on a few labels
+- Compare with supervised GCN and raw features
+
+## Summary
+
+*To be written.*

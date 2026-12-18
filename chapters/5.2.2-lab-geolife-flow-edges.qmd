@@ -1,0 +1,19 @@
+---
+title: "5.2.2 Lab: GeoLife transition edges and link splits"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 5.2.2. Lecture: 5.2.2-edge-level-datasets.qmd
+-->
+
+*To be written.* Goes with the lecture page [5.2.2](5.2.2-edge-level-datasets.qmd).
+
+## Steps
+
+- Build cell-to-cell transition edges
+- Create train, validation, and test edge splits
+- Check for leakage
+
+## Summary
+
+*To be written.*
