@@ -84,7 +84,7 @@ Training repeats one cycle.
 3. **Backpropagation** computes the gradient of the loss with respect to every weight.
 4. The **optimizer** changes each weight a small step against its gradient.
 
-One pass through all of the training images is an **epoch**, and training runs for many epochs. The cycle is the same as for the neural network in 3.4, and the library computes the gradients.
+One pass through all of the training images is an **epoch**, and training runs for many epochs. The cycle is the same as for the neural network in 3.3.2, and the library computes the gradients.
 
 ### Optimizers and the learning rate
 
@@ -138,7 +138,7 @@ A score has meaning only against alternatives. Compare the network with the trai
 
 ### Splits and uncertainty
 
-Nearby images are alike, so a random split of images puts near-copies of a test image in the training set and gives scores that are too high. The split should keep places together, by block, by region, or by city, as in 3.5. A small test set gives a noisy score. Training the same network with several random seeds and reporting the range shows how much of a difference between two methods could be chance.
+Nearby images are alike, so a random split of images puts near-copies of a test image in the training set and gives scores that are too high. The split should keep places together, by block, by region, or by city, as in 3.4.1. A small test set gives a noisy score. Training the same network with several random seeds and reporting the range shows how much of a difference between two methods could be chance.
 
 ## Explaining predictions
 

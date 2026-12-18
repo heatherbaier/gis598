@@ -1,0 +1,19 @@
+---
+title: "3.2 Creating tabular datasets"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Turning geographic data into the table that a model needs: one row for each place, one column for each feature.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Lecture | Lab |
+|---|---|---|
+| 3.2.1 Features from vector data | [Lecture](3.2.1-features-from-vector-data.qmd) | [Lab](3.2.1-lab-california-housing-features.qmd) |
+| 3.2.2 Features from imagery | [Lecture](3.2.2-features-from-imagery.qmd) | [Lab](3.2.2-lab-arizona-imagery-features.qmd) |
+| 3.2.3 Spatial context features | [Lecture](3.2.3-spatial-context-features.qmd) | [Lab](3.2.3-lab-la-trees-context-features.qmd) |

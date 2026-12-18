@@ -1,0 +1,19 @@
+---
+title: "3.5 Unit project: Choose your own model"
+---
+
+<!--
+  OUTLINE ONLY. Unit project for Part 3. Students read the 3.3 lecture pages as part of the assignment.
+-->
+
+*To be written.* Pick a dataset, a task, and at least two scikit-learn models, then evaluate them honestly.
+
+## Outline
+
+- Dataset: California housing, Arizona block groups, or LA trees, or another dataset with approval
+- Task: classification or regression, stated as a research question
+- Models: choose at least two from linear and logistic regression, k-nearest neighbors, support vector machines, gradient boosting and histogram gradient boosting, decision tree, random forest, and MLP
+- Build the feature table with the methods from 3.2
+- Evaluate with spatial cross-validation (3.4) against a baseline
+- Explain the result: feature importance, residual map, and where the model fails
+- Deliverables (short report and notebook), timeline, and rubric

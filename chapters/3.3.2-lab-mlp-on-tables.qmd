@@ -1,0 +1,19 @@
+---
+title: "3.3.2 Lab: An MLP on the same table"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 3.3.2. Lecture: 3.3.2-neural-networks.qmd
+-->
+
+*To be written.* Goes with the lecture page [3.3.2](3.3.2-neural-networks.qmd).
+
+## Steps
+
+- Fit an MLP with scikit-learn
+- Compare with the forest
+- Examine scaling and overfitting
+
+## Summary
+
+*To be written.*

@@ -1,0 +1,22 @@
+---
+title: "3.2.3 Spatial context features"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 3.2.3. Lab: 3.2.3-lab-la-trees-context-features.qmd
+  Earlier placeholder drafts with explorers are in _drafts/ (3.2-decision-trees, 3.3-random-forests, 3.4-neural-networks).
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Neighbor aggregates and spatial lags
+- Coordinates and buffers
+- Leakage from neighbors and from coordinates
+- Link to spatial autocorrelation and 3.4
+- Dataset: LA trees
+
+## Summary
+
+*To be written.*

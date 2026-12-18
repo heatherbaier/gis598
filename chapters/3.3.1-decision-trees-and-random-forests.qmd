@@ -1,0 +1,21 @@
+---
+title: "3.3.1 Decision trees and random forests"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 3.3.1. Lab: 3.3.1-lab-trees-and-forests.qmd
+  Earlier placeholder drafts with explorers are in _drafts/ (3.2-decision-trees, 3.3-random-forests, 3.4-neural-networks).
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- How a tree chooses splits (Gini impurity, existing explorer)
+- Reading a tree as rules
+- Why a forest beats a single tree (bagging, feature subsets)
+- Feature importance and its limits
+
+## Summary
+
+*To be written.*
