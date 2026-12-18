@@ -1,0 +1,23 @@
+---
+title: "4.5 Unit project: Predicting block-group characteristics from imagery"
+---
+
+<!--
+  OUTLINE ONLY. Unit project for Part 4. Replaces the guided lab for 4.3.2. Students read the 4.3.2 lecture page as part of the assignment.
+  Starter code to adapt: _drafts/4.3.2-lab-cnn-classification-regression.qmd (not rendered).
+  Cached chips for two or three metros will be added later.
+-->
+
+*To be written.* This project applies the workflow from 4.2.1 and 4.3.2 to a metro area of your choice.
+
+## Outline
+
+- Research question: how much of the weak result in the Arizona example came from the small sample, and how much from the model or the question
+- Reading: 4.3.2 lecture page; 4.4 for the foundation-model comparison
+- Step 1: choose a metro area and build chips and labels with the 4.2.1 pipeline (cached chips supplied later)
+- Step 2: baselines (training mean, ridge regression)
+- Step 3: train a CNN with a spatial split
+- Step 4: frozen foundation-model embeddings with ridge regression
+- Step 5: evaluate with uncertainty and compare against the baselines
+- Step 6: explain two predictions and discuss where estimates disagree with ACS margins of error
+- Deliverables, timeline (about two weeks), and rubric

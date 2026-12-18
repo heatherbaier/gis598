@@ -11,7 +11,7 @@ jupyter: python3
   so that the two models can be compared. Runs when the book is built (about four minutes on a CPU).
 -->
 
-This lab goes with the lecture page [4.4.1](4.4.1-attention-and-vision-transformers.qmd). You will build a small vision transformer from its parts, train it on the Arizona chips from [4.2.1](4.2.1-classification-and-regression-datasets.qmd) with the same loaders and split as the CNN in [4.3.2](4.3.2-lab-cnn-classification-regression.qmd), compare the two, and look at what the attention maps show.
+This lab goes with the lecture page [4.4.1](4.4.1-attention-and-vision-transformers.qmd). You will build a small vision transformer from its parts, train it on the Arizona chips from [4.2.1](4.2.1-classification-and-regression-datasets.qmd) with the same split and training loop as a small CNN baseline, compare the two, and look at what the attention maps show.
 
 ::: {.callout-note title="Learning objectives"}
 By the end of this lab you should be able to

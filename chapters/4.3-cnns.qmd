@@ -4,7 +4,7 @@ title: "4.3 Convolutional neural networks"
 
 A **convolutional neural network** (CNN) is a neural network built for data that is arranged on a grid, such as the pixels of an image. It looks at small neighborhoods of pixels and reuses the same weights at every location, so a pattern that it has learned in one corner of an image is found in every other corner too. CNNs are the standard model for the three main tasks in this part, predicting one value for an image, a class for every pixel, and the location of every object.
 
-This chapter has four sections. Each has a lecture page and a lab page.
+This chapter has four sections. Each has a lecture page. Sections 4.3.1, 4.3.3, and 4.3.4 also have a lab page. Section 4.3.2 has the unit project in place of a lab.
 
 ## Format
 
@@ -15,7 +15,7 @@ Each section has two pages. The **lecture page** is read before class. It explai
 | Section | Lecture | Lab | Dataset |
 |---|---|---|---|
 | 4.3.1 Architectures and pretraining | [Origins, components, common architectures, transfer learning](4.3.1-cnn-architectures-and-pretraining.qmd) | [Convolutions, shapes, and pretrained networks](4.3.1-lab-cnn-architectures.qmd) | Arizona chips (4.2.1) |
-| 4.3.2 Classification and regression | [Outputs, losses, training, evaluation, explanation](4.3.2-cnn-classification-and-regression.qmd) | [Estimating income and density from satellite chips](4.3.2-lab-cnn-classification-regression.qmd) | Arizona chips (4.2.1) |
+| 4.3.2 Classification and regression | [Outputs, losses, training, evaluation, explanation](4.3.2-cnn-classification-and-regression.qmd) | [Unit project](4.5-unit-project-block-group-prediction.qmd) | Arizona chips (4.2.1) and a new metro |
 | 4.3.3 Segmentation | Segmentation architectures, losses, and metrics | A U-Net for tree canopy | Los Angeles tiles (4.2.2) |
 | 4.3.4 Detection | Detection architectures, anchors, and metrics | A detector for individual trees | Los Angeles windows (4.2.3) |
 

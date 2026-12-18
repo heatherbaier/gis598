@@ -16,4 +16,4 @@ Building the two datasets used in Part 5: GeoLife mobility graphs and a Houston 
 |---|---|---|
 | 5.2.1 Node-level datasets | [Lecture](5.2.1-node-level-datasets.qmd) | [Lab](5.2.1-lab-geolife-node-dataset.qmd) |
 | 5.2.2 Edge-level datasets | [Lecture](5.2.2-edge-level-datasets.qmd) | [Lab](5.2.2-lab-geolife-flow-edges.qmd) |
-| 5.2.3 Grid datasets from hazard data | [Lecture](5.2.3-grid-datasets.qmd) | [Lab](5.2.3-lab-houston-flood-grid.qmd) |
+| 5.2.3 Grid datasets from hazard data | [Lecture](5.2.3-grid-datasets.qmd) | [Unit project](5.5-unit-project-flood-risk-profiles.qmd) |
