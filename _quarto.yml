@@ -50,10 +50,10 @@ book:
         - chapters/4.3.1-cnn-architectures-and-pretraining.qmd
         - chapters/4.3.1-lab-cnn-architectures.qmd
         - chapters/4.3.2-cnn-classification-and-regression.qmd
-        - chapters/4.3.2-lab-cnn-classification-regression.qmd
         - chapters/4.4-transformers-and-foundation-models.qmd
         - chapters/4.4.1-attention-and-vision-transformers.qmd
         - chapters/4.4.1-lab-vision-transformers.qmd
+        - chapters/4.5-unit-project-block-group-prediction.qmd
     - part: "5 Graph neural networks"
       chapters:
         - chapters/5.1-graph-basics.qmd
@@ -67,7 +67,6 @@ book:
         - chapters/5.2.2-edge-level-datasets.qmd
         - chapters/5.2.2-lab-geolife-flow-edges.qmd
         - chapters/5.2.3-grid-datasets.qmd
-        - chapters/5.2.3-lab-houston-flood-grid.qmd
         - chapters/5.3-graph-neural-networks.qmd
         - chapters/5.3.1-architectures.qmd
         - chapters/5.3.1-lab-gcn-and-pyg.qmd
@@ -79,11 +78,11 @@ book:
         - chapters/5.4.1-self-supervised-pretraining.qmd
         - chapters/5.4.1-lab-graphmae-geolife.qmd
         - chapters/5.4.2-unsupervised-risk-profiling.qmd
-        - chapters/5.4.2-lab-floodrisknet-houston.qmd
         - chapters/5.4.3-spatio-temporal-graphs.qmd
         - chapters/5.4.3-lab-spatio-temporal-geolife.qmd
         - chapters/5.4.4-graph-foundation-models.qmd
         - chapters/5.4.4-lab-embeddings-as-node-features.qmd
+        - chapters/5.5-unit-project-flood-risk-profiles.qmd
     # Unsupervised learning is covered in an earlier course. The stub is kept for later.
     # - part: "6 Unsupervised learning"
     #   chapters:

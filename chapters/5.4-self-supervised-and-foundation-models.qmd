@@ -15,6 +15,6 @@ Learning from graphs without labels, a flood-risk replication, spatio-temporal m
 | Section | Lecture | Lab |
 |---|---|---|
 | 5.4.1 Self-supervised pretraining on graphs | [Lecture](5.4.1-self-supervised-pretraining.qmd) | [Lab](5.4.1-lab-graphmae-geolife.qmd) |
-| 5.4.2 Unsupervised risk profiling | [Lecture](5.4.2-unsupervised-risk-profiling.qmd) | [Lab](5.4.2-lab-floodrisknet-houston.qmd) |
+| 5.4.2 Unsupervised risk profiling | [Lecture](5.4.2-unsupervised-risk-profiling.qmd) | [Unit project](5.5-unit-project-flood-risk-profiles.qmd) |
 | 5.4.3 Spatio-temporal graphs and learned simulators | [Lecture](5.4.3-spatio-temporal-graphs.qmd) | [Lab](5.4.3-lab-spatio-temporal-geolife.qmd) |
 | 5.4.4 Graph foundation models and embeddings | [Lecture](5.4.4-graph-foundation-models.qmd) | [Lab](5.4.4-lab-embeddings-as-node-features.qmd) |

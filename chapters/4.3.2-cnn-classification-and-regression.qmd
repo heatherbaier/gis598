@@ -7,7 +7,7 @@ jupyter: python3
   LECTURE PAGE. Students read this before class. The lab is 4.3.2 Lab. Light code only.
 -->
 
-The simplest use of a CNN gives one prediction for a whole image. This page covers what the network outputs for that task, how it is trained, how to read a learning curve, how to evaluate it, and how to explain a prediction. The same steps apply to the segmentation and detection networks in the next pages, with different outputs and metrics. The lab that goes with this page is [4.3.2 Lab](4.3.2-lab-cnn-classification-regression.qmd).
+The simplest use of a CNN gives one prediction for a whole image. This page covers what the network outputs for that task, how it is trained, how to read a learning curve, how to evaluate it, and how to explain a prediction. The same steps apply to the segmentation and detection networks in the next pages, with different outputs and metrics. This page is read as part of the [unit project](4.5-unit-project-block-group-prediction.qmd), which applies it to block groups in a metro area of your choice.
 
 ::: {.callout-note title="Learning objectives"}
 By the end of this page you should be able to
