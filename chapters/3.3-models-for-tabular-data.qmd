@@ -1,0 +1,18 @@
+---
+title: "3.3 Models for tabular data"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Tree-based models and neural networks on the tables built in 3.2.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Lecture | Lab |
+|---|---|---|
+| 3.3.1 Decision trees and random forests | [Lecture](3.3.1-decision-trees-and-random-forests.qmd) | [Lab](3.3.1-lab-trees-and-forests.qmd) |
+| 3.3.2 Neural networks for tabular data | [Lecture](3.3.2-neural-networks.qmd) | [Lab](3.3.2-lab-mlp-on-tables.qmd) |

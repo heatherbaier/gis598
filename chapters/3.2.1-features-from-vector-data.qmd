@@ -1,0 +1,22 @@
+---
+title: "3.2.1 Features from vector data"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page for section 3.2.1. Lab: 3.2.1-lab-california-housing-features.qmd
+  Earlier placeholder drafts with explorers are in _drafts/ (3.2-decision-trees, 3.3-random-forests, 3.4-neural-networks).
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Spatial joins and aggregation
+- Distance to features (coast, roads, cities)
+- Polygon summaries
+- Records of the choices that made the table
+- Dataset: California housing
+
+## Summary
+
+*To be written.*

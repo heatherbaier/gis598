@@ -1,0 +1,19 @@
+---
+title: "3.2.3 Lab: Neighbor tree density and heat in Los Angeles"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 3.2.3. Lecture: 3.2.3-spatial-context-features.qmd
+-->
+
+*To be written.* Goes with the lecture page [3.2.3](3.2.3-spatial-context-features.qmd).
+
+## Steps
+
+- Build neighbor features for grid cells
+- Fit models with and without them
+- Check for leakage
+
+## Summary
+
+*To be written.*

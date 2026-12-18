@@ -1,0 +1,17 @@
+---
+title: "3.4 Evaluating spatial models"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Why random train and test splits overstate performance on spatial data, and how to evaluate honestly.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Lecture | Lab |
+|---|---|---|
+| 3.4.1 Spatial cross-validation | [Lecture](3.4.1-spatial-cross-validation.qmd) | [Lab](3.4.1-lab-spatial-cross-validation.qmd) |

@@ -1,0 +1,19 @@
+---
+title: "3.2.2 Lab: Imagery summaries for Arizona block groups"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 3.2.2. Lecture: 3.2.2-features-from-imagery.qmd
+-->
+
+*To be written.* Goes with the lecture page [3.2.2](3.2.2-features-from-imagery.qmd).
+
+## Steps
+
+- Compute summary statistics for each block group
+- Fit a first model for income
+- Keep the results as the baseline for 4.5
+
+## Summary
+
+*To be written.*

@@ -1,0 +1,19 @@
+---
+title: "3.2.1 Lab: California housing features"
+---
+
+<!--
+  OUTLINE ONLY. Lab page for section 3.2.1. Lecture: 3.2.1-features-from-vector-data.qmd
+-->
+
+*To be written.* Goes with the lecture page [3.2.1](3.2.1-features-from-vector-data.qmd).
+
+## Steps
+
+- Join housing records to county and other layers
+- Compute distance features
+- Assemble and inspect the feature table
+
+## Summary
+
+*To be written.*

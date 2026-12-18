@@ -215,7 +215,7 @@ $$
 \text{ReLU}(x) = \max(0, x)
 $$
 
-A filter followed by ReLU is a detector with a threshold. It reports how strongly its pattern is present, and it reports nothing where the pattern is absent. The Dark-surface detector in the explorer is an example. Section 3.4 covers activation functions in more detail.
+A filter followed by ReLU is a detector with a threshold. It reports how strongly its pattern is present, and it reports nothing where the pattern is absent. The Dark-surface detector in the explorer is an example. Section 3.3.2 covers activation functions in more detail.
 
 ### Pooling layers
 
@@ -234,7 +234,7 @@ Each output value is the maximum of one 2 by 2 block, so the 6 in the top left c
 
 ### Linear layers
 
-After the convolutional and pooling layers, the feature maps hold information about patterns and where they occur. To make a prediction, the network flattens them into one long list and passes the list to a **linear layer**, also called a **fully connected layer**. A linear layer is the one from 3.4. Each of its outputs is a weighted sum of all of its inputs, with its own weight for each input.
+After the convolutional and pooling layers, the feature maps hold information about patterns and where they occur. To make a prediction, the network flattens them into one long list and passes the list to a **linear layer**, also called a **fully connected layer**. A linear layer is the one from 3.3.2. Each of its outputs is a weighted sum of all of its inputs, with its own weight for each input.
 
 In the example network, two rounds of pooling leave 32 feature maps of 16 by 16. Flattened, that is 32 × 16 × 16 = 8,192 values. A linear layer from 8,192 values to 10 outputs has 8,192 × 10 + 10 = 81,930 parameters, which is many more than all the convolutional layers together. This is part of the reason that CNNs use convolutions for most of their layers.
 
@@ -242,7 +242,7 @@ In the example network, two rounds of pooling leave 32 feature maps of 16 by 16.
 
 The last layer gives one number for each thing the network predicts, and what happens next depends on the task.
 
-- **Classification.** The layer gives one score for each class. The softmax function from 3.4 turns the scores into probabilities that add up to one. The network predicts the class with the highest probability.
+- **Classification.** The layer gives one score for each class. The softmax function from 3.3.2 turns the scores into probabilities that add up to one. The network predicts the class with the highest probability.
 - **Regression.** The layer gives a single number, such as a poverty rate, and there is no softmax.
 - **Segmentation.** The prediction is a class for every pixel, so the network keeps the height and width of its feature maps and ends with a convolution instead of a linear layer. The next sections of this chapter cover it, and 4.3.3 explains the architectures. In detection, the network predicts a list of boxes with a class for each, which 4.3.4 covers.
 
