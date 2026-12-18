@@ -53,19 +53,33 @@ book:
         - chapters/3.5-unit-project-choose-your-own-model.qmd
     - part: "4 Computer vision"
       chapters:
-        - chapters/4.1-computer-vision-basics.qmd
-        - chapters/4.2-creating-imagery-datasets.qmd
-        - chapters/4.2.1-classification-and-regression-datasets.qmd
-        - chapters/4.2.2-segmentation-datasets.qmd
-        - chapters/4.2.3-detection-datasets.qmd
-        - chapters/4.3-cnns.qmd
-        - chapters/4.3.1-cnn-architectures-and-pretraining.qmd
-        - chapters/4.3.1-lab-cnn-architectures.qmd
-        - chapters/4.3.2-cnn-classification-and-regression.qmd
-        - chapters/4.4-transformers-and-foundation-models.qmd
-        - chapters/4.4.1-attention-and-vision-transformers.qmd
-        - chapters/4.4.1-lab-vision-transformers.qmd
-        - chapters/4.5-unit-project-block-group-prediction.qmd
+        - chapters/4.1-computer-vision-for-geographic-data.qmd
+        - chapters/4.2-convolutional-neural-networks.qmd
+        - chapters/4.2.1-cnn-architectures-and-pretraining.qmd
+        - chapters/4.2.2-lab-learning-pytorch-eurosat.qmd
+        - chapters/4.3-image-classification-and-regression.qmd
+        - chapters/4.3.1-classification-and-regression-datasets.qmd
+        - chapters/4.3.2-lab-building-the-la-heat-chip-dataset.qmd
+        - chapters/4.3.3-cnns-for-classification-and-regression.qmd
+        - chapters/4.3.4-lab-predicting-heat-from-pixels.qmd
+        - chapters/4.4-object-detection.qmd
+        - chapters/4.4.1-detection-datasets.qmd
+        - chapters/4.4.2-lab-building-the-la-tree-box-dataset.qmd
+        - chapters/4.4.3-detection-models.qmd
+        - chapters/4.4.4-lab-counting-trees-with-a-detector.qmd
+        - chapters/4.5-semantic-segmentation.qmd
+        - chapters/4.5.1-segmentation-datasets.qmd
+        - chapters/4.5.2-lab-building-the-la-canopy-masks.qmd
+        - chapters/4.5.3-segmentation-models.qmd
+        - chapters/4.5.4-lab-training-a-unet-for-tree-canopy.qmd
+        - chapters/4.6-transformers-and-foundation-models.qmd
+        - chapters/4.6.1-attention-and-vision-transformers.qmd
+        - chapters/4.6.2-lab-vision-transformers.qmd
+        - chapters/4.6.3-foundation-models-and-embeddings.qmd
+        - chapters/4.6.4-lab-explaining-heat-with-embeddings.qmd
+        - chapters/4.6.5-fine-tuning-a-foundation-model.qmd
+        - chapters/4.6.6-lab-fine-tuning-prithvi-sen1floods11.qmd
+        - chapters/4.6.7-reading-multimodal-and-location-models.qmd
     - part: "5 Graph neural networks"
       chapters:
         - chapters/5.1-graph-basics.qmd

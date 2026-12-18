@@ -1,0 +1,20 @@
+---
+title: "4.6 Transformers and foundation models"
+---
+
+<!--
+  OUTLINE ONLY. The overview table is to be written once the section pages exist. 4.6.1 and 4.6.2 are the former 4.4.1 pair.
+-->
+
+Transformers are the second family of models in computer vision, and the large pretrained models built from them are the foundation models used in most current work. This chapter covers the architecture, foundation models and embeddings, and fine-tuning.
+
+*To be written. Overview paragraph and table of the sections.*
+
+## Sections
+
+| Section | Lecture | Lab |
+|---|---|---|
+| 4.6.1 Attention and vision transformers | [Lecture](4.6.1-attention-and-vision-transformers.qmd) | [A vision transformer on satellite chips](4.6.2-lab-vision-transformers.qmd) |
+| 4.6.3 Foundation models and embeddings | [Lecture](4.6.3-foundation-models-and-embeddings.qmd) | [Explaining heat with foundation model embeddings](4.6.4-lab-explaining-heat-with-embeddings.qmd) |
+| 4.6.5 Fine-tuning a foundation model | [Lecture](4.6.5-fine-tuning-a-foundation-model.qmd) | [Fine-tuning Prithvi-EO-2.0 on Sen1Floods11](4.6.6-lab-fine-tuning-prithvi-sen1floods11.qmd) |
+| 4.6.7 Multimodal and location models | [Optional reading](4.6.7-reading-multimodal-and-location-models.qmd) | |

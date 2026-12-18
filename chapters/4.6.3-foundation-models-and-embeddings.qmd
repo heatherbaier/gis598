@@ -1,0 +1,20 @@
+---
+title: "4.6.3 Foundation models and embeddings"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. New, merging the planned self-supervised pretraining and foundation model sections.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- What a foundation model is
+- Self-supervised pretraining (masked autoencoding, contrastive learning)
+- Embeddings and how to use them
+- Choosing a model
+
+## Summary
+
+*To be written.*

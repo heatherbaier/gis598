@@ -1,0 +1,21 @@
+---
+title: "4.4.3 Detection models"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. New.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- One-stage and two-stage detectors
+- Anchors and non-maximum suppression
+- mAP and IoU thresholds
+- Small objects
+- Pretrained detectors
+
+## Summary
+
+*To be written.*

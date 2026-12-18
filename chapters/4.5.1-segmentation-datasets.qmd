@@ -1,0 +1,19 @@
+---
+title: "4.5.1 Segmentation datasets"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. The concepts from the former 4.2.2 (in _drafts/).
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Masks
+- Label sources
+- Tiling
+
+## Summary
+
+*To be written.*

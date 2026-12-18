@@ -1,0 +1,19 @@
+---
+title: "4.3.2 Lab: Building the LA heat chip dataset"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. The former 4.2.1 lab (in _drafts/), rebuilt around LA and heat.
+-->
+
+*To be written.*
+
+## Steps
+
+- Build chips on the LA grid
+- Attach temperature labels
+- Split by place and record the choices
+
+## Summary
+
+*To be written.*

@@ -1,0 +1,20 @@
+---
+title: "4.4 Object detection"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+The location and class of every object. The running example counts trees in Los Angeles.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 4.4.1 Detection datasets | [Lecture](4.4.1-detection-datasets.qmd) |
+| 4.4.2 Building the LA tree box dataset | [Lab](4.4.2-lab-building-the-la-tree-box-dataset.qmd) |
+| 4.4.3 Detection models | [Lecture](4.4.3-detection-models.qmd) |
+| 4.4.4 Counting trees with a fine-tuned detector | [Lab](4.4.4-lab-counting-trees-with-a-detector.qmd) |

@@ -1,0 +1,19 @@
+---
+title: "4.6.4 Lab: Explaining heat with foundation model embeddings"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. New. AlphaEarth embeddings per grid cell.
+-->
+
+*To be written.*
+
+## Steps
+
+- Attach embeddings to the LA grid
+- Fit a regression on the embeddings
+- Compare with the CNN from 4.3.4
+
+## Summary
+
+*To be written.*

@@ -13,7 +13,7 @@ title: "5.4.1 Self-supervised pretraining on graphs"
 - Contrastive and masked approaches
 - GraphMAE: feature masking, scaled cosine error, re-mask decoding
 - Linear probes and few-label evaluation
-- Link to 4.4.2
+- Link to 4.6.3
 
 ## Summary
 

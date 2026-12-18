@@ -1,0 +1,19 @@
+---
+title: "4.3.1 Classification and regression datasets"
+---
+
+<!--
+  OUTLINE ONLY. Lecture page. New, reusing concepts from the former 4.2.1 (in _drafts/).
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Labels as a value or a category
+- Matching temperature to the grid
+- Splitting by place
+
+## Summary
+
+*To be written.*

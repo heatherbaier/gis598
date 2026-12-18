@@ -1,0 +1,19 @@
+---
+title: "4.4.4 Lab: Counting trees with a fine-tuned detector"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. New.
+-->
+
+*To be written.*
+
+## Steps
+
+- Fine-tune a pretrained detector
+- Evaluate with mAP
+- Count trees per grid cell and compare with heat
+
+## Summary
+
+*To be written.*

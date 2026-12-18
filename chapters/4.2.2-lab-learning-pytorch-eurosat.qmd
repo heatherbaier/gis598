@@ -1,0 +1,19 @@
+---
+title: "4.2.2 Lab: Learning PyTorch for images (EuroSAT)"
+---
+
+<!--
+  OUTLINE ONLY. Lab page. Parts of the former 4.3.1 lab (in _drafts/), plus new material.
+-->
+
+*To be written.*
+
+## Steps
+
+- Tensors, datasets, and data loaders for images
+- Build, train, and evaluate a small CNN on EuroSAT
+- Load a pretrained network and compare
+
+## Summary
+
+*To be written.*
