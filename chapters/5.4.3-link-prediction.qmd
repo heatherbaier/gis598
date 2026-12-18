@@ -1,0 +1,20 @@
+---
+title: "5.4.3 Link prediction"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.3.3.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Scoring edges from embeddings
+- Negative sampling
+- AUC and average precision
+- The gravity model as a baseline
+
+## Summary
+
+*To be written.*

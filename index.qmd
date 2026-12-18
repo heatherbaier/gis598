@@ -14,7 +14,7 @@ title: "Preface"
   <a class="part-card" style="--pc:#185fa5" href="chapters/2.1-hpc-and-class-setup.html"><span class="num">Part 2</span><span class="name">Environments and spatial data</span><span class="what">The class cluster, vector and raster data in Python, and building datasets.</span></a>
   <a class="part-card" style="--pc:#0f6e56" href="chapters/3.1-supervised-learning-basics.html"><span class="num">Part 3</span><span class="name">Tabular models</span><span class="what">Supervised learning, trees, forests, neural networks and spatial validation.</span></a>
   <a class="part-card" style="--pc:#ba7517" href="chapters/4.1-computer-vision-for-geographic-data.html"><span class="num">Part 4</span><span class="name">Computer vision</span><span class="what">Imagery datasets, convolutional networks, transformers and pretrained models.</span></a>
-  <a class="part-card" style="--pc:#a32d2d" href="chapters/5.1-graph-basics.html"><span class="num">Part 5</span><span class="name">Graph neural networks</span><span class="what">Graphs from places, and models that learn on them.</span></a>
+  <a class="part-card" style="--pc:#a32d2d" href="chapters/5.1-graphs-and-spatial-data.html"><span class="num">Part 5</span><span class="name">Graph neural networks</span><span class="what">Graphs from places, and models that learn on them.</span></a>
 </div>
 ```
 

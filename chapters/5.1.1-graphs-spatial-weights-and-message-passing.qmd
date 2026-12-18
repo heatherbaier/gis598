@@ -1,0 +1,23 @@
+---
+title: "5.1.1 Graphs, spatial weights, and message passing"
+---
+
+<!--
+  OUTLINE ONLY. Merges the former 5.1.1 and 5.1.2 lectures.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Nodes, edges, weights, direction
+- The adjacency matrix as a spatial weights matrix
+- Types of spatial graphs (grid, road network, flow, similarity)
+- Node, edge, and graph tasks
+- Aggregating neighbors and stacking layers
+- The spatial lag
+- Interactive explorer: click a node and follow the messages
+
+## Summary
+
+*To be written.*

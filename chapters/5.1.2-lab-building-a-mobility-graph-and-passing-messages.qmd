@@ -1,0 +1,20 @@
+---
+title: "5.1.2 Lab: Building a mobility graph and passing messages by hand"
+---
+
+<!--
+  OUTLINE ONLY. Merges the two former labs.
+-->
+
+*To be written.*
+
+## Steps
+
+- Load a GeoLife sample and assign points to grid cells
+- Build a networkx graph and map it
+- One to three rounds of message passing in numpy
+- Compare the result with a spatial lag
+
+## Summary
+
+*To be written.*

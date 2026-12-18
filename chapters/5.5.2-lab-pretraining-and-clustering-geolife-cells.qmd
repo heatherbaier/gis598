@@ -1,0 +1,20 @@
+---
+title: "5.5.2 Lab: Pretraining and clustering GeoLife cells"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.4.1 lab plus a new clustering step.
+-->
+
+*To be written.*
+
+## Steps
+
+- Pretrain on all cells
+- Linear probe with a few labels
+- Compare with supervised GCN and raw features
+- Cluster the embeddings and map the clusters
+
+## Summary
+
+*To be written.*

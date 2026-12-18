@@ -1,0 +1,20 @@
+---
+title: "5.4 Link prediction"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Predicting which edges exist or how strong they are, using flows between GeoLife cells.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 5.4.1 Edge-level datasets | [Lecture](5.4.1-edge-level-datasets.qmd) |
+| 5.4.2 Building flow edges and link splits | [Lab](5.4.2-lab-building-flow-edges-and-link-splits.qmd) |
+| 5.4.3 Link prediction | [Lecture](5.4.3-link-prediction.qmd) |
+| 5.4.4 Predicting flows between cells | [Lab](5.4.4-lab-predicting-flows-between-cells.qmd) |

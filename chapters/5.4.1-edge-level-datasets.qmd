@@ -1,0 +1,20 @@
+---
+title: "5.4.1 Edge-level datasets"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.2.2.
+-->
+
+*To be written.* Learning objectives and a short introduction.
+
+## Outline
+
+- Directed and weighted edges
+- Edge features
+- Negative edges
+- Leakage in link splits
+
+## Summary
+
+*To be written.*

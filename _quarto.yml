@@ -82,33 +82,32 @@ book:
         - chapters/4.6.7-reading-multimodal-and-location-models.qmd
     - part: "5 Graph neural networks"
       chapters:
-        - chapters/5.1-graph-basics.qmd
-        - chapters/5.1.1-graphs-and-spatial-data.qmd
-        - chapters/5.1.1-lab-graph-from-trajectories.qmd
-        - chapters/5.1.2-message-passing.qmd
-        - chapters/5.1.2-lab-message-passing-by-hand.qmd
-        - chapters/5.2-creating-graph-datasets.qmd
-        - chapters/5.2.1-node-level-datasets.qmd
-        - chapters/5.2.1-lab-geolife-node-dataset.qmd
-        - chapters/5.2.2-edge-level-datasets.qmd
-        - chapters/5.2.2-lab-geolife-flow-edges.qmd
-        - chapters/5.2.3-grid-datasets.qmd
-        - chapters/5.3-graph-neural-networks.qmd
-        - chapters/5.3.1-architectures.qmd
-        - chapters/5.3.1-lab-gcn-and-pyg.qmd
-        - chapters/5.3.2-node-classification.qmd
-        - chapters/5.3.2-lab-geolife-node-classification.qmd
-        - chapters/5.3.3-link-prediction.qmd
-        - chapters/5.3.3-lab-geolife-link-prediction.qmd
-        - chapters/5.4-self-supervised-and-foundation-models.qmd
-        - chapters/5.4.1-self-supervised-pretraining.qmd
-        - chapters/5.4.1-lab-graphmae-geolife.qmd
-        - chapters/5.4.2-unsupervised-risk-profiling.qmd
-        - chapters/5.4.3-spatio-temporal-graphs.qmd
-        - chapters/5.4.3-lab-spatio-temporal-geolife.qmd
-        - chapters/5.4.4-graph-foundation-models.qmd
-        - chapters/5.4.4-lab-embeddings-as-node-features.qmd
-        - chapters/5.5-unit-project-flood-risk-profiles.qmd
+        - chapters/5.1-graphs-and-spatial-data.qmd
+        - chapters/5.1.1-graphs-spatial-weights-and-message-passing.qmd
+        - chapters/5.1.2-lab-building-a-mobility-graph-and-passing-messages.qmd
+        - chapters/5.2-graph-neural-networks.qmd
+        - chapters/5.2.1-gnn-architectures.qmd
+        - chapters/5.2.2-lab-from-one-gcn-layer-to-pytorch-geometric.qmd
+        - chapters/5.3-node-level-prediction.qmd
+        - chapters/5.3.1-node-level-datasets.qmd
+        - chapters/5.3.2-lab-building-the-geolife-cell-dataset.qmd
+        - chapters/5.3.3-node-classification-and-regression.qmd
+        - chapters/5.3.4-lab-predicting-the-dominant-travel-mode.qmd
+        - chapters/5.4-link-prediction.qmd
+        - chapters/5.4.1-edge-level-datasets.qmd
+        - chapters/5.4.2-lab-building-flow-edges-and-link-splits.qmd
+        - chapters/5.4.3-link-prediction.qmd
+        - chapters/5.4.4-lab-predicting-flows-between-cells.qmd
+        - chapters/5.5-learning-without-labels.qmd
+        - chapters/5.5.1-self-supervised-learning-embeddings-and-clustering.qmd
+        - chapters/5.5.2-lab-pretraining-and-clustering-geolife-cells.qmd
+        - chapters/5.5.3-spatio-temporal-graphs-and-learned-simulators.qmd
+        - chapters/5.6-flood-risk-profiling.qmd
+        - chapters/5.6.1-grid-datasets-from-hazard-data.qmd
+        - chapters/5.6.2-lab-building-the-houston-flood-grid.qmd
+        - chapters/5.6.3-unsupervised-risk-profiling.qmd
+        - chapters/5.6.4-lab-embedding-clustering-and-ranking-the-flood-grid.qmd
+        - chapters/5.7-unit-project-flood-risk-profiles-in-houston.qmd
     # Unsupervised learning is covered in an earlier course. The stub is kept for later.
     # - part: "6 Unsupervised learning"
     #   chapters:

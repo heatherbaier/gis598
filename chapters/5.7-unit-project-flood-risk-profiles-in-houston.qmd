@@ -1,0 +1,16 @@
+---
+title: "5.7 Unit project: Flood risk profiles in Houston"
+---
+
+<!--
+  OUTLINE ONLY. Unit project for Part 5. The former 5.5. Students work through 5.6, then add one comparison of their choice.
+-->
+
+*To be written.* This project builds a simplified version of the FloodRisk-Net analysis (Yin, Ma, and Mostafavi, arXiv 2309.14610) for Houston.
+
+## Outline
+
+- Research question: what flood risk profile do graph-based embeddings and clustering reveal for Houston
+- Work through 5.6, including the two guided labs
+- One comparison of your choice: GraphMAE pretraining (5.5), contiguity versus similarity edges, or Earth-observation embeddings as node features
+- Deliverables, timeline (about two weeks), and rubric

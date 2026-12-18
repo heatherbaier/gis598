@@ -1,0 +1,20 @@
+---
+title: "5.3 Node-level prediction"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+Predicting a value or class for each node, using GeoLife grid cells.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 5.3.1 Node-level datasets | [Lecture](5.3.1-node-level-datasets.qmd) |
+| 5.3.2 Building the GeoLife cell dataset | [Lab](5.3.2-lab-building-the-geolife-cell-dataset.qmd) |
+| 5.3.3 Node classification and regression | [Lecture](5.3.3-node-classification-and-regression.qmd) |
+| 5.3.4 Predicting the dominant travel mode per cell | [Lab](5.3.4-lab-predicting-the-dominant-travel-mode.qmd) |

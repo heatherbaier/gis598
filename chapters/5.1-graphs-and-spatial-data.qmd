@@ -1,0 +1,18 @@
+---
+title: "5.1 Graphs and spatial data"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+The vocabulary of graphs, how spatial data becomes a graph, and how nodes collect information from neighbors.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 5.1.1 Graphs, spatial weights, and message passing | [Lecture](5.1.1-graphs-spatial-weights-and-message-passing.qmd) |
+| 5.1.2 Building a mobility graph and passing messages by hand | [Lab](5.1.2-lab-building-a-mobility-graph-and-passing-messages.qmd) |

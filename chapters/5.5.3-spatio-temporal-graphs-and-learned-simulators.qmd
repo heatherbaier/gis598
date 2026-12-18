@@ -1,0 +1,20 @@
+---
+title: "5.5.3 Reading: Spatio-temporal graphs and learned simulators"
+---
+
+<!--
+  OUTLINE ONLY. Optional. The former 5.4.3 lecture, with its lab cut.
+-->
+
+*To be written.* Optional.
+
+## Outline
+
+- Spatio-temporal GNNs
+- Flood surrogate models
+- GraphCast and AIFS
+- Reading list
+
+## Summary
+
+*To be written.*

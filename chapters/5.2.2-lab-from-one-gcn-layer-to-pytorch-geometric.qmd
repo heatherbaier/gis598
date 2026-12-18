@@ -1,0 +1,20 @@
+---
+title: "5.2.2 Lab: From one GCN layer to PyTorch Geometric"
+---
+
+<!--
+  OUTLINE ONLY. The former 5.3.1 lab. Part 5's version of the PyTorch day.
+-->
+
+*To be written.*
+
+## Steps
+
+- Start from the numpy message passing of 5.1.2
+- Add learned weights in torch
+- Move to PyTorch Geometric
+- Swap in GraphSAGE and GAT
+
+## Summary
+
+*To be written.*

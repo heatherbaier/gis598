@@ -1,9 +1,9 @@
 ---
-title: "5.4.2 Unsupervised risk profiling"
+title: "5.6.3 Unsupervised risk profiling"
 ---
 
 <!--
-  OUTLINE ONLY. Lecture page for section 5.4.2. Lab: 5.4.2-lab-floodrisknet-houston.qmd
+  OUTLINE ONLY. The former 5.4.2. A walkthrough of FloodRisk-Net.
 -->
 
 *To be written.* Learning objectives and a short introduction.

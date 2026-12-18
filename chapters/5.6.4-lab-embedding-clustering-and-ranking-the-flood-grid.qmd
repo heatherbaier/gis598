@@ -1,0 +1,20 @@
+---
+title: "5.6.4 Lab: Embedding, clustering, and ranking the flood grid (guided)"
+---
+
+<!--
+  OUTLINE ONLY. New. Steps 3 to 5 of the former project.
+-->
+
+*To be written.*
+
+## Steps
+
+- Train the DNN and GCN autoencoder
+- Cluster the embeddings
+- Rank clusters into risk levels and map them
+- Validate with within- and between-cluster similarity
+
+## Summary
+
+*To be written.*

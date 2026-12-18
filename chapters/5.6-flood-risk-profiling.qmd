@@ -1,0 +1,20 @@
+---
+title: "5.6 Flood risk profiling"
+---
+
+<!--
+  OUTLINE ONLY. Each section has a lecture page (read before class) and a lab page (done in class).
+-->
+
+A grid of flood hazard, exposure, and vulnerability for Houston. This chapter is done in the unit project, not in class. The guided labs are starter notebooks.
+
+*To be written. Overview paragraph on the format and how the sections connect.*
+
+## Sections
+
+| Section | Page |
+|---|---|
+| 5.6.1 Grid datasets from hazard data | [Lecture](5.6.1-grid-datasets-from-hazard-data.qmd) |
+| 5.6.2 Building the Houston flood grid | [Guided lab](5.6.2-lab-building-the-houston-flood-grid.qmd) |
+| 5.6.3 Unsupervised risk profiling | [Lecture](5.6.3-unsupervised-risk-profiling.qmd) |
+| 5.6.4 Embedding, clustering, and ranking the flood grid | [Guided lab](5.6.4-lab-embedding-clustering-and-ranking-the-flood-grid.qmd) |

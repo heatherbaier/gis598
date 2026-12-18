@@ -1,9 +1,9 @@
 ---
-title: "5.2.3 Grid datasets from hazard data"
+title: "5.6.1 Grid datasets from hazard data"
 ---
 
 <!--
-  OUTLINE ONLY. Lecture page for section 5.2.3. Lab: 5.2.3-lab-houston-flood-grid.qmd
+  OUTLINE ONLY. The former 5.2.3.
 -->
 
 *To be written.* Learning objectives and a short introduction.
